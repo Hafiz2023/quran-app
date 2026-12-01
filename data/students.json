@@ -1,0 +1,48 @@
+[
+  {
+    "id": 1796121105317,
+    "serialNumber": "ST-0003",
+    "name": "ddddd",
+    "email": "adilamin374@gmail.com",
+    "course": "Tajweed",
+    "phoneNumber": "888888888888",
+    "address": "jjjjj",
+    "cnic": "32522155786345",
+    "progress": "Not Started",
+    "status": "Active",
+    "joinDate": "Dec 01, 2026"
+  },
+  {
+    "id": 1765521911159,
+    "serialNumber": "ST-0002",
+    "name": "adil aaa",
+    "email": "adilamin374@gmail.com",
+    "role": "student",
+    "status": "Active",
+    "joinDate": "Dec 12, 2025",
+    "course": "Not Assigned",
+    "progress": "New"
+  },
+  {
+    "id": 1765434319243,
+    "serialNumber": "ST-0001",
+    "name": "adil",
+    "email": "adilamin374@gmail.com",
+    "course": "Islamic Studies",
+    "phoneNumber": "03204338215",
+    "address": "hhhhagfw78tgwe8",
+    "cnic": "3520280468801",
+    "progress": "Not Started",
+    "status": "Active",
+    "joinDate": "Dec 11, 2025"
+  },
+  {
+    "id": 2,
+    "name": "Fatima Ahmed",
+    "email": "fatima@example.com",
+    "course": "Tajweed",
+    "progress": "Level 2",
+    "status": "Active",
+    "joinDate": "Feb 05, 2025"
+  }
+]
