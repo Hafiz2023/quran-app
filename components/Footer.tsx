@@ -1,30 +1,74 @@
+"use client";
+
+import { useState } from "react";
 import Link from "next/link";
-import { BookOpen, Facebook, Twitter, Instagram, Youtube, Mail, MapPin, Phone, ArrowRight, Send } from "lucide-react";
+import { BookOpen, Facebook, Twitter, Instagram, Youtube, Mail, MapPin, Phone, ArrowRight, Send, CheckCircle } from "lucide-react";
 
 export default function Footer() {
+    const [email, setEmail] = useState("");
+    const [subStatus, setSubStatus] = useState<"idle" | "loading" | "success" | "error">("idle");
+
+    const handleSubscribe = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!email.trim()) return;
+        setSubStatus("loading");
+        try {
+            const res = await fetch("/api/newsletter", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({ email }),
+            });
+            if (res.ok) {
+                setSubStatus("success");
+                setEmail("");
+            } else {
+                setSubStatus("error");
+            }
+        } catch {
+            setSubStatus("error");
+        }
+    };
+
     return (
-        <footer className="bg-slate-950 text-slate-300 pt-20 pb-10 border-t border-slate-900 overflow-hidden relative">
+        <footer className="bg-slate-950 text-slate-300 pt-16 sm:pt-20 pb-10 border-t border-slate-900 overflow-hidden relative">
             {/* Background Decorations */}
             <div className="absolute top-0 right-0 w-96 h-96 bg-emerald-900 rounded-full blur-[150px] opacity-20 -mr-20 -mt-20 pointer-events-none"></div>
             <div className="absolute bottom-0 left-0 w-64 h-64 bg-slate-800 rounded-full blur-[100px] opacity-20 -ml-20 -mb-20 pointer-events-none"></div>
 
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
+            <div className="max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10 w-full">
                 {/* Newsletter Section */}
-                <div className="bg-emerald-900/30 border border-emerald-500/20 rounded-3xl p-8 mb-16 flex flex-col md:flex-row items-center justify-between gap-8 backdrop-blur-sm">
+                <div className="bg-emerald-900/30 border border-emerald-500/20 rounded-3xl p-6 sm:p-8 mb-14 sm:mb-16 flex flex-col md:flex-row items-start md:items-center justify-between gap-6 sm:gap-8 backdrop-blur-sm">
                     <div>
-                        <h3 className="text-2xl font-bold text-white mb-2">Subscribe to our newsletter</h3>
-                        <p className="text-emerald-200/80">Get the latest Quran learning tips and exclusive offers.</p>
+                        <h3 className="text-xl sm:text-2xl font-bold text-white mb-2">Subscribe to our newsletter</h3>
+                        <p className="text-sm sm:text-base text-emerald-200/80">Get the latest Quran learning tips and exclusive offers.</p>
                     </div>
-                    <form className="flex w-full md:w-auto gap-2">
-                        <input
-                            type="email"
-                            placeholder="Enter your email"
-                            className="bg-slate-900/50 text-white placeholder-slate-400 px-4 py-3 rounded-xl border border-emerald-500/30 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none w-full md:w-64"
-                        />
-                        <button className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold transition-all hover:scale-105 flex items-center gap-2">
-                            Subscribe <Send size={18} />
-                        </button>
-                    </form>
+                    <div className="w-full md:w-auto">
+                        <form onSubmit={handleSubscribe} className="flex flex-col sm:flex-row w-full md:w-auto gap-2">
+                            <input
+                                type="email"
+                                required
+                                value={email}
+                                onChange={(e) => setEmail(e.target.value)}
+                                placeholder="Enter your email"
+                                className="bg-slate-900/50 text-white placeholder-slate-400 px-4 py-3 rounded-xl border border-emerald-500/30 focus:border-emerald-500 focus:ring-1 focus:ring-emerald-500 outline-none w-full md:w-64"
+                            />
+                            <button
+                                type="submit"
+                                disabled={subStatus === "loading"}
+                                className="bg-emerald-600 hover:bg-emerald-500 text-white px-6 py-3 rounded-xl font-bold transition-all hover:scale-105 flex items-center justify-center gap-2 shrink-0 disabled:opacity-60"
+                            >
+                                {subStatus === "loading" ? "Sending..." : <>Subscribe <Send size={18} /></>}
+                            </button>
+                        </form>
+                        {subStatus === "success" && (
+                            <p className="text-emerald-400 text-xs mt-2 flex items-center gap-1.5">
+                                <CheckCircle size={14} /> Subscribed! Thank you for joining.
+                            </p>
+                        )}
+                        {subStatus === "error" && (
+                            <p className="text-red-400 text-xs mt-2">Please enter a valid email address.</p>
+                        )}
+                    </div>
                 </div>
 
                 <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-12 mb-16">

@@ -31,8 +31,8 @@ export default function Features() {
                     <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-4">
                         Why Choose Qutor?
                     </h2>
-                    <p className="text-xl text-gray-600 max-w-2xl mx-auto">
-                        We've built the most advanced platform to make learning Quran easy, accessible, and effective.
+                    <p className="text-base sm:text-xl text-gray-600 max-w-2xl mx-auto">
+                        We&apos;ve built the most advanced platform to make learning Quran easy, accessible, and effective.
                     </p>
                 </div>
 

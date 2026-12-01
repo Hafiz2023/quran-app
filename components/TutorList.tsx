@@ -1,6 +1,7 @@
 "use client";
 
-import { Star, MapPin, CheckCircle } from "lucide-react";
+import Image from "next/image";
+import { Star, CheckCircle } from "lucide-react";
 import Link from "next/link";
 
 export default function TutorList() {
@@ -10,6 +11,7 @@ export default function TutorList() {
             name: "Sheikh Abdullah",
             country: "Egypt",
             flag: "🇪🇬",
+            image: "/images/tutor-ahmed.jpg",
             rating: 5.0,
             reviews: 124,
             rate: "$8/hr",
@@ -21,6 +23,7 @@ export default function TutorList() {
             name: "Ustadha Maryam",
             country: "Pakistan",
             flag: "🇵🇰",
+            image: "/images/tutor-maryam.jpg",
             rating: 4.9,
             reviews: 89,
             rate: "$6/hr",
@@ -32,6 +35,7 @@ export default function TutorList() {
             name: "Qari Ibrahim",
             country: "Saudi Arabia",
             flag: "🇸🇦",
+            image: "/images/tutor-ibrahim.jpg",
             rating: 5.0,
             reviews: 210,
             rate: "$12/hr",
@@ -43,6 +47,7 @@ export default function TutorList() {
             name: "Sister Fatima",
             country: "UK",
             flag: "🇬🇧",
+            image: "/images/hero-student-session.jpg",
             rating: 4.8,
             reviews: 56,
             rate: "$15/hr",
@@ -52,63 +57,68 @@ export default function TutorList() {
     ];
 
     return (
-        <section className="py-24 bg-slate-50 relative overflow-hidden" id="tutors">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
-                <div className="flex flex-col md:flex-row justify-between items-end mb-12 gap-6">
+        <section className="py-16 sm:py-24 bg-slate-50 relative overflow-hidden" id="tutors">
+            <div className="max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+                <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-12 gap-4 sm:gap-6">
                     <div className="max-w-2xl">
-                        <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-4">
+                        <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-3 sm:mb-4">
                             Meet Our Expert Tutors
                         </h2>
-                        <p className="text-xl text-gray-600">
+                        <p className="text-base sm:text-xl text-gray-600">
                             Browse through profiles, watch introduction videos, and find the perfect match for your learning style.
                         </p>
                     </div>
-                    <Link href="/tutors" className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline underline-offset-4 decoration-2">
+                    <Link href="/tutors" className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline underline-offset-4 decoration-2 shrink-0">
                         View All Tutors &rarr;
                     </Link>
                 </div>
 
-                <div className="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
                     {tutors.map((tutor) => (
                         <div
                             key={tutor.id}
-                            className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group"
+                            className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group flex flex-col"
                         >
-                            <div className="p-6">
-                                <div className="flex justify-between items-start mb-4">
-                                    <div className="w-16 h-16 rounded-full bg-emerald-100 flex items-center justify-center text-2xl font-bold text-emerald-700 group-hover:bg-emerald-600 group-hover:text-white transition-colors duration-300">
-                                        {tutor.name.charAt(0)}
-                                    </div>
-                                    <div className="flex items-center gap-1 bg-yellow-50 px-2 py-1 rounded text-sm text-yellow-700 font-medium">
-                                        <Star size={14} className="fill-current" />
-                                        {tutor.rating}
-                                    </div>
+                            <div className="relative h-44 w-full overflow-hidden bg-emerald-50">
+                                <Image
+                                    src={tutor.image}
+                                    alt={tutor.name}
+                                    fill
+                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                                    className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
+                                />
+                                <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
+                                <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-xs text-amber-700 font-bold shadow-xs">
+                                    <Star size={13} className="fill-amber-400 text-amber-400" />
+                                    {tutor.rating.toFixed(1)}
                                 </div>
+                            </div>
 
+                            <div className="p-5 sm:p-6 flex-1 flex flex-col">
                                 <h3 className="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2">
                                     {tutor.name}
-                                    <CheckCircle size={16} className="text-blue-500 fill-blue-50" />
+                                    <CheckCircle size={16} className="text-blue-500 fill-blue-50 shrink-0" />
                                 </h3>
                                 <div className="text-sm text-gray-500 mb-3 flex items-center gap-2">
                                     <span className="text-lg">{tutor.flag}</span> {tutor.country}
                                 </div>
 
-                                <p className="text-gray-600 text-sm line-clamp-3 mb-4 min-h-[60px]">
+                                <p className="text-gray-600 text-sm line-clamp-3 mb-4 flex-1">
                                     {tutor.bio}
                                 </p>
 
-                                <div className="flex flex-wrap gap-2 mb-6">
+                                <div className="flex flex-wrap gap-1.5 mb-5">
                                     {tutor.subjects.map((subject) => (
                                         <span
                                             key={subject}
-                                            className="text-xs font-medium px-2.5 py-1 bg-gray-100 text-gray-600 rounded-full"
+                                            className="text-xs font-medium px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full"
                                         >
                                             {subject}
                                         </span>
                                     ))}
                                 </div>
 
-                                <div className="flex items-center justify-between pt-4 border-t border-gray-100">
+                                <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
                                     <div>
                                         <span className="text-xs text-gray-500 block">Starting at</span>
                                         <span className="text-emerald-600 font-bold text-lg">{tutor.rate}</span>
