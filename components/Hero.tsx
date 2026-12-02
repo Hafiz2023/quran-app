@@ -42,18 +42,18 @@ export default function Hero() {
                             Connect with hand-picked, Ijazah-certified tutors for Tajweed, Hifz, and Arabic. Experience the world&apos;s most advanced 1-on-1 Quran classroom designed for kids and adults.
                         </p>
 
-                        <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 mb-8 sm:mb-10 justify-center lg:justify-start">
+                        <div className="flex flex-row flex-wrap gap-2.5 sm:gap-4 mb-8 sm:mb-10 justify-center lg:justify-start">
                             <Link
                                 href="/book-trial"
-                                className="inline-flex justify-center items-center px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold rounded-full text-white bg-emerald-600 hover:bg-emerald-700 transition-all duration-300 shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:-translate-y-0.5"
+                                className="inline-flex justify-center items-center px-5 py-2.5 sm:px-8 sm:py-4 text-xs sm:text-base font-bold rounded-full text-white bg-emerald-600 hover:bg-emerald-700 transition-all duration-300 shadow-md sm:shadow-lg shadow-emerald-600/30 hover:shadow-emerald-600/50 hover:-translate-y-0.5"
                             >
                                 Book Free Trial
                             </Link>
                             <Link
                                 href="/tutors"
-                                className="inline-flex justify-center items-center px-7 sm:px-8 py-3.5 sm:py-4 text-sm sm:text-base font-bold rounded-full text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300 shadow-sm hover:shadow-md gap-2"
+                                className="inline-flex justify-center items-center px-5 py-2.5 sm:px-8 sm:py-4 text-xs sm:text-base font-bold rounded-full text-gray-700 bg-white border border-gray-200 hover:bg-gray-50 transition-all duration-300 shadow-sm hover:shadow-md gap-1.5 sm:gap-2"
                             >
-                                <Play size={18} className="text-emerald-600 fill-current" />
+                                <Play size={14} className="text-emerald-600 fill-current sm:w-[18px] sm:h-[18px]" />
                                 Find a Tutor
                             </Link>
                         </div>
