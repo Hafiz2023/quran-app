@@ -1,62 +1,75 @@
-import { promises as fs } from 'fs';
-import path from 'path';
 import { NextResponse } from 'next/server';
+import { requireRole } from '@/lib/auth/authorize';
+import { handleApiError, parseJsonBody } from '@/lib/errors';
+import { runWithIdempotency } from '@/lib/resilience/idempotency';
+import {
+    bulkUpdateTutors,
+    createTutor,
+    listTutors,
+    listTutorsPaginated,
+} from '@/lib/services/tutorService';
+import {
+    validateBulkTutorAction,
+    validateCreateTutor,
+} from '@/lib/validators/tutorValidator';
 
-const dataFilePath = path.join(process.cwd(), 'data', 'tutors.json');
-
-export async function GET() {
+export async function GET(request: Request) {
     try {
-        const fileContents = await fs.readFile(dataFilePath, 'utf8');
-        const data = JSON.parse(fileContents);
-        return NextResponse.json(data);
+        await requireRole(['admin']);
+        const { searchParams } = new URL(request.url);
+        if (searchParams.get('paginated') === '1') {
+            const page = await listTutorsPaginated({
+                cursor: searchParams.get('cursor'),
+                limit: Number(searchParams.get('limit') ?? '25') || 25,
+                status: searchParams.get('status') ?? 'All',
+                search: searchParams.get('search') ?? '',
+            });
+            return NextResponse.json(page);
+        }
+
+        const tutors = await listTutors();
+        return NextResponse.json(tutors);
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
+        return handleApiError(error, 'Failed to fetch tutors.');
     }
 }
 
 export async function POST(request: Request) {
     try {
-        const newTutorData = await request.json();
+        await requireRole(['admin']);
+        const payload = await parseJsonBody<Record<string, unknown>>(request);
+        const input = validateCreateTutor(payload);
+        const idempotencyKey =
+            request.headers.get('Idempotency-Key') ??
+            (typeof payload.idempotencyKey === 'string' ? payload.idempotencyKey : undefined);
 
-        let tutors = [];
-        try {
-            const fileContents = await fs.readFile(dataFilePath, 'utf8');
-            tutors = JSON.parse(fileContents);
-        } catch (e) {
-            tutors = [];
-        }
+        const result = await runWithIdempotency(
+            idempotencyKey,
+            'create_tutor',
+            { email: input.email, name: input.name },
+            async () => {
+                const { tutor, inviteDispatch } = await createTutor(input);
+                return {
+                    statusCode: 201,
+                    body: { success: true, tutor, inviteDispatch },
+                };
+            }
+        );
 
-        // Generate Serial Number
-        let nextSerialNum = 1;
-        if (tutors.length > 0) {
-            const maxSerial = tutors.reduce((max: number, tutor: any) => {
-                if (tutor.serialNumber && tutor.serialNumber.startsWith('TU-')) {
-                    const num = parseInt(tutor.serialNumber.replace('TU-', ''));
-                    return !isNaN(num) && num > max ? num : max;
-                }
-                return max;
-            }, 0);
-            nextSerialNum = maxSerial + 1;
-        }
-
-        const serialNumber = `TU-${String(nextSerialNum).padStart(4, '0')}`;
-
-        const newTutor = {
-            id: Date.now(),
-            serialNumber,
-            ...newTutorData,
-            rating: newTutorData.rating || 0,
-            students: newTutorData.students || 0,
-            status: newTutorData.status || "Pending Approval",
-            joinDate: new Date().toLocaleDateString('en-US', { month: 'short', day: '2-digit', year: 'numeric' })
-        };
-
-        const updatedTutors = [newTutor, ...tutors];
-
-        await fs.writeFile(dataFilePath, JSON.stringify(updatedTutors, null, 2), 'utf8');
-
-        return NextResponse.json({ success: true, tutor: newTutor });
+        return NextResponse.json(result.body, { status: result.statusCode });
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to save data' }, { status: 500 });
+        return handleApiError(error, 'Failed to save tutor.');
+    }
+}
+
+export async function PATCH(request: Request) {
+    try {
+        await requireRole(['admin']);
+        const payload = await parseJsonBody<Record<string, unknown>>(request);
+        const input = validateBulkTutorAction(payload);
+        const result = await bulkUpdateTutors(input);
+        return NextResponse.json({ success: true, ...result });
+    } catch (error) {
+        return handleApiError(error, 'Failed to apply bulk action on tutors.');
     }
 }

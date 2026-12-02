@@ -1,106 +1,155 @@
 "use client";
 
-import { Search, Star, Archive, MoreVertical, Reply } from "lucide-react";
-import { useState, useEffect } from "react";
+import { Archive, MoreVertical, Reply, Star } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import { TableSearchBar } from "@/components/admin/TableSearchBar";
+import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
+import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
+
+interface MessageItem {
+    id: number;
+    sender: string;
+    email: string;
+    phone?: string;
+    address?: string;
+    subject: string;
+    preview: string;
+    fullMessage: string;
+    time: string;
+    unread: boolean;
+    createdAt?: string;
+}
 
 export default function MessagesPage() {
-    const [messages, setMessages] = useState<any[]>([]);
-    const [selectedMessage, setSelectedMessage] = useState<any>(null);
+    const [messages, setMessages] = useState<MessageItem[]>([]);
+    const [selectedMessage, setSelectedMessage] = useState<MessageItem | null>(null);
+    const [searchQuery, setSearchQuery] = useState("");
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchMessages = async () => {
             try {
-                const res = await fetch('/api/messages');
+                const res = await fetchWithTimeout("/api/messages");
                 if (res.ok) {
-                    const data = await res.json();
+                    const data: MessageItem[] = await res.json();
                     setMessages(data);
                     if (data.length > 0) {
                         setSelectedMessage(data[0]);
                     }
+                } else {
+                    setErrorMessage("Unable to load messages.");
                 }
-            } catch (error) {
-                console.error("Failed to load messages:", error);
+            } catch {
+                setErrorMessage("Request timed out while loading messages.");
             }
         };
 
-        fetchMessages();
+        void fetchMessages();
     }, []);
 
+    const filteredMessages = useMemo(() => {
+        if (!searchQuery.trim()) return messages;
+        const q = searchQuery.toLowerCase().trim();
+        return messages.filter(
+            (m) =>
+                m.sender.toLowerCase().includes(q) ||
+                m.email.toLowerCase().includes(q) ||
+                m.subject.toLowerCase().includes(q)
+        );
+    }, [messages, searchQuery]);
+
     return (
-        <div className="h-[calc(100vh-8rem)] bg-white rounded-xl shadow-sm border border-gray-100 flex overflow-hidden">
-            {/* Sidebar List */}
-            <div className="w-1/3 border-r border-gray-100 flex flex-col">
-                <div className="p-4 border-b border-gray-100">
-                    <div className="relative">
-                        <Search className="absolute left-3 top-2.5 text-gray-400 w-4 h-4" />
-                        <input type="text" placeholder="Search messages..." className="w-full pl-9 pr-4 py-2 bg-gray-50 border border-transparent focus:bg-white focus:border-emerald-500 rounded-lg text-sm outline-none transition-all" />
+        <div className="space-y-4">
+            {errorMessage && (
+                <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    {errorMessage}
+                </div>
+            )}
+            <div className="h-[calc(100vh-9rem)] bg-white rounded-2xl shadow-xs border border-slate-200/80 flex overflow-hidden">
+                <div className="w-1/3 border-r border-slate-100 flex flex-col">
+                    <div className="p-4 border-b border-slate-100">
+                        <TableSearchBar
+                            value={searchQuery}
+                            onChange={setSearchQuery}
+                            placeholder="Search messages by sender, email, or subject..."
+                        />
+                    </div>
+                    <div className="flex-1 overflow-y-auto divide-y divide-slate-100">
+                        {filteredMessages.map((msg) => (
+                            <div
+                                key={msg.id}
+                                onClick={() => setSelectedMessage(msg)}
+                                className={`p-4 hover:bg-slate-50 cursor-pointer transition-colors ${
+                                    msg.id === selectedMessage?.id
+                                        ? "bg-emerald-50/70 border-l-4 border-l-emerald-600"
+                                        : ""
+                                }`}
+                            >
+                                <div className="flex justify-between items-baseline mb-1 gap-2">
+                                    <h4 className="text-sm font-bold text-slate-900 truncate">{msg.sender}</h4>
+                                    <span className="text-xs text-slate-400 whitespace-nowrap">
+                                        {formatAbbreviatedDate(msg.createdAt || msg.time)}
+                                    </span>
+                                </div>
+                                <div className={`text-sm mb-1 truncate ${msg.unread ? "text-slate-900 font-semibold" : "text-slate-600"}`}>
+                                    {msg.subject}
+                                </div>
+                                <p className="text-xs text-slate-500 truncate">{msg.preview}</p>
+                            </div>
+                        ))}
                     </div>
                 </div>
-                <div className="flex-1 overflow-y-auto">
-                    {messages.map((msg) => (
-                        <div
-                            key={msg.id}
-                            onClick={() => setSelectedMessage(msg)}
-                            className={`p-4 border-b border-gray-50 hover:bg-gray-50 cursor-pointer transition-colors ${msg === selectedMessage ? "bg-emerald-50 border-l-4 border-l-emerald-500" : ""} ${msg.unread ? "bg-emerald-50/30" : ""}`}
-                        >
-                            <div className="flex justify-between items-baseline mb-1">
-                                <h4 className={`text-sm ${msg.unread ? "font-bold text-gray-900" : "font-medium text-gray-700"}`}>{msg.sender}</h4>
-                                <span className="text-xs text-gray-400">{msg.time}</span>
-                            </div>
-                            <div className={`text-sm mb-1 ${msg.unread ? "text-gray-900 font-semibold" : "text-gray-600"}`}>{msg.subject}</div>
-                            <p className="text-xs text-gray-500 truncate">{msg.preview}</p>
-                        </div>
-                    ))}
-                </div>
-            </div>
 
-            {/* Message Content */}
-            <div className="flex-1 flex flex-col">
-                {selectedMessage ? (
-                    <>
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-start">
-                            <div>
-                                <h2 className="text-xl font-bold text-gray-900 mb-2">{selectedMessage.subject}</h2>
-                                <div className="flex flex-col gap-1 text-sm text-gray-500">
-                                    <div className="flex items-center gap-2">
-                                        <span className="font-medium text-gray-900">{selectedMessage.sender}</span> &lt;{selectedMessage.email}&gt;
-                                    </div>
-                                    {(selectedMessage.phone || selectedMessage.address) && (
-                                        <div className="flex gap-4 text-xs">
-                                            {selectedMessage.phone && <span>📞 {selectedMessage.phone}</span>}
-                                            {selectedMessage.address && <span>📍 {selectedMessage.address}</span>}
+                <div className="flex-1 flex flex-col">
+                    {selectedMessage ? (
+                        <>
+                            <div className="p-6 border-b border-slate-100 flex justify-between items-start">
+                                <div>
+                                    <h2 className="text-xl font-bold text-slate-900 mb-2">{selectedMessage.subject}</h2>
+                                    <div className="flex flex-col gap-1 text-sm text-slate-500">
+                                        <div className="flex items-center gap-2">
+                                            <span className="font-semibold text-slate-900">{selectedMessage.sender}</span> &lt;{selectedMessage.email}&gt;
                                         </div>
-                                    )}
+                                        {(selectedMessage.phone || selectedMessage.address) && (
+                                            <div className="flex gap-4 text-xs">
+                                                {selectedMessage.phone && <span>{selectedMessage.phone}</span>}
+                                                {selectedMessage.address && <span>{selectedMessage.address}</span>}
+                                            </div>
+                                        )}
+                                    </div>
+                                </div>
+                                <div className="flex gap-1">
+                                    <button type="button" className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg" aria-label="Star">
+                                        <Star size={18} />
+                                    </button>
+                                    <button type="button" className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg" aria-label="Archive">
+                                        <Archive size={18} />
+                                    </button>
+                                    <button type="button" className="p-2 text-slate-400 hover:text-slate-600 hover:bg-slate-100 rounded-lg" aria-label="More">
+                                        <MoreVertical size={18} />
+                                    </button>
                                 </div>
                             </div>
-                            <div className="flex gap-2">
-                                <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
-                                    <Star size={20} />
-                                </button>
-                                <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
-                                    <Archive size={20} />
-                                </button>
-                                <button className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-100 rounded-lg">
-                                    <MoreVertical size={20} />
-                                </button>
+
+                            <div className="flex-1 p-8 overflow-y-auto whitespace-pre-wrap text-slate-700 leading-relaxed">
+                                {selectedMessage.fullMessage || selectedMessage.preview}
                             </div>
-                        </div>
 
-                        <div className="flex-1 p-8 overflow-y-auto whitespace-pre-wrap text-gray-700 leading-relaxed font-sans">
-                            {selectedMessage.fullMessage || selectedMessage.preview}
+                            <div className="p-6 border-t border-slate-100 bg-slate-50">
+                                <a
+                                    href={`mailto:${selectedMessage.email}?subject=${encodeURIComponent(`Re: ${selectedMessage.subject}`)}`}
+                                    className="inline-flex bg-emerald-600 text-white px-6 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors items-center gap-2 text-sm"
+                                >
+                                    <Reply size={18} /> Reply via Email
+                                </a>
+                            </div>
+                        </>
+                    ) : (
+                        <div className="flex-1 flex items-center justify-center text-slate-400">
+                            Select a message to view
                         </div>
-
-                        <div className="p-6 border-t border-gray-100 bg-gray-50">
-                            <button className="bg-emerald-600 text-white px-6 py-3 rounded-lg font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2">
-                                <Reply size={18} /> Reply
-                            </button>
-                        </div>
-                    </>
-                ) : (
-                    <div className="flex-1 flex items-center justify-center text-gray-400">
-                        Select a message to view
-                    </div>
-                )}
+                    )}
+                </div>
             </div>
         </div>
     );

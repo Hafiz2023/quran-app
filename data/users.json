@@ -1,0 +1,66 @@
+[
+  {
+    "id": "usr_1796204069047",
+    "email": "adil1122@gmail.com",
+    "name": "Adil Adil",
+    "role": "tutor",
+    "passwordHash": "1621e3cabacada41a5a37189193741e6:3e39af920c827d51dede521398d9d1479da9591d3d636afc0783b7335f383dc1cb02d9a4162b6987721af03c9ee8125e95bdbd1d0a302fc9384803bfc5cf34c7",
+    "createdAt": "2026-12-02T09:34:29.113Z"
+  },
+  {
+    "id": "usr_1796203688038",
+    "email": "adil788@gmail.com",
+    "name": "adil adil",
+    "role": "tutor",
+    "passwordHash": "5d3debf3d1783425a7e1978abd2cd8d3:5df6b076b265a28ee3760653ef8ec744626675d152dd21e080b429505cb52de8424267c4ab39b992f960104c97484601673571f0d01dc279a79d56224a0c2180",
+    "createdAt": "2026-12-02T09:28:08.103Z"
+  },
+  {
+    "id": "usr_1796203090475",
+    "email": "hafizadil559@gmail.com",
+    "name": "Hafiz Muhammad Adil",
+    "role": "student",
+    "passwordHash": "71ac8d9165cc690bd7f2c30c8e38c32a:21ddacca8eb6467d5411ee570f3459cf976996b1f5adf3d7c677a0313d1616556e7feb1b3f0ddeed326a562b76ec243b54d371602132a4346dc2e7ffb8600807",
+    "createdAt": "2026-12-02T09:18:10.544Z"
+  },
+  {
+    "id": "usr_1796191197710",
+    "email": "hafizadil909@gmail.com",
+    "name": "aaaa aaaa",
+    "role": "student",
+    "passwordHash": "2b921a9c602d3eae0354514762a0e757:b70d2b8279e92d3e0e71f53fa891af5858c41e806dfa14ce9ab2429d4faf6488be4eca8dc147db192135536040256651d067f19c254c524d249e52be1e86d0a0",
+    "createdAt": "2026-12-02T05:59:57.776Z"
+  },
+  {
+    "id": "usr_1796190553533",
+    "email": "adilamin374@gmail.com",
+    "name": "Hafiz Muhammad Adil",
+    "role": "student",
+    "passwordHash": "36169aa4dd02b3fa4713985cc2e304b7:da1d96b4c5b2055c57c3e80a11df8cbaaa83cc914aa5050847e892a7c7aef27ca1b28be388443fedf4976b837bd311e02dd10184825fa48c3acfca1104e0ebd2",
+    "createdAt": "2026-12-02T05:49:13.600Z"
+  },
+  {
+    "id": "usr_admin_1",
+    "email": "admin@qutor.com",
+    "name": "Super Admin",
+    "role": "admin",
+    "passwordHash": "a9c9c4edea1e7a9178f61dec64860776:1befec89a34a2ad0720deb7a17bec725f31f38512017144a027f699b11cce685bf4244bf089862accfdb3e5690f93734bd3e3bf4b8748eab39ff5b1a2f8e77f4",
+    "createdAt": "2026-12-02T05:48:19.812Z"
+  },
+  {
+    "id": "usr_student_1",
+    "email": "student@qutor.com",
+    "name": "Amina Tariq",
+    "role": "student",
+    "passwordHash": "a95d94b8c94b03756250c3ad2eb40f49:a7287958db877b8ac24e3a2317f6732230273b860183f6383c9945ef38adaf38c22282a3e1d4a4580ba1ed6260e67d73ceab6e1814d78fe1eb980880b99379bf",
+    "createdAt": "2026-12-02T05:48:19.812Z"
+  },
+  {
+    "id": "usr_tutor_1",
+    "email": "ahmed@qutor.com",
+    "name": "Sheikh Ahmed",
+    "role": "tutor",
+    "passwordHash": "d4ab1278c0b7a7c1366704d80fc529bf:aedae804b2da4362614aa51289ccf3a3754d0d017975993d74925af7332adfb20e240738c87b468024a50a7cbc3c740fb5a8cd312063c5fd98a7f012678dcd57",
+    "createdAt": "2026-12-02T05:48:19.812Z"
+  }
+]

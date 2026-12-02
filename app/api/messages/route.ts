@@ -1,37 +1,43 @@
-import { promises as fs } from 'fs';
-import path from 'path';
 import { NextResponse } from 'next/server';
-
-const dataFilePath = path.join(process.cwd(), 'data', 'messages.json');
+import { requireRole } from '@/lib/auth/authorize';
+import { handleApiError, parseJsonBody } from '@/lib/errors';
+import { runWithIdempotency } from '@/lib/resilience/idempotency';
+import { createMessage, listMessages } from '@/lib/services/communicationService';
+import { validateCreateMessage } from '@/lib/validators/communicationValidator';
 
 export async function GET() {
     try {
-        const fileContents = await fs.readFile(dataFilePath, 'utf8');
-        const data = JSON.parse(fileContents);
-        return NextResponse.json(data);
+        await requireRole(['admin']);
+        const messages = await listMessages();
+        return NextResponse.json(messages);
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to read data' }, { status: 500 });
+        return handleApiError(error, 'Failed to fetch messages.');
     }
 }
 
 export async function POST(request: Request) {
     try {
-        const newMessage = await request.json();
+        const payload = await parseJsonBody<Record<string, unknown>>(request);
+        const input = validateCreateMessage(payload);
+        const idempotencyKey =
+            request.headers.get('Idempotency-Key') ??
+            (typeof payload.idempotencyKey === 'string' ? payload.idempotencyKey : undefined);
 
-        let messages = [];
-        try {
-            const fileContents = await fs.readFile(dataFilePath, 'utf8');
-            messages = JSON.parse(fileContents);
-        } catch (e) {
-            messages = [];
-        }
+        const result = await runWithIdempotency(
+            idempotencyKey,
+            'create_message',
+            input,
+            async () => {
+                const messages = await createMessage(input);
+                return {
+                    statusCode: 201,
+                    body: { success: true, count: messages.length },
+                };
+            }
+        );
 
-        const updatedMessages = [newMessage, ...messages];
-
-        await fs.writeFile(dataFilePath, JSON.stringify(updatedMessages, null, 2), 'utf8');
-
-        return NextResponse.json({ success: true, messages: updatedMessages });
+        return NextResponse.json(result.body, { status: result.statusCode });
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to save data' }, { status: 500 });
+        return handleApiError(error, 'Failed to save message.');
     }
 }

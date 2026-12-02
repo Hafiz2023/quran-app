@@ -4,7 +4,9 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, User, Mail, Book, Phone, MapPin, CreditCard, Save, Calendar, Activity, Trash2 } from 'lucide-react';
 import Link from 'next/link';
-import { motion } from 'framer-motion';
+import { StatusChip } from '@/components/admin/StatusChip';
+import { fetchWithTimeout } from '@/lib/http/fetchWithTimeout';
+import { formatAbbreviatedDate } from '@/lib/utils/formatDate';
 
 export default function StudentDetailsPage() {
     const params = useParams();
@@ -19,7 +21,7 @@ export default function StudentDetailsPage() {
     useEffect(() => {
         const fetchStudent = async () => {
             try {
-                const res = await fetch(`/api/students/${id}`);
+                const res = await fetchWithTimeout(`/api/students/${id}`);
                 if (res.ok) {
                     const data = await res.json();
                     setStudent(data);
@@ -42,7 +44,7 @@ export default function StudentDetailsPage() {
 
     const handleSave = async () => {
         try {
-            const res = await fetch(`/api/students/${id}`, {
+            const res = await fetchWithTimeout(`/api/students/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
@@ -65,7 +67,7 @@ export default function StudentDetailsPage() {
         if (!confirm("Are you sure you want to delete this student? This action cannot be undone.")) return;
 
         try {
-            const res = await fetch(`/api/students/${id}`, {
+            const res = await fetchWithTimeout(`/api/students/${id}`, {
                 method: 'DELETE'
             });
 
@@ -282,19 +284,14 @@ export default function StudentDetailsPage() {
                                         <option value="On Leave">On Leave</option>
                                     </select>
                                 ) : (
-                                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${student.status === "Active" ? "bg-emerald-50 text-emerald-700 border-emerald-100" :
-                                        student.status === "Inactive" ? "bg-red-50 text-red-700 border-red-100" :
-                                            "bg-amber-50 text-amber-700 border-amber-100"
-                                        }`}>
-                                        {student.status}
-                                    </span>
+                                    <StatusChip status={student.status} />
                                 )}
                             </div>
 
                             <div>
                                 <label className="block text-sm font-medium text-gray-500 mb-1">Joined Date</label>
                                 <div className="flex items-center gap-2 text-gray-700">
-                                    <Calendar size={16} className="text-gray-400" /> {student.joinDate}
+                                    <Calendar size={16} className="text-gray-400" /> {formatAbbreviatedDate(student.joinDate || student.createdAt)}
                                 </div>
                             </div>
                         </div>

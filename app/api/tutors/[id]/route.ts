@@ -1,28 +1,24 @@
-
-import { promises as fs } from 'fs';
-import path from 'path';
 import { NextResponse } from 'next/server';
-
-const dataFilePath = path.join(process.cwd(), 'data', 'tutors.json');
+import { requireRole } from '@/lib/auth/authorize';
+import { handleApiError, parseJsonBody } from '@/lib/errors';
+import {
+    deleteTutor,
+    getTutorById,
+    updateTutor,
+} from '@/lib/services/tutorService';
+import { validateUpdateTutor } from '@/lib/validators/tutorValidator';
 
 export async function GET(
-    request: Request,
+    _request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        await requireRole(['admin']);
         const { id } = await params;
-        const fileContents = await fs.readFile(dataFilePath, 'utf8');
-        const tutors = JSON.parse(fileContents);
-
-        const tutor = tutors.find((s: any) => s.id.toString() === id);
-
-        if (!tutor) {
-            return NextResponse.json({ error: 'Tutor not found' }, { status: 404 });
-        }
-
+        const tutor = await getTutorById(id);
         return NextResponse.json(tutor);
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to fetch tutor' }, { status: 500 });
+        return handleApiError(error, 'Failed to fetch tutor.');
     }
 }
 
@@ -31,49 +27,27 @@ export async function PUT(
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        await requireRole(['admin']);
         const { id } = await params;
-        const updates = await request.json();
-
-        const fileContents = await fs.readFile(dataFilePath, 'utf8');
-        let tutors = JSON.parse(fileContents);
-
-        const index = tutors.findIndex((s: any) => s.id.toString() === id);
-
-        if (index === -1) {
-            return NextResponse.json({ error: 'Tutor not found' }, { status: 404 });
-        }
-
-        tutors[index] = { ...tutors[index], ...updates };
-
-        await fs.writeFile(dataFilePath, JSON.stringify(tutors, null, 2), 'utf8');
-
-        return NextResponse.json({ success: true, tutor: tutors[index] });
+        const payload = await parseJsonBody<Record<string, unknown>>(request);
+        const updates = validateUpdateTutor(payload);
+        const tutor = await updateTutor(id, updates);
+        return NextResponse.json({ success: true, tutor });
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to update tutor' }, { status: 500 });
+        return handleApiError(error, 'Failed to update tutor.');
     }
 }
 
 export async function DELETE(
-    request: Request,
+    _request: Request,
     { params }: { params: Promise<{ id: string }> }
 ) {
     try {
+        await requireRole(['admin']);
         const { id } = await params;
-
-        const fileContents = await fs.readFile(dataFilePath, 'utf8');
-        let tutors = JSON.parse(fileContents);
-
-        const initialLength = tutors.length;
-        tutors = tutors.filter((s: any) => s.id.toString() !== id);
-
-        if (tutors.length === initialLength) {
-            return NextResponse.json({ error: 'Tutor not found' }, { status: 404 });
-        }
-
-        await fs.writeFile(dataFilePath, JSON.stringify(tutors, null, 2), 'utf8');
-
+        await deleteTutor(id);
         return NextResponse.json({ success: true });
     } catch (error) {
-        return NextResponse.json({ error: 'Failed to delete tutor' }, { status: 500 });
+        return handleApiError(error, 'Failed to delete tutor.');
     }
 }

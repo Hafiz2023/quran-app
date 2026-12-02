@@ -6,6 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import { MessageSquare, Users, Tag, TrendingUp, Search, Lock, MoreHorizontal, MessageCircle, Heart, Eye, Award, Pin } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
+import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
 
 export default function ForumsPage() {
     const [activeTab, setActiveTab] = useState("latest");
@@ -130,17 +131,18 @@ export default function ForumsPage() {
 
                     {/* Discussion List Column */}
                     <div className="lg:col-span-8 space-y-6">
-                        {/* Tabs */}
-                        <div className="bg-white p-2 rounded-xl border border-gray-100 shadow-sm flex gap-2 overflow-x-auto">
-                            {['Latest', 'Top', 'Unanswered', 'My Posts'].map((tab) => (
-                                <button
-                                    key={tab}
-                                    onClick={() => setActiveTab(tab.toLowerCase())}
-                                    className={`px-6 py-2.5 rounded-lg font-bold text-sm transition-all whitespace-nowrap ${activeTab === tab.toLowerCase() ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-600 hover:bg-gray-50'}`}
-                                >
-                                    {tab}
-                                </button>
-                            ))}
+                        {/* Simplified Underline Tabs */}
+                        <div className="bg-white px-6 pt-4 rounded-2xl border border-slate-200/80 shadow-xs">
+                            <UnderlineTabs
+                                tabs={[
+                                    { id: "latest", label: "Latest" },
+                                    { id: "top", label: "Top" },
+                                    { id: "unanswered", label: "Unanswered" },
+                                    { id: "my posts", label: "My Posts" },
+                                ]}
+                                activeTab={activeTab}
+                                onChange={setActiveTab}
+                            />
                         </div>
 
                         {/* List */}

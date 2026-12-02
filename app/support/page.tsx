@@ -6,6 +6,7 @@ import PageHeader from "@/components/PageHeader";
 import Link from "next/link";
 import { Search, MessageCircle, HelpCircle, FileText, Smartphone, Mail, Users, ChevronRight, Send, PlayCircle, Book, CreditCard, Monitor, Activity, CheckCircle } from "lucide-react";
 import { useState } from "react";
+import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
 
 export default function SupportPage() {
     const [activeTab, setActiveTab] = useState("students");
@@ -72,18 +73,18 @@ export default function SupportPage() {
             {/* Categories */}
             <section className="relative z-20 -mt-20 pb-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    {/* Role Tabs */}
+                    {/* Simplified Underline Role Tabs */}
                     <div className="flex justify-center mb-10">
-                        <div className="bg-white p-1.5 rounded-xl shadow-lg border border-gray-100 inline-flex">
-                            {['students', 'tutors', 'parents'].map((Role) => (
-                                <button
-                                    key={Role}
-                                    onClick={() => setActiveTab(Role)}
-                                    className={`px-6 py-2.5 rounded-lg font-bold text-sm capitalize transition-all ${activeTab === Role ? 'bg-emerald-600 text-white shadow-md' : 'text-gray-500 hover:text-gray-900 hover:bg-gray-50'}`}
-                                >
-                                    For {Role}
-                                </button>
-                            ))}
+                        <div className="bg-white px-6 pt-3 rounded-2xl shadow-sm border border-slate-200/80 inline-flex">
+                            <UnderlineTabs
+                                tabs={[
+                                    { id: "students", label: "For Students" },
+                                    { id: "tutors", label: "For Tutors" },
+                                    { id: "parents", label: "For Parents" },
+                                ]}
+                                activeTab={activeTab}
+                                onChange={setActiveTab}
+                            />
                         </div>
                     </div>
 

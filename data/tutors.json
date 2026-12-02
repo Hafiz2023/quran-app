@@ -1,11 +1,54 @@
 [
-    {
-        "id": 1,
-        "name": "Sheikh Ahmed",
-        "country": "Egypt",
-        "email": "ahmed@qutor.com",
-        "rating": 4.9,
-        "students": 24,
-        "status": "Active"
-    }
+  {
+    "id": 1796204069120,
+    "serialNumber": "TU-0002",
+    "name": "Adil Adil",
+    "email": "adil1122@gmail.com",
+    "country": "Global",
+    "specialization": "General",
+    "rating": 0,
+    "students": 0,
+    "hourlyRate": 15,
+    "hoursWorked": 0,
+    "status": "Active",
+    "inviteStatus": "Not Invited",
+    "joinDate": "02 Dec 2026",
+    "createdAt": "2026-12-02T09:34:29.120Z",
+    "invitedAt": "2026-12-02T09:34:29.127Z"
+  },
+  {
+    "id": 1796203688109,
+    "serialNumber": "TU-0001",
+    "name": "Hafiz Muhammad Adil",
+    "email": "adil788@gmail.com",
+    "country": "pakistan",
+    "specialization": "General",
+    "rating": 0,
+    "students": 0,
+    "hourlyRate": 15,
+    "hoursWorked": 0,
+    "status": "Active",
+    "inviteStatus": "Not Invited",
+    "joinDate": "02 Dec 2026",
+    "createdAt": "2026-12-02T09:28:08.109Z",
+    "invitedAt": "2026-12-02T09:28:08.115Z",
+    "phoneNumber": "+923204338215",
+    "address": "House No 245-A, Block 2, Sector D2 Green Town Lahore",
+    "cnic": "352028686864",
+    "archivedAt": "2026-12-02T09:32:45.456Z"
+  },
+  {
+    "id": 1,
+    "name": "Sheikh Ahmed",
+    "country": "Egypt",
+    "email": "ahmed@qutor.com",
+    "rating": 4.9,
+    "students": 24,
+    "status": "Active",
+    "hourlyRate": 15,
+    "hoursWorked": 12,
+    "inviteStatus": "Not Invited",
+    "createdAt": "2026-12-02T09:17:06.410Z",
+    "archivedAt": "2026-12-02T09:17:06.409Z"
+  }
 ]

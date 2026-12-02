@@ -102,9 +102,9 @@ export default function NooraniQaidaPage() {
                                 <Link href="/book-trial" className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-emerald-900 bg-white hover:bg-emerald-50 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1">
                                     Start Free Trial
                                 </Link>
-                                <button className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-white border border-emerald-500 hover:bg-emerald-800/50 transition-all duration-300 gap-2">
+                                <Link href="/watch-intro?course=noorani-qaida" className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-white border border-emerald-500 hover:bg-emerald-800/50 transition-all duration-300 gap-2">
                                     <Play size={20} /> Watch Sample Lesson
-                                </button>
+                                </Link>
                             </div>
 
                             <div className="flex items-center gap-6 text-emerald-200/80 text-sm font-medium pt-4">

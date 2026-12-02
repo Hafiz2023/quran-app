@@ -3,10 +3,72 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
-import { Mail, MapPin, Phone, MessageSquare, Send, Clock, Globe } from "lucide-react";
-import Link from "next/link";
+import { Mail, MapPin, Phone, MessageSquare, Send, Clock, CheckCircle2 } from "lucide-react";
+import { useState } from "react";
+import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
 
 export default function ContactPage() {
+    const [sender, setSender] = useState("");
+    const [email, setEmail] = useState("");
+    const [phone, setPhone] = useState("");
+    const [subject, setSubject] = useState("General Inquiry");
+    const [fullMessage, setFullMessage] = useState("");
+    const [submittedRole, setSubmittedRole] = useState<"student" | "tutor">("student");
+    const [roleConfirmed, setRoleConfirmed] = useState(false);
+    const [submitting, setSubmitting] = useState(false);
+    const [feedback, setFeedback] = useState<{ type: "success" | "error"; text: string } | null>(null);
+
+    const handleSubmit = async (e: React.FormEvent) => {
+        e.preventDefault();
+        setFeedback(null);
+
+        if (!roleConfirmed) {
+            setFeedback({
+                type: "error",
+                text: `Please confirm that you are inquiring as a ${submittedRole}.`,
+            });
+            return;
+        }
+
+        setSubmitting(true);
+        try {
+            const res = await fetchWithTimeout("/api/messages", {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Idempotency-Key": `msg-${email.toLowerCase().trim()}-${Date.now()}`,
+                },
+                body: JSON.stringify({
+                    sender,
+                    email,
+                    phone,
+                    subject,
+                    fullMessage,
+                    submittedRole,
+                    roleConfirmed: true,
+                }),
+            });
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                setFeedback({ type: "error", text: data?.error ?? "Unable to send your message." });
+                return;
+            }
+            setFeedback({
+                type: "success",
+                text: "Your inquiry and lead details have been sent to our admissions team.",
+            });
+            setSender("");
+            setEmail("");
+            setPhone("");
+            setFullMessage("");
+            setRoleConfirmed(false);
+        } catch {
+            setFeedback({ type: "error", text: "Request timed out while sending message." });
+        } finally {
+            setSubmitting(false);
+        }
+    };
+
     return (
         <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
             <Navbar />
@@ -19,12 +81,10 @@ export default function ContactPage() {
             <section className="py-20 -mt-20 relative z-20">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="grid lg:grid-cols-3 gap-8">
-
-                        {/* Contact Info Cards */}
                         <div className="lg:col-span-1 space-y-6">
-                            <div className="bg-white p-8 rounded-2xl shadow-xl border border-gray-100">
-                                <h3 className="text-xl font-bold text-gray-900 mb-6 flex items-center gap-2">
-                                    <MessageSquare className="text-emerald-500" /> Contact Info
+                            <div className="bg-white p-8 rounded-2xl shadow-xl border border-slate-100">
+                                <h3 className="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                                    <MessageSquare className="text-emerald-600" /> Contact Info
                                 </h3>
                                 <div className="space-y-6">
                                     <div className="flex items-start gap-4">
@@ -32,30 +92,30 @@ export default function ContactPage() {
                                             <Mail size={20} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-900">Email Us</p>
-                                            <p className="text-gray-500 text-sm">support@qutor.com</p>
-                                            <p className="text-gray-500 text-sm">partners@qutor.com</p>
+                                            <p className="text-sm font-bold text-slate-900">Email Us</p>
+                                            <p className="text-slate-500 text-sm">support@qutor.com</p>
+                                            <p className="text-slate-500 text-sm">partners@qutor.com</p>
                                         </div>
                                     </div>
 
                                     <div className="flex items-start gap-4">
-                                        <div className="bg-blue-50 p-3 rounded-xl text-blue-600 shrink-0">
+                                        <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0">
                                             <Phone size={20} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-900">Call Us</p>
-                                            <p className="text-gray-500 text-sm">+1 (555) 123-4567 (USA)</p>
-                                            <p className="text-gray-500 text-sm">+44 20 1234 5678 (UK)</p>
+                                            <p className="text-sm font-bold text-slate-900">Call Us</p>
+                                            <p className="text-slate-500 text-sm">+1 (555) 123-4567 (USA)</p>
+                                            <p className="text-slate-500 text-sm">+44 20 1234 5678 (UK)</p>
                                         </div>
                                     </div>
 
                                     <div className="flex items-start gap-4">
-                                        <div className="bg-purple-50 p-3 rounded-xl text-purple-600 shrink-0">
+                                        <div className="bg-emerald-50 p-3 rounded-xl text-emerald-600 shrink-0">
                                             <MapPin size={20} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-bold text-gray-900">Global HQ</p>
-                                            <p className="text-gray-500 text-sm">123 Knowledge Ave,<br />Tech Park, Dubai, UAE</p>
+                                            <p className="text-sm font-bold text-slate-900">Global HQ</p>
+                                            <p className="text-slate-500 text-sm">123 Knowledge Ave,<br />Tech Park, Dubai, UAE</p>
                                         </div>
                                     </div>
                                 </div>
@@ -83,34 +143,101 @@ export default function ContactPage() {
                             </div>
                         </div>
 
-                        {/* Contact Form */}
                         <div className="lg:col-span-2">
-                            <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-gray-100">
-                                <div className="mb-8">
-                                    <h2 className="text-3xl font-bold text-gray-900 mb-2">Send us a message</h2>
-                                    <p className="text-gray-500">Normally we respond within 24 hours.</p>
+                            <div className="bg-white p-8 md:p-10 rounded-3xl shadow-xl border border-slate-100">
+                                <div className="mb-6">
+                                    <h2 className="text-3xl font-bold text-slate-900 mb-2">Send us a message</h2>
+                                    <p className="text-slate-500">Normally we respond within 24 hours.</p>
                                 </div>
 
-                                <form className="space-y-6">
-                                    <div className="grid md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-700">Full Name</label>
-                                            <input type="text" placeholder="John Doe" className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all" />
+                                {feedback && (
+                                    <div
+                                        className={`mb-6 rounded-xl border px-4 py-3 text-sm flex items-center gap-2 ${
+                                            feedback.type === "success"
+                                                ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+                                                : "border-rose-200 bg-rose-50 text-rose-700"
+                                        }`}
+                                    >
+                                        {feedback.type === "success" && <CheckCircle2 size={16} />}
+                                        <span>{feedback.text}</span>
+                                    </div>
+                                )}
+
+                                <form onSubmit={handleSubmit} className="space-y-5">
+                                    <div className="flex gap-6 border-b border-slate-200">
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSubmittedRole("student");
+                                                setRoleConfirmed(false);
+                                            }}
+                                            className={`pb-3 text-sm font-semibold border-b-2 -mb-px cursor-pointer ${
+                                                submittedRole === "student"
+                                                    ? "border-emerald-600 text-emerald-700"
+                                                    : "border-transparent text-slate-500"
+                                            }`}
+                                        >
+                                            Student Inquiry
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => {
+                                                setSubmittedRole("tutor");
+                                                setRoleConfirmed(false);
+                                            }}
+                                            className={`pb-3 text-sm font-semibold border-b-2 -mb-px cursor-pointer ${
+                                                submittedRole === "tutor"
+                                                    ? "border-emerald-600 text-emerald-700"
+                                                    : "border-transparent text-slate-500"
+                                            }`}
+                                        >
+                                            Tutor Inquiry
+                                        </button>
+                                    </div>
+
+                                    <div className="grid md:grid-cols-2 gap-5">
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-bold text-slate-700">Full Name</label>
+                                            <input
+                                                type="text"
+                                                required
+                                                value={sender}
+                                                onChange={(e) => setSender(e.target.value)}
+                                                placeholder="Amina Tariq"
+                                                className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                                            />
                                         </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-700">Email Address</label>
-                                            <input type="email" placeholder="john@example.com" className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all" />
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-bold text-slate-700">Email Address</label>
+                                            <input
+                                                type="email"
+                                                required
+                                                value={email}
+                                                onChange={(e) => setEmail(e.target.value)}
+                                                placeholder="you@example.com"
+                                                className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                                            />
                                         </div>
                                     </div>
 
-                                    <div className="grid md:grid-cols-2 gap-6">
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-700">Phone Number</label>
-                                            <input type="tel" placeholder="+1 (555) 000-0000" className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all" />
+                                    <div className="grid md:grid-cols-2 gap-5">
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-bold text-slate-700">Phone Number</label>
+                                            <input
+                                                type="tel"
+                                                value={phone}
+                                                onChange={(e) => setPhone(e.target.value)}
+                                                placeholder="+1 (555) 000-0000"
+                                                className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                                            />
                                         </div>
-                                        <div className="space-y-2">
-                                            <label className="text-sm font-bold text-gray-700">Subject</label>
-                                            <select className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all">
+                                        <div className="space-y-1.5">
+                                            <label className="text-sm font-bold text-slate-700">Subject</label>
+                                            <select
+                                                value={subject}
+                                                onChange={(e) => setSubject(e.target.value)}
+                                                className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                                            >
                                                 <option>General Inquiry</option>
                                                 <option>Course Information</option>
                                                 <option>Technical Support</option>
@@ -119,27 +246,41 @@ export default function ContactPage() {
                                         </div>
                                     </div>
 
-                                    <div className="space-y-2">
-                                        <label className="text-sm font-bold text-gray-700">Message</label>
-                                        <textarea rows={5} placeholder="How can we help you?" className="w-full p-4 bg-gray-50 rounded-xl border border-gray-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none transition-all"></textarea>
+                                    <div className="space-y-1.5">
+                                        <label className="text-sm font-bold text-slate-700">Message</label>
+                                        <textarea
+                                            rows={4}
+                                            required
+                                            value={fullMessage}
+                                            onChange={(e) => setFullMessage(e.target.value)}
+                                            placeholder="How can we help you?"
+                                            className="w-full p-3.5 bg-slate-50 rounded-xl border border-slate-200 focus:border-emerald-500 focus:ring-2 focus:ring-emerald-200 outline-none"
+                                        />
                                     </div>
 
-                                    <button className="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 flex justify-center items-center gap-2">
-                                        <Send size={20} /> Send Message
+                                    <label className="flex items-start gap-3 rounded-xl border border-slate-200 bg-slate-50 p-3.5 cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={roleConfirmed}
+                                            onChange={(e) => setRoleConfirmed(e.target.checked)}
+                                            className="mt-0.5 h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                        />
+                                        <span className="text-sm text-slate-700">
+                                            I confirm I am contacting Qutor as a{" "}
+                                            <strong className="uppercase text-emerald-700">{submittedRole}</strong>.
+                                        </span>
+                                    </label>
+
+                                    <button
+                                        type="submit"
+                                        disabled={submitting}
+                                        className="w-full bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-600/20 flex justify-center items-center gap-2 disabled:opacity-60 cursor-pointer"
+                                    >
+                                        <Send size={18} /> {submitting ? "Sending..." : "Send Message"}
                                     </button>
                                 </form>
                             </div>
                         </div>
-                    </div>
-                </div>
-            </section>
-
-            {/* Map Placeholder */}
-            <section className="h-96 w-full bg-slate-200 relative">
-                <div className="absolute inset-0 flex items-center justify-center text-slate-400">
-                    <div className="text-center">
-                        <Globe size={48} className="mx-auto mb-2 opacity-50" />
-                        <p className="font-bold">Interactive Map Component</p>
                     </div>
                 </div>
             </section>

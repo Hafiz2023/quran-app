@@ -4,6 +4,8 @@ import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
 import { ArrowLeft, User, Mail, Globe, Phone, MapPin, CreditCard, Save, Check, Award, Trash2 } from 'lucide-react';
 import Link from 'next/link';
+import { StatusChip } from '@/components/admin/StatusChip';
+import { fetchWithTimeout } from '@/lib/http/fetchWithTimeout';
 
 export default function TutorDetailsPage() {
     const params = useParams();
@@ -18,7 +20,7 @@ export default function TutorDetailsPage() {
     useEffect(() => {
         const fetchTutor = async () => {
             try {
-                const res = await fetch(`/api/tutors/${id}`);
+                const res = await fetchWithTimeout(`/api/tutors/${id}`);
                 if (res.ok) {
                     const data = await res.json();
                     setTutor(data);
@@ -41,7 +43,7 @@ export default function TutorDetailsPage() {
 
     const handleSave = async () => {
         try {
-            const res = await fetch(`/api/tutors/${id}`, {
+            const res = await fetchWithTimeout(`/api/tutors/${id}`, {
                 method: 'PUT',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify(formData)
@@ -64,7 +66,7 @@ export default function TutorDetailsPage() {
         if (!confirm("Are you sure you want to delete this tutor? This action cannot be undone.")) return;
 
         try {
-            const res = await fetch(`/api/tutors/${id}`, {
+            const res = await fetchWithTimeout(`/api/tutors/${id}`, {
                 method: 'DELETE'
             });
 
@@ -260,12 +262,7 @@ export default function TutorDetailsPage() {
                                         <option value="Inactive">Inactive</option>
                                     </select>
                                 ) : (
-                                    <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${tutor.status === "Active" ? "bg-emerald-50 text-emerald-700 border-emerald-100" :
-                                        tutor.status === "Pending Approval" ? "bg-amber-50 text-amber-700 border-amber-100" :
-                                            "bg-red-50 text-red-700 border-red-100"
-                                        }`}>
-                                        {tutor.status}
-                                    </span>
+                                    <StatusChip status={tutor.status} />
                                 )}
                             </div>
 

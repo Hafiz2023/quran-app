@@ -1,277 +1,618 @@
 "use client";
 
-import { Search, Filter, MoreHorizontal, User, Mail, Book, Plus, X, Phone, MapPin, CreditCard, Eye, Trash2 } from "lucide-react";
-import { useState, useEffect } from "react";
-import { useRouter } from "next/navigation";
-import Link from 'next/link';
+import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
+import {
+    Book,
+    CheckCircle2,
+    CreditCard,
+    Eye,
+    Mail,
+    MapPin,
+    PauseCircle,
+    Pencil,
+    Phone,
+    Plus,
+    Trash2,
+    User,
+    X,
+} from "lucide-react";
+import { BulkActionBar } from "@/components/admin/BulkActionBar";
+import { SortableHeader } from "@/components/admin/SortableHeader";
+import { StatusChip } from "@/components/admin/StatusChip";
+import { TableSearchBar } from "@/components/admin/TableSearchBar";
+import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
+import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
+import type { StudentRecord } from "@/lib/services/studentService";
+import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
+import { compareValues, toggleSortState, type SortState } from "@/lib/utils/tableSort";
+
+type StudentSortKey = "serialNumber" | "name" | "course" | "joinDate" | "status" | "feeAmount" | "feeStatus";
+
+const CATEGORIES = ["All", "Hifz", "Tajweed", "Arabic", "Islamic Studies", "Nazra Quran"] as const;
 
 export default function StudentsPage() {
-    const [students, setStudents] = useState<any[]>([]);
-    const [filteredStudents, setFilteredStudents] = useState<any[]>([]);
+    const [students, setStudents] = useState<StudentRecord[]>([]);
+    const [loading, setLoading] = useState(true);
+    const [errorMessage, setErrorMessage] = useState<string | null>(null);
     const [isAddModalOpen, setIsAddModalOpen] = useState(false);
 
-    // Form State
     const [newStudent, setNewStudent] = useState({
-        name: '',
-        email: '',
-        course: '',
-        phoneNumber: '',
-        address: '',
-        cnic: ''
+        name: "",
+        email: "",
+        course: "",
+        phoneNumber: "",
+        address: "",
+        cnic: "",
     });
 
-    // Filter State
-    const [selectedCategory, setSelectedCategory] = useState("All");
+    const [selectedCategory, setSelectedCategory] = useState<string>("All");
     const [searchQuery, setSearchQuery] = useState("");
-
-    const categories = ["All", "Hifz", "Tajweed", "Arabic", "Islamic Studies", "Nazra Quran"];
+    const [sortState, setSortState] = useState<SortState<StudentSortKey>>({
+        key: "joinDate",
+        direction: "desc",
+    });
+    const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
+    const [bulkBusy, setBulkBusy] = useState(false);
+    const [nextCursor, setNextCursor] = useState<string | null>(null);
+    const [hasMore, setHasMore] = useState(false);
+    const [loadingMore, setLoadingMore] = useState(false);
 
     useEffect(() => {
-        fetchStudents();
+        void fetchStudents();
     }, []);
 
-    useEffect(() => {
+    const fetchStudents = async () => {
+        setLoading(true);
+        setErrorMessage(null);
+        try {
+            const res = await fetchWithTimeout("/api/students?paginated=1&limit=25");
+            if (!res.ok) {
+                const payload = await res.json().catch(() => null);
+                setErrorMessage(payload?.error ?? "Unable to load students.");
+                return;
+            }
+            const page = await res.json();
+            setStudents(Array.isArray(page?.items) ? page.items : []);
+            setNextCursor(page?.nextCursor ?? null);
+            setHasMore(Boolean(page?.hasMore));
+        } catch {
+            setErrorMessage("Request timed out or failed while loading students.");
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const loadNextCursorPage = async () => {
+        if (!nextCursor || loadingMore) return;
+        setLoadingMore(true);
+        try {
+            const res = await fetchWithTimeout(
+                `/api/students?paginated=1&limit=25&cursor=${encodeURIComponent(nextCursor)}`
+            );
+            if (res.ok) {
+                const page = await res.json();
+                setStudents((prev) => [...prev, ...(page.items ?? [])]);
+                setNextCursor(page.nextCursor ?? null);
+                setHasMore(Boolean(page.hasMore));
+            }
+        } finally {
+            setLoadingMore(false);
+        }
+    };
+
+    const categoryTabs = useMemo(
+        () =>
+            CATEGORIES.map((cat) => ({
+                id: cat,
+                label: cat,
+                count:
+                    cat === "All"
+                        ? students.length
+                        : students.filter((s) => s.course === cat).length,
+            })),
+        [students]
+    );
+
+    const visibleStudents = useMemo(() => {
         let result = students;
 
-        // Filter by Category
         if (selectedCategory !== "All") {
-            result = result.filter(s => s.course === selectedCategory);
+            result = result.filter((s) => s.course === selectedCategory);
         }
 
-        // Filter by Search
-        if (searchQuery) {
-            const query = searchQuery.toLowerCase();
-            result = result.filter(s =>
-                s.name.toLowerCase().includes(query) ||
-                s.email.toLowerCase().includes(query) ||
-                s.serialNumber?.toLowerCase().includes(query)
+        if (searchQuery.trim()) {
+            const query = searchQuery.toLowerCase().trim();
+            result = result.filter(
+                (s) =>
+                    s.name.toLowerCase().includes(query) ||
+                    s.email.toLowerCase().includes(query) ||
+                    (s.serialNumber ?? "").toLowerCase().includes(query) ||
+                    (s.course ?? "").toLowerCase().includes(query)
             );
         }
 
-        setFilteredStudents(result);
-    }, [students, selectedCategory, searchQuery]);
-
-    const fetchStudents = async () => {
-        try {
-            const res = await fetch('/api/students');
-            if (res.ok) {
-                const data = await res.json();
-                setStudents(data);
-            } else {
-                console.error("Failed to fetch students");
+        return [...result].sort((a, b) => {
+            if (sortState.key === "joinDate") {
+                const timeA = Date.parse(a.createdAt || a.joinDate || "") || 0;
+                const timeB = Date.parse(b.createdAt || b.joinDate || "") || 0;
+                return compareValues(timeA, timeB, sortState.direction);
             }
-        } catch (error) {
-            console.error("Error fetching students:", error);
+            return compareValues(a[sortState.key], b[sortState.key], sortState.direction);
+        });
+    }, [students, selectedCategory, searchQuery, sortState]);
+
+    const allVisibleSelected =
+        visibleStudents.length > 0 &&
+        visibleStudents.every((s) => selectedIds.has(String(s.id)));
+
+    const toggleSelectAll = () => {
+        if (allVisibleSelected) {
+            const next = new Set(selectedIds);
+            visibleStudents.forEach((s) => next.delete(String(s.id)));
+            setSelectedIds(next);
+        } else {
+            const next = new Set(selectedIds);
+            visibleStudents.forEach((s) => next.add(String(s.id)));
+            setSelectedIds(next);
         }
+    };
+
+    const toggleRow = (id: string) => {
+        const next = new Set(selectedIds);
+        if (next.has(id)) {
+            next.delete(id);
+        } else {
+            next.add(id);
+        }
+        setSelectedIds(next);
     };
 
     const handleAddStudent = async (e: React.FormEvent) => {
         e.preventDefault();
+        setErrorMessage(null);
 
-        if (!newStudent.name || !newStudent.email || !newStudent.course) {
-            alert("Please fill in required fields.");
+        if (!newStudent.name.trim() || !newStudent.email.trim() || !newStudent.course) {
+            setErrorMessage("Please fill in all required student fields.");
             return;
         }
 
         try {
-            const res = await fetch('/api/students', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+            const res = await fetchWithTimeout("/api/students", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(newStudent),
             });
 
-            if (res.ok) {
-                const data = await res.json();
-                alert(`Student Added Successfully! Serial No: ${data.student.serialNumber}`);
-                setStudents(prev => [data.student, ...prev]);
-                setIsAddModalOpen(false);
-                setNewStudent({ name: '', email: '', course: '', phoneNumber: '', address: '', cnic: '' });
-            } else {
-                alert("Failed to save student to database");
+            const data = await res.json().catch(() => null);
+            if (!res.ok) {
+                setErrorMessage(data?.error ?? "Failed to save student.");
+                return;
             }
-        } catch (error) {
-            console.error("Failed to save student:", error);
-            alert("Error saving student");
+
+            setStudents((prev) => [data.student, ...prev]);
+            setIsAddModalOpen(false);
+            setNewStudent({ name: "", email: "", course: "", phoneNumber: "", address: "", cnic: "" });
+        } catch {
+            setErrorMessage("Request timed out while saving student.");
         }
     };
 
-    const handleDelete = async (id: string) => {
-        if (!confirm("Are you sure?")) return;
+    const handleDelete = async (id: number) => {
+        if (!confirm("Are you sure you want to delete this student?")) return;
+        setErrorMessage(null);
         try {
-            const res = await fetch(`/api/students/${id}`, { method: 'DELETE' });
-            if (res.ok) {
-                setStudents(prev => prev.filter(p => p.id.toString() !== id.toString()));
+            const res = await fetchWithTimeout(`/api/students/${id}`, { method: "DELETE" });
+            if (!res.ok) {
+                const payload = await res.json().catch(() => null);
+                setErrorMessage(payload?.error ?? "Failed to delete student.");
+                return;
             }
-        } catch (e) {
-            console.error(e);
+            setStudents((prev) => prev.filter((s) => s.id !== id));
+            setSelectedIds((prev) => {
+                const next = new Set(prev);
+                next.delete(String(id));
+                return next;
+            });
+        } catch {
+            setErrorMessage("Failed to delete student.");
         }
-    }
+    };
+
+    const runBulkAction = async (
+        action: "delete" | "set_status" | "set_fee_status",
+        value?: "Active" | "Inactive" | "Paid" | "Unpaid"
+    ) => {
+        if (selectedIds.size === 0) return;
+        if (action === "delete" && !confirm(`Delete ${selectedIds.size} selected student(s)?`)) {
+            return;
+        }
+
+        setBulkBusy(true);
+        setErrorMessage(null);
+        const ids = Array.from(selectedIds);
+        const body =
+            action === "set_fee_status"
+                ? { ids, action, feeStatus: value }
+                : { ids, action, status: value };
+        try {
+            const res = await fetchWithTimeout("/api/students", {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(body),
+            });
+            if (!res.ok) {
+                const payload = await res.json().catch(() => null);
+                setErrorMessage(payload?.error ?? "Bulk update failed.");
+                return;
+            }
+
+            if (action === "delete") {
+                setStudents((prev) => prev.filter((s) => !selectedIds.has(String(s.id))));
+            } else if (action === "set_fee_status" && (value === "Paid" || value === "Unpaid")) {
+                setStudents((prev) =>
+                    prev.map((s) => (selectedIds.has(String(s.id)) ? { ...s, feeStatus: value } : s))
+                );
+            } else if (value) {
+                setStudents((prev) =>
+                    prev.map((s) => (selectedIds.has(String(s.id)) ? { ...s, status: value } : s))
+                );
+            }
+            setSelectedIds(new Set());
+        } catch {
+            setErrorMessage("Request timed out while updating students.");
+        } finally {
+            setBulkBusy(false);
+        }
+    };
 
     return (
         <div className="space-y-6 relative h-full flex flex-col">
-            <div className="flex justify-between items-center shrink-0">
+            <div className="flex flex-wrap justify-between items-center gap-4 shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-800">Students Management</h1>
-                    <p className="text-sm text-gray-500">Manage all your enrolled students from here.</p>
+                    <h1 className="text-2xl font-bold text-slate-900">Students Management</h1>
+                    <p className="text-sm text-slate-500">
+                        Manage enrolled students, filter by course, and run bulk updates.
+                    </p>
                 </div>
                 <button
                     onClick={() => setIsAddModalOpen(true)}
-                    className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-lg shadow-emerald-200"
+                    className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2 font-semibold shadow-sm cursor-pointer"
                 >
                     <Plus size={18} /> Add New Student
                 </button>
             </div>
 
-            <div className="bg-white p-4 rounded-2xl shadow-sm border border-gray-100 flex flex-col md:flex-row gap-4 shrink-0">
-                {/* Search */}
-                <div className="relative flex-1">
-                    <Search className="absolute left-3 top-3 text-gray-400 w-5 h-5" />
-                    <input
-                        type="text"
-                        placeholder="Search by name, email or serial..."
+            {errorMessage && (
+                <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                    <span>{errorMessage}</span>
+                    <button
+                        type="button"
+                        onClick={() => setErrorMessage(null)}
+                        className="text-rose-500 hover:text-rose-700"
+                        aria-label="Dismiss error"
+                    >
+                        <X size={16} />
+                    </button>
+                </div>
+            )}
+
+            {/* Emphasized Search + Simplified Underline Tabs */}
+            <div className="space-y-4 shrink-0">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <TableSearchBar
                         value={searchQuery}
-                        onChange={(e) => setSearchQuery(e.target.value)}
-                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 transition-all"
+                        onChange={setSearchQuery}
+                        placeholder="Search students by name, email, course, or serial..."
                     />
+                    <div className="text-xs font-medium text-slate-500 tabular-nums">
+                        Showing <span className="font-semibold text-slate-800">{visibleStudents.length}</span> of{" "}
+                        <span className="font-semibold text-slate-800">{students.length}</span> students
+                    </div>
                 </div>
-                {/* Category Tabs/Filter */}
-                <div className="flex gap-2 overflow-x-auto pb-1 md:pb-0">
-                    {categories.map(cat => (
-                        <button
-                            key={cat}
-                            onClick={() => setSelectedCategory(cat)}
-                            className={`px-4 py-2 rounded-xl text-sm font-medium whitespace-nowrap transition-colors ${selectedCategory === cat
-                                    ? "bg-emerald-600 text-white shadow-md shadow-emerald-200"
-                                    : "bg-gray-50 text-gray-600 hover:bg-gray-100"
-                                }`}
-                        >
-                            {cat}
-                        </button>
-                    ))}
-                </div>
+
+                <UnderlineTabs
+                    tabs={categoryTabs}
+                    activeTab={selectedCategory}
+                    onChange={setSelectedCategory}
+                />
             </div>
 
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 flex-1 overflow-hidden flex flex-col">
+            <BulkActionBar
+                selectedCount={selectedIds.size}
+                onClearSelection={() => setSelectedIds(new Set())}
+                actions={[
+                    {
+                        id: "mark-paid",
+                        label: "Mark Fee Paid",
+                        icon: <CheckCircle2 size={14} />,
+                        variant: "success",
+                        disabled: bulkBusy,
+                        onClick: () => void runBulkAction("set_fee_status", "Paid"),
+                    },
+                    {
+                        id: "mark-unpaid",
+                        label: "Mark Fee Unpaid",
+                        icon: <PauseCircle size={14} />,
+                        variant: "default",
+                        disabled: bulkBusy,
+                        onClick: () => void runBulkAction("set_fee_status", "Unpaid"),
+                    },
+                    {
+                        id: "activate",
+                        label: "Mark Active",
+                        icon: <CheckCircle2 size={14} />,
+                        variant: "success",
+                        disabled: bulkBusy,
+                        onClick: () => void runBulkAction("set_status", "Active"),
+                    },
+                    {
+                        id: "deactivate",
+                        label: "Mark Inactive",
+                        icon: <PauseCircle size={14} />,
+                        variant: "default",
+                        disabled: bulkBusy,
+                        onClick: () => void runBulkAction("set_status", "Inactive"),
+                    },
+                    {
+                        id: "delete",
+                        label: "Delete Selected",
+                        icon: <Trash2 size={14} />,
+                        variant: "danger",
+                        disabled: bulkBusy,
+                        onClick: () => void runBulkAction("delete"),
+                    },
+                ]}
+            />
+
+            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 flex-1 overflow-hidden flex flex-col">
                 <div className="overflow-auto flex-1">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50/50 text-gray-500 font-medium border-b border-gray-100 text-xs uppercase tracking-wider sticky top-0 backdrop-blur-sm">
+                    <table className="w-full text-left border-collapse">
+                        <thead className="bg-slate-100/80 border-b border-slate-200 sticky top-0 z-10 backdrop-blur-xs">
                             <tr>
-                                <th className="p-4 pl-6">Serial</th>
-                                <th className="p-4">Student</th>
-                                <th className="p-4">Course</th>
-                                <th className="p-4">Contact</th>
-                                <th className="p-4">Status</th>
-                                <th className="p-4 text-right pr-6">Actions</th>
+                                <th className="py-4 pl-6 pr-2 w-10">
+                                    <input
+                                        type="checkbox"
+                                        aria-label="Select all visible students"
+                                        checked={allVisibleSelected}
+                                        onChange={toggleSelectAll}
+                                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Student"
+                                        active={sortState.key === "name"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "name"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Course"
+                                        active={sortState.key === "course"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "course"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    Contact
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Joined"
+                                        active={sortState.key === "joinDate"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "joinDate"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Status"
+                                        active={sortState.key === "status"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "status"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Fee Status"
+                                        active={sortState.key === "feeStatus"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "feeStatus"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4 text-right">
+                                    <SortableHeader
+                                        label="Fee ($)"
+                                        align="right"
+                                        active={sortState.key === "feeAmount"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "feeAmount"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4 text-right">
+                                    <SortableHeader
+                                        label="Serial #"
+                                        align="right"
+                                        active={sortState.key === "serialNumber"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "serialNumber"))}
+                                    />
+                                </th>
+                                <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    Actions
+                                </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-gray-100 text-sm">
-                            {filteredStudents.length === 0 ? (
+                        <tbody className="divide-y divide-slate-100 text-sm">
+                            {loading ? (
                                 <tr>
-                                    <td colSpan={6} className="p-8 text-center text-gray-500">
-                                        No students found in this category.
+                                    <td colSpan={10} className="py-12 text-center text-slate-500">
+                                        Loading students...
+                                    </td>
+                                </tr>
+                            ) : visibleStudents.length === 0 ? (
+                                <tr>
+                                    <td colSpan={10} className="py-12 text-center text-slate-500">
+                                        No students match the current filter.
                                     </td>
                                 </tr>
                             ) : (
-                                filteredStudents.map((student) => (
-                                    <tr key={student.id} className="hover:bg-slate-50/80 transition-colors group">
-                                        <td className="p-4 pl-6 font-mono text-gray-500 text-xs">
-                                            {student.serialNumber || '-'}
-                                        </td>
-                                        <td className="p-4">
-                                            <div className="flex items-center gap-3">
-                                                <div className="w-10 h-10 rounded-full bg-gradient-to-br from-emerald-100 to-teal-100 text-emerald-700 flex items-center justify-center font-bold border-2 border-white shadow-sm">
-                                                    {student.name ? student.name.charAt(0) : '?'}
+                                visibleStudents.map((student) => {
+                                    const idStr = String(student.id);
+                                    const isSelected = selectedIds.has(idStr);
+                                    return (
+                                        <tr
+                                            key={student.id}
+                                            className={`transition-colors ${
+                                                isSelected
+                                                    ? "bg-blue-50/60 hover:bg-blue-50/80"
+                                                    : "hover:bg-slate-50/70"
+                                            }`}
+                                        >
+                                            <td className="py-5 pl-6 pr-2">
+                                                <input
+                                                    type="checkbox"
+                                                    aria-label={`Select ${student.name}`}
+                                                    checked={isSelected}
+                                                    onChange={() => toggleRow(idStr)}
+                                                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                                />
+                                            </td>
+                                            <td className="py-5 px-4">
+                                                <div className="flex items-center gap-3.5">
+                                                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold border border-emerald-200/70 shrink-0">
+                                                        {student.name ? student.name.charAt(0).toUpperCase() : "?"}
+                                                    </div>
+                                                    <div>
+                                                        <Link
+                                                            href={`/admin/students/${student.id}`}
+                                                            className="font-bold text-slate-900 hover:text-emerald-700 transition-colors"
+                                                        >
+                                                            {student.name}
+                                                        </Link>
+                                                        <div className="text-xs text-slate-500">{student.email}</div>
+                                                    </div>
                                                 </div>
-                                                <div>
-                                                    <div className="font-bold text-gray-900">{student.name}</div>
-                                                    <div className="text-xs text-gray-500">{student.email}</div>
+                                            </td>
+                                            <td className="py-5 px-4">
+                                                <span className="inline-flex items-center gap-1.5 text-slate-700 font-medium bg-slate-100/80 px-2.5 py-1 rounded-lg text-xs">
+                                                    <Book size={13} className="text-slate-500" />
+                                                    {student.course}
+                                                </span>
+                                            </td>
+                                            <td className="py-5 px-4 text-slate-600 text-xs tabular-nums">
+                                                {student.phoneNumber || "—"}
+                                            </td>
+                                            <td className="py-5 px-4 text-slate-600 text-xs whitespace-nowrap">
+                                                {formatAbbreviatedDate(student.joinDate || student.createdAt)}
+                                            </td>
+                                            <td className="py-5 px-4">
+                                                <StatusChip status={student.status} />
+                                            </td>
+                                            <td className="py-5 px-4">
+                                                <StatusChip status={student.feeStatus ?? "Unpaid"} />
+                                            </td>
+                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 tabular-nums">
+                                                ${(student.feeAmount ?? 85).toFixed(2)}
+                                            </td>
+                                            <td className="py-5 px-4 text-right font-mono text-xs font-medium text-slate-700 tabular-nums">
+                                                {student.serialNumber || "—"}
+                                            </td>
+                                            <td className="py-5 pl-4 pr-6 text-right">
+                                                <div className="inline-flex items-center justify-end gap-1">
+                                                    <Link
+                                                        href={`/admin/students/${student.id}`}
+                                                        className="text-slate-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-colors"
+                                                        aria-label={`View ${student.name}`}
+                                                        title="View Profile"
+                                                    >
+                                                        <Eye size={17} />
+                                                    </Link>
+                                                    <Link
+                                                        href={`/admin/students/${student.id}`}
+                                                        className="text-slate-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors"
+                                                        aria-label={`Edit ${student.name}`}
+                                                        title="Edit Profile"
+                                                    >
+                                                        <Pencil size={16} />
+                                                    </Link>
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void handleDelete(student.id)}
+                                                        className="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                                                        aria-label={`Delete ${student.name}`}
+                                                        title="Delete"
+                                                    >
+                                                        <Trash2 size={17} />
+                                                    </button>
                                                 </div>
-                                            </div>
-                                        </td>
-                                        <td className="p-4">
-                                            <span className="flex items-center gap-2 text-gray-700 font-medium bg-gray-100 w-fit px-2 py-1 rounded-lg">
-                                                <Book size={14} className="text-gray-500" /> {student.course}
-                                            </span>
-                                        </td>
-                                        <td className="p-4 text-gray-600">
-                                            <div className="text-xs">{student.phoneNumber || 'N/A'}</div>
-                                        </td>
-                                        <td className="p-4">
-                                            <span className={`px-2.5 py-1 rounded-full text-xs font-bold border ${student.status === "Active" ? "bg-emerald-50 text-emerald-700 border-emerald-100" :
-                                                student.status === "Inactive" ? "bg-red-50 text-red-700 border-red-100" :
-                                                    "bg-amber-50 text-amber-700 border-amber-100"
-                                                }`}>
-                                                {student.status}
-                                            </span>
-                                        </td>
-                                        <td className="p-4 text-right pr-6">
-                                            <div className="flex items-center justify-end gap-2">
-                                                <Link
-                                                    href={`/admin/students/${student.id}`}
-                                                    className="text-gray-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-colors"
-                                                    title="View Profile"
-                                                >
-                                                    <Eye size={18} />
-                                                </Link>
-                                                <button
-                                                    onClick={() => handleDelete(student.id)}
-                                                    className="text-gray-400 hover:text-red-600 p-2 rounded-lg hover:bg-red-50 transition-colors"
-                                                    title="Delete"
-                                                >
-                                                    <Trash2 size={18} />
-                                                </button>
-                                            </div>
-                                        </td>
-                                    </tr>
-                                ))
+                                            </td>
+                                        </tr>
+                                    );
+                                })
                             )}
                         </tbody>
                     </table>
                 </div>
+                {hasMore && (
+                    <div className="p-4 border-t border-slate-100 flex justify-center">
+                        <button
+                            type="button"
+                            disabled={loadingMore}
+                            onClick={() => void loadNextCursorPage()}
+                            className="rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                        >
+                            {loadingMore ? "Loading..." : "Load Next Page (Cursor)"}
+                        </button>
+                    </div>
+                )}
             </div>
 
-            {/* Add Student Modal */}
             {isAddModalOpen && (
                 <>
                     <div
                         onClick={() => setIsAddModalOpen(false)}
                         className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity"
                     />
-                    <div
-                        className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-xl w-full max-w-2xl z-50 overflow-hidden max-h-[90vh] overflow-y-auto"
-                    >
-                        <div className="p-6 border-b border-gray-100 flex justify-between items-center sticky top-0 bg-white z-10">
-                            <h3 className="font-bold text-xl text-gray-800">Add New Student</h3>
-                            <button onClick={() => setIsAddModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
-                                <X size={24} />
+                    <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-xl w-full max-w-2xl z-50 overflow-hidden max-h-[90vh] overflow-y-auto">
+                        <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
+                            <h3 className="font-bold text-xl text-slate-900">Add New Student</h3>
+                            <button
+                                onClick={() => setIsAddModalOpen(false)}
+                                className="text-slate-400 hover:text-slate-600 transition-colors"
+                                aria-label="Close modal"
+                            >
+                                <X size={22} />
                             </button>
                         </div>
                         <form onSubmit={handleAddStudent} className="p-6 space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Full Name *</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
                                     <div className="relative">
-                                        <User size={18} className="absolute left-3 top-3 text-gray-400" />
+                                        <User size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             required
                                             type="text"
                                             value={newStudent.name}
                                             onChange={(e) => setNewStudent({ ...newStudent, name: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="e.g. Abdullah Khan"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Email Address *</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Email Address *</label>
                                     <div className="relative">
-                                        <Mail size={18} className="absolute left-3 top-3 text-gray-400" />
+                                        <Mail size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             required
                                             type="email"
                                             value={newStudent.email}
                                             onChange={(e) => setNewStudent({ ...newStudent, email: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="student@example.com"
                                         />
                                     </div>
@@ -280,27 +621,27 @@ export default function StudentsPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">Phone Number</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
                                     <div className="relative">
-                                        <Phone size={18} className="absolute left-3 top-3 text-gray-400" />
+                                        <Phone size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             type="text"
                                             value={newStudent.phoneNumber}
                                             onChange={(e) => setNewStudent({ ...newStudent, phoneNumber: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="+92 300 1234567"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-700 mb-1">CNIC / ID Card No</label>
+                                    <label className="block text-sm font-medium text-slate-700 mb-1">CNIC / ID Card No</label>
                                     <div className="relative">
-                                        <CreditCard size={18} className="absolute left-3 top-3 text-gray-400" />
+                                        <CreditCard size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             type="text"
                                             value={newStudent.cnic}
                                             onChange={(e) => setNewStudent({ ...newStudent, cnic: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="35202-1234567-1"
                                         />
                                     </div>
@@ -308,14 +649,14 @@ export default function StudentsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Course *</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Course *</label>
                                 <div className="relative">
-                                    <Book size={18} className="absolute left-3 top-3 text-gray-400" />
+                                    <Book size={18} className="absolute left-3 top-3 text-slate-400" />
                                     <select
                                         required
                                         value={newStudent.course}
                                         onChange={(e) => setNewStudent({ ...newStudent, course: e.target.value })}
-                                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 appearance-none bg-white"
+                                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 appearance-none bg-white"
                                     >
                                         <option value="">Select a course</option>
                                         <option value="Hifz">Hifz</option>
@@ -328,14 +669,14 @@ export default function StudentsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-700 mb-1">Residential Address</label>
+                                <label className="block text-sm font-medium text-slate-700 mb-1">Residential Address</label>
                                 <div className="relative">
-                                    <MapPin size={18} className="absolute left-3 top-3 text-gray-400" />
+                                    <MapPin size={18} className="absolute left-3 top-3 text-slate-400" />
                                     <textarea
                                         rows={3}
                                         value={newStudent.address}
                                         onChange={(e) => setNewStudent({ ...newStudent, address: e.target.value })}
-                                        className="w-full pl-10 pr-4 py-2.5 border border-gray-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 resize-none"
+                                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 resize-none"
                                         placeholder="Full address here..."
                                     />
                                 </div>
@@ -345,13 +686,13 @@ export default function StudentsPage() {
                                 <button
                                     type="button"
                                     onClick={() => setIsAddModalOpen(false)}
-                                    className="flex-1 py-2.5 text-gray-600 font-medium hover:bg-gray-50 rounded-xl transition-colors"
+                                    className="flex-1 py-2.5 text-slate-600 font-medium hover:bg-slate-50 rounded-xl transition-colors"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-lg shadow-emerald-200"
+                                    className="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
                                 >
                                     Add Student
                                 </button>
