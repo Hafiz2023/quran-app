@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp, Award, Heart } from "lucide-react";
 import { useState } from "react";
@@ -94,12 +95,12 @@ export default function QuranReadingPage() {
                             </p>
 
                             <div className="flex flex-col sm:flex-row gap-4">
-                                <Link href="/book-trial" className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-emerald-950 bg-white hover:bg-emerald-50 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-1">
+                                <Link href="/book-trial" className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-emerald-950 bg-white hover:bg-emerald-50 transition-all duration-300 shadow-lg w-full sm:w-auto">
                                     Book Free Assessment
                                 </Link>
-                                <button className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-white border border-emerald-500 hover:bg-emerald-900/50 transition-all duration-300 gap-2">
+                                <Link href="/watch-intro" className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-white border border-emerald-500 hover:bg-emerald-900/50 transition-all duration-300 gap-2 w-full sm:w-auto">
                                     <Play size={20} /> Listen to Demo
-                                </button>
+                                </Link>
                             </div>
 
                             <div className="flex flex-wrap items-center gap-6 text-emerald-200/80 text-sm font-medium pt-4">
@@ -109,19 +110,22 @@ export default function QuranReadingPage() {
                             </div>
                         </div>
 
-                        <div className="relative hidden lg:block animate-in slide-in-from-right duration-700">
-                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl skew-y-1 hover:skew-y-0 transition-transform duration-500">
-                                <img
-                                    src="https://images.unsplash.com/photo-1609599006353-e629aaabfeae?q=80&w=1000"
-                                    alt="Quran Reading"
-                                    className="rounded-2xl w-full object-cover aspect-[4/3] brightness-90 contrast-125"
-                                />
-                                <div className="absolute top-6 right-6 bg-white/90 backdrop-blur-sm text-emerald-900 p-4 rounded-xl shadow-lg flex flex-col items-center">
-                                    <span className="font-bold text-3xl">100%</span>
-                                    <span className="text-xs font-bold uppercase tracking-wider">Satisfaction</span>
+                        <div className="relative">
+                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl">
+                                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden">
+                                    <Image
+                                        src="/images/hero-student-session.jpg"
+                                        alt="Quran Reading Online Session"
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 50vw"
+                                        className="object-cover"
+                                    />
+                                </div>
+                                <div className="absolute top-5 right-5 bg-white/95 backdrop-blur-sm text-emerald-900 px-4 py-2.5 rounded-xl shadow-lg flex flex-col items-center">
+                                    <span className="font-bold text-2xl">100%</span>
+                                    <span className="text-[11px] font-bold uppercase tracking-wider">Satisfaction</span>
                                 </div>
                             </div>
-                            <div className="absolute -bottom-10 -left-10 w-full h-full bg-emerald-800 rounded-3xl -z-10 -skew-y-2 opacity-30"></div>
                         </div>
                     </div>
                 </div>

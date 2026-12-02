@@ -109,9 +109,12 @@ export default function TajweedPage() {
                                         </li>
                                     ))}
                                 </ul>
-                                <button className="w-full mt-8 bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200">
+                                <Link
+                                    href="/book-trial"
+                                    className="w-full mt-8 bg-emerald-600 text-white font-bold py-4 rounded-xl hover:bg-emerald-700 transition-all shadow-lg shadow-emerald-200 flex items-center justify-center min-h-[48px]"
+                                >
                                     Book Your First Class
-                                </button>
+                                </Link>
                             </div>
                         </div>
                     </div>

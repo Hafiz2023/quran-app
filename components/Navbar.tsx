@@ -59,10 +59,12 @@ export default function Navbar() {
                     {/* Mobile Menu Button */}
                     <div className="md:hidden">
                         <button
+                            type="button"
                             onClick={() => setIsOpen(!isOpen)}
-                            className="text-gray-600 hover:text-emerald-600 focus:outline-none transition-colors"
+                            aria-label={isOpen ? "Close menu" : "Open menu"}
+                            className="p-2 rounded-xl text-gray-600 hover:text-emerald-600 hover:bg-emerald-50 focus:outline-none transition-colors min-h-[44px] min-w-[44px] flex items-center justify-center"
                         >
-                            {isOpen ? <X size={28} /> : <Menu size={28} />}
+                            {isOpen ? <X size={26} /> : <Menu size={26} />}
                         </button>
                     </div>
                 </div>
@@ -75,14 +77,14 @@ export default function Navbar() {
                         initial={{ opacity: 0, height: 0 }}
                         animate={{ opacity: 1, height: "auto" }}
                         exit={{ opacity: 0, height: 0 }}
-                        className="md:hidden bg-white border-t border-gray-100 overflow-hidden"
+                        className="md:hidden bg-white border-t border-gray-100 overflow-hidden shadow-lg"
                     >
                         <div className="px-4 pt-4 pb-6 space-y-2">
                             {navLinks.map((link) => (
                                 <Link
                                     key={link.name}
                                     href={link.href}
-                                    className="block px-3 py-3 text-base font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-600 rounded-lg transition-colors"
+                                    className="flex items-center px-4 py-3 min-h-[44px] text-base font-medium text-gray-700 hover:bg-emerald-50 hover:text-emerald-700 rounded-xl transition-colors"
                                     onClick={() => setIsOpen(false)}
                                 >
                                     {link.name}
@@ -90,14 +92,23 @@ export default function Navbar() {
                             ))}
                             <div className="pt-4 mt-4 border-t border-gray-100 flex flex-col gap-3">
                                 <Link
+                                    href="/book-trial"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] bg-emerald-50 border border-emerald-200 text-emerald-700 rounded-full font-semibold hover:bg-emerald-100 transition-colors"
+                                >
+                                    Book Free Trial
+                                </Link>
+                                <Link
                                     href="/login"
-                                    className="block w-full text-center px-4 py-3 text-gray-700 font-medium hover:bg-gray-50 rounded-lg"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] border border-slate-200 text-gray-700 font-semibold hover:bg-gray-50 rounded-full transition-colors"
                                 >
                                     Log In
                                 </Link>
                                 <Link
                                     href="/signup"
-                                    className="block w-full text-center px-4 py-3 bg-emerald-600 text-white rounded-lg font-medium hover:bg-emerald-700 shadow-md"
+                                    onClick={() => setIsOpen(false)}
+                                    className="flex items-center justify-center w-full px-4 py-3 min-h-[44px] bg-emerald-600 text-white rounded-full font-semibold hover:bg-emerald-700 shadow-md transition-colors"
                                 >
                                     Sign Up
                                 </Link>

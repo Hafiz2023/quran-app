@@ -1,6 +1,7 @@
 "use client";
 
 import { ExternalLink, PlayCircle } from "lucide-react";
+import Image from "next/image";
 import { useState } from "react";
 
 export interface CourseVideoItem {
@@ -108,10 +109,12 @@ export function CourseVideoGallery({
                         <div className="bg-emerald-950 rounded-3xl overflow-hidden shadow-xl border border-emerald-200 aspect-video relative">
                             {!isPlaying ? (
                                 <div className="absolute inset-0 flex items-center justify-center">
-                                    <img
+                                    <Image
                                         src={thumbnailUrl}
                                         alt={activeVideo.title}
-                                        className="w-full h-full object-cover opacity-80"
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 66vw"
+                                        className="object-cover opacity-80"
                                     />
                                     <div className="absolute inset-0 bg-emerald-950/45" />
                                     <button
@@ -141,7 +144,7 @@ export function CourseVideoGallery({
                             )}
                         </div>
 
-                        <div className="flex flex-wrap items-center justify-between gap-3 px-1">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 px-1">
                             <div>
                                 <h3 className="font-bold text-slate-900">{activeVideo.title}</h3>
                                 <p className="text-sm text-slate-500">{activeVideo.description}</p>
@@ -150,9 +153,9 @@ export function CourseVideoGallery({
                                 href={watchUrl}
                                 target="_blank"
                                 rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-4 py-2 text-xs font-semibold text-emerald-700 hover:bg-emerald-100 transition-colors shrink-0"
+                                className="inline-flex items-center justify-center gap-1.5 rounded-full bg-emerald-600 hover:bg-emerald-700 px-5 py-2.5 min-h-[44px] text-xs font-semibold text-white transition-colors shrink-0 w-full sm:w-auto"
                             >
-                                Open on YouTube <ExternalLink size={13} />
+                                Open on YouTube <ExternalLink size={14} />
                             </a>
                         </div>
                     </div>

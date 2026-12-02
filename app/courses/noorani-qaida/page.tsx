@@ -2,6 +2,7 @@
 
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
+import Image from "next/image";
 import Link from "next/link";
 import { BookOpen, Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
@@ -114,22 +115,25 @@ export default function NooraniQaidaPage() {
                             </div>
                         </div>
 
-                        <div className="relative hidden lg:block">
-                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl rotate-2 hover:rotate-0 transition-transform duration-500">
-                                <img
-                                    src="https://images.unsplash.com/photo-1585036156171-384164a8c675?q=80&w=1000"
-                                    alt="Noorani Qaida Learning"
-                                    className="rounded-2xl w-full object-cover aspect-[4/3]"
-                                />
-                                <div className="absolute -bottom-6 -left-6 bg-amber-500 text-white p-4 rounded-xl shadow-lg flex items-center gap-3">
+                        <div className="relative">
+                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl">
+                                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden">
+                                    <Image
+                                        src="/images/hero-quran-desk.jpg"
+                                        alt="Noorani Qaida and Quran learning setup"
+                                        fill
+                                        sizes="(max-width: 1024px) 100vw, 50vw"
+                                        className="object-cover"
+                                    />
+                                </div>
+                                <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-emerald-600 text-white p-4 rounded-xl shadow-lg inline-flex items-center gap-3">
                                     <div className="bg-white/20 p-2 rounded-lg"><Star fill="currentColor" /></div>
                                     <div>
                                         <div className="font-bold text-lg">4.9/5</div>
-                                        <div className="text-xs text-amber-100">Student Rating</div>
+                                        <div className="text-xs text-emerald-100">Student Rating</div>
                                     </div>
                                 </div>
                             </div>
-                            <div className="absolute top-10 -right-10 w-full h-full bg-emerald-800 rounded-3xl -z-10 rotate-6 opacity-50"></div>
                         </div>
                     </div>
                 </div>

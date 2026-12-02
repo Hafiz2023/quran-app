@@ -68,7 +68,10 @@ export default function TutorList() {
                             Browse through profiles, watch introduction videos, and find the perfect match for your learning style.
                         </p>
                     </div>
-                    <Link href="/tutors" className="text-emerald-600 font-bold hover:text-emerald-700 hover:underline underline-offset-4 decoration-2 shrink-0">
+                    <Link
+                        href="/tutors"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[44px] text-sm font-bold transition-colors shrink-0 w-full sm:w-auto"
+                    >
                         View All Tutors &rarr;
                     </Link>
                 </div>
@@ -125,7 +128,7 @@ export default function TutorList() {
                                     </div>
                                     <Link
                                         href={`/tutors/${tutor.id}`}
-                                        className="px-4 py-2 bg-emerald-50 text-emerald-700 rounded-lg text-sm font-bold hover:bg-emerald-600 hover:text-white transition-all"
+                                        className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] bg-emerald-600 text-white rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors shadow-xs"
                                     >
                                         View Profile
                                     </Link>

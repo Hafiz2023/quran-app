@@ -3,6 +3,7 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import { COURSE_VIDEOS, CourseVideoGallery } from "@/components/CourseVideoGallery";
+import Image from "next/image";
 import Link from "next/link";
 import {
     Award,

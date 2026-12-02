@@ -65,8 +65,8 @@ export default function MessagesPage() {
                     {errorMessage}
                 </div>
             )}
-            <div className="h-[calc(100vh-9rem)] bg-white rounded-2xl shadow-xs border border-slate-200/80 flex overflow-hidden">
-                <div className="w-1/3 border-r border-slate-100 flex flex-col">
+            <div className="min-h-[600px] md:h-[calc(100vh-9rem)] bg-white rounded-2xl shadow-xs border border-slate-200/80 flex flex-col md:flex-row overflow-hidden">
+                <div className="w-full md:w-1/3 border-b md:border-b-0 md:border-r border-slate-100 flex flex-col max-h-80 md:max-h-none">
                     <div className="p-4 border-b border-slate-100">
                         <TableSearchBar
                             value={searchQuery}
