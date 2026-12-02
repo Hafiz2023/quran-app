@@ -57,71 +57,75 @@ export default function HifzPage() {
     ];
 
     return (
-        <main className="min-h-screen bg-slate-50 font-sans text-slate-900">
+        <main className="min-h-screen bg-slate-50 font-sans text-slate-900 overflow-x-hidden">
             <Navbar />
 
             {/* Hero Section (Unified Emerald Green) */}
-            <section className="relative pt-20 pb-32 overflow-hidden bg-emerald-900">
+            <section className="relative pt-14 pb-20 sm:pt-20 sm:pb-28 overflow-hidden bg-emerald-900">
                 <div className="absolute inset-0 opacity-15 bg-[url('https://www.transparenttextures.com/patterns/arabesque.png')]" />
-                <div className="absolute bottom-0 left-0 right-0 h-24 bg-gradient-to-t from-slate-50 to-transparent z-10" />
+                <div className="absolute bottom-0 left-0 right-0 h-20 sm:h-24 bg-gradient-to-t from-slate-50 to-transparent z-10" />
 
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 relative z-20">
-                    <div className="grid lg:grid-cols-2 gap-12 items-center">
-                        <div className="space-y-8">
-                            <div className="inline-flex items-center gap-2 bg-emerald-800/60 text-emerald-100 px-4 py-1.5 rounded-full text-sm font-semibold border border-emerald-700 backdrop-blur-sm">
+                    <div className="grid lg:grid-cols-2 gap-10 lg:gap-12 items-center">
+                        <div className="space-y-6 sm:space-y-8 text-center lg:text-left">
+                            <div className="inline-flex items-center gap-2 bg-emerald-800/60 text-emerald-100 px-4 py-1.5 rounded-full text-xs sm:text-sm font-semibold border border-emerald-700 backdrop-blur-sm">
                                 <Trophy size={16} className="text-emerald-300" />
                                 <span>Premier Memorization Program</span>
                             </div>
 
-                            <h1 className="text-4xl lg:text-6xl font-extrabold text-white leading-tight">
+                            <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-white leading-tight">
                                 Carry the Light <br />
                                 <span className="text-transparent bg-clip-text bg-gradient-to-r from-emerald-200 to-teal-300">
                                     In Your Heart
                                 </span>
                             </h1>
 
-                            <p className="text-lg text-emerald-100 leading-relaxed max-w-xl">
+                            <p className="text-base sm:text-lg text-emerald-100 leading-relaxed max-w-xl mx-auto lg:mx-0">
                                 Embark on the noble journey of becoming a Hafiz. Our structured &ldquo;Retention-First&rdquo; methodology ensures you memorize steadily and retain long-term.
                             </p>
 
-                            <div className="flex flex-col sm:flex-row gap-4">
+                            <div className="flex flex-col sm:flex-row gap-3 sm:gap-4 justify-center lg:justify-start">
                                 <Link
                                     href="/book-trial"
-                                    className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-emerald-900 bg-white hover:bg-emerald-50 transition-all duration-300 shadow-lg hover:shadow-xl hover:-translate-y-0.5"
+                                    className="inline-flex justify-center items-center px-8 py-3.5 min-h-[48px] text-sm sm:text-base font-bold rounded-full text-emerald-900 bg-white hover:bg-emerald-50 transition-all duration-300 shadow-lg hover:shadow-xl w-full sm:w-auto"
                                 >
                                     Start Hifz Journey
                                 </Link>
                                 <Link
                                     href="#hifz-videos"
-                                    className="inline-flex justify-center items-center px-8 py-4 text-base font-bold rounded-full text-white border border-emerald-500 hover:bg-emerald-800/60 transition-all duration-300 gap-2"
+                                    className="inline-flex justify-center items-center px-8 py-3.5 min-h-[48px] text-sm sm:text-base font-bold rounded-full text-white border border-emerald-400 hover:bg-emerald-800/60 transition-all duration-300 gap-2 w-full sm:w-auto"
                                 >
-                                    <Play size={20} /> Methodology Video
+                                    <Play size={18} /> Methodology Video
                                 </Link>
                             </div>
 
-                            <div className="flex flex-wrap items-center gap-6 text-emerald-100/90 text-sm font-medium pt-2">
+                            <div className="flex flex-wrap items-center justify-center lg:justify-start gap-4 sm:gap-6 text-emerald-100/90 text-xs sm:text-sm font-medium pt-1">
                                 <div className="flex items-center gap-2">
-                                    <Clock size={18} className="text-emerald-300" /> 60 Min Classes
+                                    <Clock size={17} className="text-emerald-300" /> 60 Min Classes
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Calendar size={18} className="text-emerald-300" /> 5-6 Days/Week
+                                    <Calendar size={17} className="text-emerald-300" /> 5-6 Days/Week
                                 </div>
                                 <div className="flex items-center gap-2">
-                                    <Shield size={18} className="text-emerald-300" /> Expert Huffaz
+                                    <Shield size={17} className="text-emerald-300" /> Expert Huffaz
                                 </div>
                             </div>
                         </div>
 
-                        <div className="relative hidden lg:block">
-                            <div className="absolute top-10 -right-10 w-full h-full bg-emerald-500 rounded-3xl -z-10 rotate-6 opacity-25 blur-2xl" />
-                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl rotate-1 hover:rotate-0 transition-transform duration-500">
-                                <img
-                                    src="https://images.unsplash.com/photo-1609599006353-e629aaabfeae?q=80&w=1000&auto=format&fit=crop"
-                                    alt="Hifz Student"
-                                    className="rounded-2xl w-full object-cover aspect-[4/3]"
-                                />
-                                <div className="absolute -bottom-6 -left-6 bg-white text-emerald-950 p-6 rounded-2xl shadow-xl border border-emerald-100 max-w-xs">
-                                    <p className="font-serif italic text-base leading-snug">
+                        <div className="relative">
+                            <div className="relative z-10 bg-white rounded-3xl p-2 shadow-2xl">
+                                <div className="relative aspect-[4/3] w-full rounded-2xl overflow-hidden">
+                                    <Image
+                                        src="/images/course-hifz.jpg"
+                                        alt="Open Holy Quran on wooden rehal beside study tablet"
+                                        fill
+                                        priority
+                                        sizes="(max-width: 1024px) 100vw, 50vw"
+                                        className="object-cover"
+                                    />
+                                </div>
+                                <div className="mt-3 sm:mt-0 sm:absolute sm:-bottom-6 sm:-left-6 bg-white text-emerald-950 p-4 sm:p-5 rounded-2xl shadow-xl border border-emerald-100 sm:max-w-xs">
+                                    <p className="font-serif italic text-sm sm:text-base leading-snug">
                                         &ldquo;The one who recites the Quran and memorizes it will be with the noble righteous scribes.&rdquo;
                                     </p>
                                     <p className="text-xs text-emerald-600 font-bold mt-2 uppercase tracking-wide">

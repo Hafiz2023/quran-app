@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp } from "lucide-react";
+import { Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp } from "lucide-react";
 import { useState } from "react";
 
 export default function NooraniQaidaPage() {
@@ -248,7 +248,7 @@ export default function NooraniQaidaPage() {
                                     <Star size={28} />
                                 </div>
                                 <h3 className="font-bold text-xl mb-3">Beginner Adults</h3>
-                                <p className="text-gray-600">Never had the chance to learn? It's never too late. Learn at your own pace with a private tutor.</p>
+                                <p className="text-gray-600">Never had the chance to learn? It&apos;s never too late. Learn at your own pace with a private tutor.</p>
                             </div>
                         </div>
                         <div className="bg-white p-8 rounded-2xl shadow-sm border border-gray-100 relative overflow-hidden">

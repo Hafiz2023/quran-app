@@ -3,7 +3,8 @@
 import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import PageHeader from "@/components/PageHeader";
-import { CheckCircle, Play, BookOpen, Star, Award, Clock, Users } from "lucide-react";
+import Link from "next/link";
+import { CheckCircle, Play, Star, Award, Clock, Users } from "lucide-react";
 import { useState } from "react";
 import { clsx } from "clsx";
 
@@ -63,7 +64,7 @@ export default function TajweedPage() {
                                 Give every letter its <span className="text-emerald-600">Right</span> and <span className="text-emerald-600">Due</span>
                             </h2>
                             <p className="text-lg text-gray-600 leading-relaxed mb-6">
-                                Tajweed is not just about accents; it's about preserving the divine revelation as it was revealed to Prophet Muhammad (PBUH). Incorrect pronunciation can change the meaning of the verses.
+                                Tajweed is not just about accents; it&apos;s about preserving the divine revelation as it was revealed to Prophet Muhammad (PBUH). Incorrect pronunciation can change the meaning of the verses.
                             </p>
                             <p className="text-lg text-gray-600 leading-relaxed mb-8">
                                 Our course takes you systematically through the rules, from basic alphabets to advanced phonetic intricacies, ensuring your recitation is beautiful and accurate.
@@ -127,7 +128,7 @@ export default function TajweedPage() {
                     <div className="text-center mb-16">
                         <h2 className="text-3xl font-extrabold text-gray-900 mb-4">Structured Learning Path</h2>
                         <p className="text-gray-600 max-w-2xl mx-auto">
-                            We've divided the comprehensive Tajweed sciences into manageable levels to ensure steady progress.
+                            We&apos;ve divided the comprehensive Tajweed sciences into manageable levels to ensure steady progress.
                         </p>
                     </div>
 
@@ -183,24 +184,27 @@ export default function TajweedPage() {
                                 </div>
                                 <h3 className="text-3xl font-bold mb-4">Sheikh Abdur Rahman</h3>
                                 <p className="text-emerald-100 mb-6 leading-relaxed">
-                                    "Tajweed is the soul of the Quran. My goal is to help you connect with the words of Allah not just intellectually, but spiritually through beautiful recitation."
+                                    &ldquo;Tajweed is the soul of the Quran. My goal is to help you connect with the words of Allah not just intellectually, but spiritually through beautiful recitation.&rdquo;
                                 </p>
-                                <div className="flex gap-4 text-sm font-medium">
+                                <div className="flex flex-wrap gap-3 text-sm font-medium">
                                     <div className="bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
                                         15 Years Experience
                                     </div>
                                     <div className="bg-white/10 px-4 py-2 rounded-full backdrop-blur-sm">
-                                        Ijazah in 10 Qira'at
+                                        Ijazah in 10 Qira&apos;at
                                     </div>
                                 </div>
                             </div>
-                            <div className="h-full bg-emerald-800/50 flex items-center justify-center p-12">
-                                {/* Placeholder for video/tutor image */}
-                                <div className="w-full max-w-md aspect-video bg-black/30 rounded-xl flex items-center justify-center border border-white/20 shadow-inner group cursor-pointer hover:bg-black/40 transition-colors">
+                            <div className="h-full bg-emerald-800/50 flex items-center justify-center p-8 sm:p-12">
+                                <Link
+                                    href="/watch-intro"
+                                    aria-label="Watch Tajweed Intro Video"
+                                    className="w-full max-w-md aspect-video bg-black/30 rounded-2xl flex items-center justify-center border border-white/20 shadow-inner group cursor-pointer hover:bg-black/40 transition-colors"
+                                >
                                     <div className="w-16 h-16 bg-white/20 rounded-full flex items-center justify-center backdrop-blur-md group-hover:scale-110 transition-transform">
                                         <Play className="fill-white text-white ml-1" size={32} />
                                     </div>
-                                </div>
+                                </Link>
                             </div>
                         </div>
                     </div>

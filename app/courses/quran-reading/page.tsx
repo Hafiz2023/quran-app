@@ -4,7 +4,7 @@ import Navbar from "@/components/Navbar";
 import Footer from "@/components/Footer";
 import Image from "next/image";
 import Link from "next/link";
-import { BookOpen, Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp, Award, Heart } from "lucide-react";
+import { Star, Sparkles, CheckCircle, Play, Clock, Calendar, Shield, ChevronDown, ChevronUp, Award, Heart } from "lucide-react";
 import { useState } from "react";
 
 export default function QuranReadingPage() {
@@ -138,7 +138,7 @@ export default function QuranReadingPage() {
                         <span className="text-emerald-600 font-bold tracking-wide uppercase text-sm">Goals</span>
                         <h2 className="mt-2 text-3xl font-extrabold text-gray-900">Why Take This Course?</h2>
                         <p className="mt-4 max-w-2xl text-lg text-gray-500 mx-auto">
-                            "Verily the one who recites the Quran beautifully, smoothly, and precisely, he will be in the company of the noble and obedient angels."
+                            &ldquo;Verily the one who recites the Quran beautifully, smoothly, and precisely, he will be in the company of the noble and obedient angels.&rdquo;
                         </p>
                     </div>
 
@@ -241,7 +241,7 @@ export default function QuranReadingPage() {
                             <h3 className="font-bold text-xl mb-3 flex items-center gap-2">
                                 <Heart className="text-rose-500" size={20} /> Spiritual Seekers
                             </h3>
-                            <p className="text-gray-600">Anyone wishing to beautify their recitation and get closer to the Quran's message.</p>
+                            <p className="text-gray-600">Anyone wishing to beautify their recitation and get closer to the Quran&apos;s message.</p>
                         </div>
                     </div>
                 </div>
