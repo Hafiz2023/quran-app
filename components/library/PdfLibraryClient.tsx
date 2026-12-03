@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
     BookOpen,
@@ -255,13 +256,16 @@ export function PdfLibraryClient({ compact = false }: { compact?: boolean }) {
                         return (
                             <div
                                 key={book.id}
-                                className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs hover:shadow-md transition-all flex flex-col"
+                                className="bg-card rounded-2xl border border-border overflow-hidden shadow-xs qutor-card-hover group flex flex-col"
                             >
                                 <div className="relative h-44 bg-emerald-950 overflow-hidden">
-                                    <img
+                                    <Image
                                         src={book.coverImage || "/images/hero-quran-desk.jpg"}
                                         alt={book.title}
-                                        className="w-full h-full object-cover opacity-80"
+                                        fill
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        unoptimized={Boolean(book.coverImage?.startsWith("/api/"))}
+                                        className="object-cover opacity-80 group-hover:scale-105 transition-transform duration-500"
                                     />
                                     <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/90 via-emerald-950/20 to-transparent" />
 
@@ -371,8 +375,14 @@ export function PdfLibraryClient({ compact = false }: { compact?: boolean }) {
 
             {/* Online PDF Reader Modal */}
             {previewBook && (
-                <div className="fixed inset-0 z-50 bg-slate-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl">
+                <div
+                    onClick={() => setPreviewBook(null)}
+                    className="fixed inset-0 z-50 bg-emerald-950/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 qutor-animate-fade"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="qutor-animate-modal bg-card text-card-foreground rounded-2xl border border-border w-full max-w-5xl h-[88vh] flex flex-col overflow-hidden shadow-2xl"
+                    >
                         <div className="px-5 py-4 border-b border-slate-200 dark:border-slate-800 flex items-center justify-between gap-4">
                             <div className="min-w-0">
                                 <span className="text-[11px] font-bold uppercase tracking-wider text-emerald-600">

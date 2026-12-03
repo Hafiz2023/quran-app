@@ -3,7 +3,7 @@
 import { useState } from "react";
 import type { ChartDatum } from "@/lib/services/analyticsService";
 
-const PALETTE = ["#059669", "#064e3b", "#d97706", "#2563eb", "#0d9488", "#047857", "#b45309"];
+const PALETTE = ["#059669", "#064e3b", "#d97706", "#10b981", "#0d9488", "#047857", "#b45309"];
 
 export function InteractiveBarChart({
     title,
@@ -29,7 +29,7 @@ export function InteractiveBarChart({
     );
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
             <div className="flex items-start justify-between gap-2">
                 <div>
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -172,7 +172,7 @@ export function InteractiveLineChart({
             : "";
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-3">
+        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-3">
             <div className="flex items-start justify-between">
                 <div>
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
@@ -277,7 +277,7 @@ export function InteractiveDonutChart({
     });
 
     return (
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-4">
+        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
             <div>
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                     {title}

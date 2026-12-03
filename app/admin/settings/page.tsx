@@ -47,17 +47,17 @@ export default function SettingsPage() {
 
     return (
         <form onSubmit={handleSave} className="max-w-5xl space-y-6">
-            <div className="flex justify-between items-center">
+            <div className="flex flex-wrap justify-between items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold">Platform, Policy &amp; Payment Gateway Settings</h1>
-                    <p className="text-sm text-slate-500">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Platform, Policy &amp; Payment Gateway Settings</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                         Configure academy identity, booking cancellation windows, salary deduction policy, and JazzCash / EasyPaisa / Bank / Card gateways.
                     </p>
                 </div>
                 <button
                     type="submit"
                     disabled={saving}
-                    className="bg-emerald-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2 text-sm cursor-pointer disabled:opacity-60"
+                    className="bg-emerald-600 text-white px-6 py-2.5 min-h-[44px] rounded-xl font-bold hover:bg-emerald-700 transition-all active:scale-[0.98] flex items-center gap-2 text-sm cursor-pointer disabled:opacity-60 shadow-sm"
                 >
                     <Save size={16} /> {saving ? "Saving..." : "Save All Settings"}
                 </button>

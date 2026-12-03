@@ -262,16 +262,16 @@ export function TutorPortal({
 
     return (
         <div className="space-y-6">
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-2 flex gap-1.5 overflow-x-auto shadow-xs">
+            <div className="bg-card rounded-2xl border border-border p-2 flex gap-1.5 overflow-x-auto shadow-xs">
                 {tabs.map((t) => (
                     <button
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer ${
                             activeTab === t.id
                                 ? "bg-emerald-600 text-white shadow-sm"
-                                : "text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-700"
+                                : "text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-300"
                         }`}
                     >
                         {t.icon}
@@ -295,52 +295,52 @@ export function TutorPortal({
             {/* TAB 1: OVERVIEW */}
             {activeTab === "overview" && (
                 <div className="space-y-6">
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-2">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-2">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Verification &amp; Status
                             </span>
                             <div className="flex flex-wrap gap-2">
                                 <StatusChip status={data.tutorProfile?.status ?? "Pending Approval"} />
                                 <StatusChip status={data.tutorProfile?.verificationStatus ?? "Pending"} />
                             </div>
-                            <p className="text-xs text-slate-500 font-mono">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 font-mono">
                                 {data.tutorProfile?.serialNumber ?? "Pending"} · Warnings: {data.tutorProfile?.warningCount ?? 0}
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Teaching Hours (D / W / M)
                             </span>
                             <div className="text-2xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                 {(metrics?.dailyHours ?? 0).toFixed(1)}h / {(metrics?.weeklyHours ?? 0).toFixed(1)}h / {(metrics?.monthlyHours ?? 0).toFixed(1)}h
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {metrics?.verifiedCompletedClasses ?? 0} verified completed classes
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Monthly Net Salary
                             </span>
                             <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                                 ${(metrics?.netMonthlySalary ?? 0).toFixed(2)}
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 Rate: {data.tutorProfile?.rateMode === "per_class" ? `$${data.tutorProfile?.perClassRate}/class` : `$${data.tutorProfile?.hourlyRate ?? 15}/hr`} · Deductions: ${(metrics?.totalDeductions ?? 0).toFixed(2)}
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Assigned Students
                             </span>
                             <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                                 {(data.assignedStudents ?? []).length}
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {unreadNotifications} unread alert(s)
                             </p>
                         </div>
@@ -830,10 +830,10 @@ export function TutorPortal({
                                         key={slot}
                                         type="button"
                                         onClick={() => toggleArrayField("availabilitySlots", slot)}
-                                        className={`px-3 py-1.5 rounded-full text-xs font-semibold border cursor-pointer ${
+                                        className={`px-3 py-1.5 min-h-[38px] rounded-full text-xs font-semibold border transition-all active:scale-[0.98] cursor-pointer ${
                                             active
-                                                ? "bg-amber-500 text-slate-950 border-amber-500"
-                                                : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700"
+                                                ? "bg-emerald-600 text-white border-emerald-600 shadow-xs"
+                                                : "bg-white dark:bg-slate-800 border-slate-200 dark:border-slate-700 hover:border-emerald-400"
                                         }`}
                                     >
                                         <Clock size={11} className="inline mr-1" />
@@ -866,10 +866,14 @@ export function TutorPortal({
 
             {/* Attendance Modal */}
             {attendanceTarget !== null && (
-                <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+                <div
+                    onClick={() => setAttendanceTarget(null)}
+                    className="fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 qutor-animate-fade"
+                >
                     <form
                         onSubmit={handleMarkAttendance}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full space-y-4 shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                        className="qutor-animate-modal bg-card text-card-foreground rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
                     >
                         <h3 className="font-bold text-lg text-slate-900 dark:text-white">
                             Mark Class Attendance &amp; Progress

@@ -32,13 +32,13 @@ export default function Pricing() {
     ];
 
     return (
-        <section className="py-16 sm:py-24 bg-slate-50" id="plans">
-            <div className="max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8">
+        <section className="py-16 sm:py-24 bg-[#fdfbf7] dark:bg-[#07110d]" id="plans">
+            <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8">
                 <div className="text-center mb-12 sm:mb-16">
-                    <h2 className="text-3xl font-extrabold text-gray-900 sm:text-4xl">
+                    <h2 className="text-3xl font-extrabold text-slate-900 dark:text-white sm:text-4xl">
                         Simple, Transparent Pricing
                     </h2>
-                    <p className="mt-4 text-base sm:text-xl text-gray-600">
+                    <p className="mt-4 text-base sm:text-xl text-slate-600 dark:text-slate-400">
                         Choose a plan that fits your schedule and budget.
                     </p>
                 </div>
@@ -47,40 +47,44 @@ export default function Pricing() {
                     {plans.map((plan, index) => (
                         <div
                             key={index}
-                            className={`relative rounded-2xl bg-white p-7 sm:p-8 shadow-sm transition-all duration-300 hover:shadow-xl border flex flex-col ${plan.recommended ? "border-emerald-500 ring-2 ring-emerald-500 ring-opacity-20 md:-translate-y-4" : "border-gray-200"
-                                }`}
+                            className={`relative rounded-2xl bg-card text-card-foreground p-7 sm:p-8 shadow-sm qutor-card-hover border flex flex-col ${
+                                plan.recommended
+                                    ? "border-emerald-500 ring-2 ring-emerald-500/20 md:-translate-y-3"
+                                    : "border-border"
+                            }`}
                         >
                             {plan.recommended && (
-                                <div className="absolute top-0 right-4 sm:right-0 -translate-y-1/2 sm:translate-x-1/4">
-                                    <span className="bg-emerald-500 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md uppercase tracking-wide">
+                                <div className="absolute top-0 right-4 sm:right-6 -translate-y-1/2">
+                                    <span className="bg-emerald-600 text-white text-xs font-bold px-3 py-1 rounded-full shadow-md uppercase tracking-wide">
                                         Most Popular
                                     </span>
                                 </div>
                             )}
-                            <h3 className="text-xl font-bold text-gray-900 mb-2">{plan.name}</h3>
+                            <h3 className="text-xl font-bold text-slate-900 dark:text-white mb-2">{plan.name}</h3>
                             <div className="flex items-baseline mb-6">
-                                <span className="text-4xl font-extrabold text-gray-900">${plan.price}</span>
-                                <span className="text-gray-500 ml-1">{plan.period}</span>
+                                <span className="text-4xl font-extrabold text-slate-900 dark:text-white tabular-nums">${plan.price}</span>
+                                <span className="text-slate-500 dark:text-slate-400 ml-1">{plan.period}</span>
                             </div>
-                            <p className="text-sm font-medium text-emerald-600 bg-emerald-50 inline-block self-start px-3 py-1 rounded-lg mb-6">
+                            <p className="text-sm font-medium text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/70 border border-emerald-200/70 dark:border-emerald-800 inline-block self-start px-3 py-1 rounded-lg mb-6">
                                 {plan.hours} of learning
                             </p>
 
                             <ul className="space-y-4 mb-8 flex-1">
                                 {plan.features.map((feature, idx) => (
                                     <li key={idx} className="flex items-start">
-                                        <Check className="w-5 h-5 text-emerald-500 mr-3 flex-shrink-0" />
-                                        <span className="text-gray-600 text-sm">{feature}</span>
+                                        <Check className="w-5 h-5 text-emerald-600 dark:text-emerald-400 mr-3 flex-shrink-0" />
+                                        <span className="text-slate-600 dark:text-slate-300 text-sm">{feature}</span>
                                     </li>
                                 ))}
                             </ul>
 
                             <Link
                                 href={`/book-trial?plan=${plan.name.toLowerCase()}`}
-                                className={`w-full py-3 rounded-xl font-bold transition-colors text-center block ${plan.recommended
-                                        ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-200"
-                                        : "bg-gray-50 text-gray-900 hover:bg-gray-100 border border-gray-200"
-                                    }`}
+                                className={`w-full py-3 min-h-[44px] rounded-xl font-bold transition-all active:scale-[0.98] text-center flex items-center justify-center ${
+                                    plan.recommended
+                                        ? "bg-emerald-600 text-white hover:bg-emerald-700 shadow-lg shadow-emerald-600/20"
+                                        : "bg-slate-100 dark:bg-slate-800 text-slate-900 dark:text-white hover:bg-emerald-50 dark:hover:bg-emerald-950/50 border border-border"
+                                }`}
                             >
                                 Choose Plan
                             </Link>

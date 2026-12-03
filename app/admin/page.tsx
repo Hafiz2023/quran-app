@@ -176,8 +176,8 @@ export default function AdminDashboard() {
             )}
 
             {/* Master KPI Cards (Covering all required Admin metrics) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                <div className="bg-card p-5 rounded-2xl border border-border shadow-xs qutor-card-hover space-y-1.5">
                     <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
                         <span>Students (Active / Total)</span>
                         <Users size={18} className="text-emerald-600" />
@@ -203,10 +203,10 @@ export default function AdminDashboard() {
                     </p>
                 </div>
 
-                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
-                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                <div className="bg-card p-5 rounded-2xl border border-border shadow-xs qutor-card-hover space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500 dark:text-slate-400">
                         <span>Bookings (W / M / Y)</span>
-                        <Calendar size={18} className="text-blue-600" />
+                        <Calendar size={18} className="text-emerald-600 dark:text-emerald-400" />
                     </div>
                     <div className="text-2xl font-extrabold tabular-nums">
                         {kpis?.weeklyBookings ?? 0} / {kpis?.monthlyBookings ?? 0} / {kpis?.yearlyBookings ?? 0}

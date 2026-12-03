@@ -2,7 +2,7 @@
 
 import { useParams, useRouter } from 'next/navigation';
 import { useState, useEffect } from 'react';
-import { ArrowLeft, User, Mail, Book, Phone, MapPin, CreditCard, Save, Calendar, Activity, Trash2 } from 'lucide-react';
+import { ArrowLeft, User, Mail, Book, Phone, MapPin, CreditCard, Save, Calendar, Activity, Trash2, CheckCircle2 } from 'lucide-react';
 import Link from 'next/link';
 import { StatusChip } from '@/components/admin/StatusChip';
 import { fetchWithTimeout } from '@/lib/http/fetchWithTimeout';
@@ -19,6 +19,8 @@ export default function StudentDetailsPage() {
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
     const [formData, setFormData] = useState<Partial<StudentRecord>>({});
+    const [feedback, setFeedback] = useState<string | null>(null);
+    const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
     useEffect(() => {
         const fetchStudent = async () => {
@@ -29,22 +31,24 @@ export default function StudentDetailsPage() {
                     setStudent(data);
                     setFormData(data);
                 } else {
-                    alert("Student not found");
                     router.push('/admin/students');
                 }
             } catch (error) {
                 console.error("Error fetching student:", error);
+                setErrorMsg("Unable to load student details.");
             } finally {
                 setLoading(false);
             }
         };
 
         if (id) {
-            fetchStudent();
+            void fetchStudent();
         }
     }, [id, router]);
 
     const handleSave = async () => {
+        setFeedback(null);
+        setErrorMsg(null);
         try {
             const res = await fetchWithTimeout(`/api/students/${id}`, {
                 method: 'PUT',
@@ -57,13 +61,13 @@ export default function StudentDetailsPage() {
                 setStudent(updated);
                 setFormData(updated);
                 setIsEditing(false);
-                alert("Student updated successfully");
+                setFeedback("Student profile updated successfully.");
             } else {
-                alert("Failed to update student");
+                setErrorMsg("Failed to update student.");
             }
         } catch (error) {
             console.error("Error updating:", error);
-            alert("Error updating student");
+            setErrorMsg("Error updating student.");
         }
     };
 
@@ -76,46 +80,51 @@ export default function StudentDetailsPage() {
             });
 
             if (res.ok) {
-                alert("Student deleted successfully");
                 router.push('/admin/students');
             } else {
-                alert("Failed to delete student");
+                setErrorMsg("Failed to delete student.");
             }
         } catch (error) {
             console.error("Error deleting:", error);
-            alert("Error deleting student");
+            setErrorMsg("Error deleting student.");
         }
     };
 
-    if (loading) return <div className="p-8 text-center text-gray-500">Loading student details...</div>;
+    if (loading) return <div className="p-8 text-center text-slate-500 dark:text-slate-400">Loading student details...</div>;
     if (!student) return null;
 
     return (
         <div className="space-y-6 max-w-5xl mx-auto">
-            <div className="flex items-center gap-4">
-                <Link href="/admin/students" className="p-2 hover:bg-gray-100 rounded-full transition-colors text-gray-500">
-                    <ArrowLeft size={24} />
+            <div className="flex flex-wrap items-center gap-3 sm:gap-4">
+                <Link
+                    href="/admin/students"
+                    className="p-2 min-h-[44px] min-w-[44px] flex items-center justify-center hover:bg-emerald-50 dark:hover:bg-emerald-950/60 rounded-full transition-colors text-slate-500 dark:text-slate-400 hover:text-emerald-700 dark:hover:text-emerald-300"
+                    aria-label="Back to students"
+                >
+                    <ArrowLeft size={22} />
                 </Link>
-                <div>
-                    <h1 className="text-2xl font-bold text-gray-800">
+                <div className="min-w-0">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
                         {isEditing ? 'Edit Student' : 'Student Profile'}
                     </h1>
-                    <p className="text-sm text-gray-500">
-                        Serial No: <span className="font-mono bg-gray-100 px-2 py-0.5 rounded text-gray-700">{student.serialNumber || 'N/A'}</span>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Serial No: <span className="font-mono bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800 px-2 py-0.5 rounded text-emerald-700 dark:text-emerald-300">{student.serialNumber || 'N/A'}</span>
                     </p>
                 </div>
-                <div className="ml-auto flex gap-2">
+                <div className="ml-auto flex flex-wrap gap-2">
                     {isEditing ? (
                         <>
                             <button
+                                type="button"
                                 onClick={() => setIsEditing(false)}
-                                className="px-4 py-2 text-gray-600 font-medium hover:bg-gray-100 rounded-xl transition-colors"
+                                className="px-4 py-2 min-h-[40px] text-slate-600 dark:text-slate-300 font-medium border border-border hover:bg-slate-100 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
                             >
                                 Cancel
                             </button>
                             <button
+                                type="button"
                                 onClick={handleSave}
-                                className="px-5 py-2 bg-emerald-600 text-white font-medium rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-lg shadow-emerald-200"
+                                className="px-5 py-2 min-h-[40px] bg-emerald-600 text-white font-semibold rounded-xl hover:bg-emerald-700 transition-all active:scale-[0.98] flex items-center gap-2 shadow-sm cursor-pointer"
                             >
                                 <Save size={18} /> Save Changes
                             </button>
@@ -123,14 +132,16 @@ export default function StudentDetailsPage() {
                     ) : (
                         <>
                             <button
+                                type="button"
                                 onClick={handleDelete}
-                                className="px-4 py-2 text-red-600 font-medium hover:bg-red-50 rounded-xl transition-colors flex items-center gap-2 border border-transparent hover:border-red-100"
+                                className="px-4 py-2 min-h-[40px] text-rose-600 dark:text-rose-400 font-medium hover:bg-rose-50 dark:hover:bg-rose-950/50 rounded-xl transition-colors flex items-center gap-2 border border-rose-200 dark:border-rose-900 cursor-pointer"
                             >
                                 <Trash2 size={18} /> Delete
                             </button>
                             <button
+                                type="button"
                                 onClick={() => setIsEditing(true)}
-                                className="px-5 py-2 bg-white border border-gray-200 text-gray-700 font-medium rounded-xl hover:bg-gray-50 transition-colors"
+                                className="px-5 py-2 min-h-[40px] bg-card border border-border text-slate-700 dark:text-slate-200 font-semibold rounded-xl hover:bg-emerald-50 dark:hover:bg-emerald-950/50 hover:border-emerald-300 transition-colors cursor-pointer"
                             >
                                 Edit Profile
                             </button>
@@ -139,41 +150,52 @@ export default function StudentDetailsPage() {
                 </div>
             </div>
 
+            {errorMsg && (
+                <div className="rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
+                    {errorMsg}
+                </div>
+            )}
+            {feedback && (
+                <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200 flex items-center gap-2">
+                    <CheckCircle2 size={16} /> {feedback}
+                </div>
+            )}
+
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
                 {/* Main Info Card */}
                 <div className="md:col-span-2 space-y-6">
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <h2 className="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
-                            <User size={20} className="text-emerald-600" /> Personal Information
+                    <div className="bg-card p-6 rounded-2xl shadow-xs border border-border">
+                        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                            <User size={20} className="text-emerald-600 dark:text-emerald-400" /> Personal Information
                         </h2>
 
                         <div className="space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-500 mb-1">Full Name</label>
+                                    <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Full Name</label>
                                     {isEditing ? (
                                         <input
                                             type="text"
-                                            value={formData.name}
+                                            value={formData.name || ''}
                                             onChange={(e) => setFormData({ ...formData, name: e.target.value })}
-                                            className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                         />
                                     ) : (
-                                        <div className="font-semibold text-gray-800 text-lg">{student.name}</div>
+                                        <div className="font-semibold text-slate-900 dark:text-white text-lg">{student.name}</div>
                                     )}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-500 mb-1">Email Address</label>
+                                    <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Email Address</label>
                                     {isEditing ? (
                                         <input
                                             type="email"
-                                            value={formData.email}
+                                            value={formData.email || ''}
                                             onChange={(e) => setFormData({ ...formData, email: e.target.value })}
-                                            className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                         />
                                     ) : (
-                                        <div className="flex items-center gap-2 text-gray-700">
-                                            <Mail size={16} className="text-gray-400" /> {student.email}
+                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300 break-all">
+                                            <Mail size={16} className="text-emerald-600/70 shrink-0" /> {student.email}
                                         </div>
                                     )}
                                 </div>
@@ -181,70 +203,70 @@ export default function StudentDetailsPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-500 mb-1">Phone Number</label>
+                                    <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Phone Number</label>
                                     {isEditing ? (
                                         <input
                                             type="text"
                                             value={formData.phoneNumber || ''}
                                             onChange={(e) => setFormData({ ...formData, phoneNumber: e.target.value })}
                                             placeholder="+92 300 1234567"
-                                            className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                         />
                                     ) : (
-                                        <div className="flex items-center gap-2 text-gray-700">
-                                            <Phone size={16} className="text-gray-400" /> {student.phoneNumber || 'Not Provided'}
+                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                                            <Phone size={16} className="text-emerald-600/70 shrink-0" /> {student.phoneNumber || 'Not Provided'}
                                         </div>
                                     )}
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-gray-500 mb-1">CNIC / ID Number</label>
+                                    <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">CNIC / ID Number</label>
                                     {isEditing ? (
                                         <input
                                             type="text"
                                             value={formData.cnic || ''}
                                             onChange={(e) => setFormData({ ...formData, cnic: e.target.value })}
                                             placeholder="35202-1234567-1"
-                                            className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                         />
                                     ) : (
-                                        <div className="flex items-center gap-2 text-gray-700">
-                                            <CreditCard size={16} className="text-gray-400" /> {student.cnic || 'Not Provided'}
+                                        <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                                            <CreditCard size={16} className="text-emerald-600/70 shrink-0" /> {student.cnic || 'Not Provided'}
                                         </div>
                                     )}
                                 </div>
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Address</label>
+                                <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Address</label>
                                 {isEditing ? (
                                     <textarea
                                         value={formData.address || ''}
                                         onChange={(e) => setFormData({ ...formData, address: e.target.value })}
                                         rows={3}
-                                        className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                        className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                     />
                                 ) : (
-                                    <div className="flex items-start gap-2 text-gray-700">
-                                        <MapPin size={16} className="text-gray-400 mt-1" /> {student.address || 'Not Provided'}
+                                    <div className="flex items-start gap-2 text-slate-700 dark:text-slate-300">
+                                        <MapPin size={16} className="text-emerald-600/70 mt-1 shrink-0" /> {student.address || 'Not Provided'}
                                     </div>
                                 )}
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <h2 className="text-lg font-bold text-gray-800 mb-6 flex items-center gap-2">
-                            <Book size={20} className="text-emerald-600" /> Academic Information
+                    <div className="bg-card p-6 rounded-2xl shadow-xs border border-border">
+                        <h2 className="text-lg font-bold text-slate-900 dark:text-white mb-6 flex items-center gap-2">
+                            <Book size={20} className="text-emerald-600 dark:text-emerald-400" /> Academic Information
                         </h2>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                             <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Course</label>
+                                <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Course</label>
                                 {isEditing ? (
                                     <select
-                                        value={formData.course}
+                                        value={formData.course || ''}
                                         onChange={(e) => setFormData({ ...formData, course: e.target.value })}
-                                        className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white"
+                                        className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                                     >
                                         <option value="Hifz">Hifz</option>
                                         <option value="Tajweed">Tajweed</option>
@@ -253,35 +275,35 @@ export default function StudentDetailsPage() {
                                         <option value="Nazra Quran">Nazra Quran</option>
                                     </select>
                                 ) : (
-                                    <div className="font-medium text-emerald-700 bg-emerald-50 px-3 py-1 rounded-lg w-fit">
+                                    <div className="font-semibold text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-950/60 border border-emerald-200/70 dark:border-emerald-800 px-3 py-1 rounded-lg w-fit">
                                         {student.course}
                                     </div>
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Current Progress</label>
+                                <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Current Progress</label>
                                 {isEditing ? (
                                     <input
                                         type="text"
-                                        value={formData.progress}
+                                        value={formData.progress || ''}
                                         onChange={(e) => setFormData({ ...formData, progress: e.target.value })}
-                                        className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                        className="w-full p-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                     />
                                 ) : (
-                                    <div className="font-medium text-gray-800">
+                                    <div className="font-medium text-slate-800 dark:text-slate-200">
                                         {student.progress}
                                     </div>
                                 )}
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Status</label>
+                                <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Status</label>
                                 {isEditing ? (
                                     <select
-                                        value={formData.status}
+                                        value={formData.status || 'Active'}
                                         onChange={(e) => setFormData({ ...formData, status: e.target.value })}
-                                        className="w-full p-2 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white"
+                                        className="w-full p-2.5 border border-slate-200 dark:border-slate-700 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 bg-white dark:bg-slate-800 text-slate-900 dark:text-white"
                                     >
                                         <option value="Active">Active</option>
                                         <option value="Inactive">Inactive</option>
@@ -293,9 +315,9 @@ export default function StudentDetailsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-gray-500 mb-1">Joined Date</label>
-                                <div className="flex items-center gap-2 text-gray-700">
-                                    <Calendar size={16} className="text-gray-400" /> {formatAbbreviatedDate(student.joinDate || student.createdAt)}
+                                <label className="block text-sm font-medium text-slate-500 dark:text-slate-400 mb-1">Joined Date</label>
+                                <div className="flex items-center gap-2 text-slate-700 dark:text-slate-300">
+                                    <Calendar size={16} className="text-emerald-600/70" /> {formatAbbreviatedDate(student.joinDate || student.createdAt)}
                                 </div>
                             </div>
                         </div>
@@ -304,29 +326,29 @@ export default function StudentDetailsPage() {
 
                 {/* Sidebar / quick stats */}
                 <div className="space-y-6">
-                    <div className="bg-gradient-to-br from-emerald-600 to-teal-700 text-white p-6 rounded-2xl shadow-lg">
+                    <div className="bg-gradient-to-br from-emerald-600 to-emerald-800 text-white p-6 rounded-2xl shadow-lg">
                         <div className="w-20 h-20 bg-white/20 rounded-full flex items-center justify-center text-3xl font-bold mb-4 backdrop-blur-sm border border-white/30">
-                            {student.name ? student.name.charAt(0) : '?'}
+                            {student.name ? student.name.charAt(0).toUpperCase() : '?'}
                         </div>
                         <h3 className="text-xl font-bold mb-1">{student.name}</h3>
-                        <p className="text-emerald-100 text-sm mb-4">{student.email}</p>
+                        <p className="text-emerald-100 text-sm mb-4 break-all">{student.email}</p>
 
                         <div className="pt-4 border-t border-white/20">
                             <div className="flex justify-between items-center text-sm mb-2">
                                 <span className="text-emerald-100">Completion</span>
-                                <span className="font-bold">60%</span>
+                                <span className="font-bold tabular-nums">{student.progressPercent ?? 60}%</span>
                             </div>
                             <div className="w-full bg-black/20 rounded-full h-1.5">
-                                <div className="bg-white h-1.5 rounded-full" style={{ width: '60%' }}></div>
+                                <div className="bg-white h-1.5 rounded-full transition-all duration-500" style={{ width: `${student.progressPercent ?? 60}%` }}></div>
                             </div>
                         </div>
                     </div>
 
-                    <div className="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <h3 className="font-bold text-gray-800 mb-4 flex items-center gap-2">
-                            <Activity size={18} className="text-emerald-600" /> Notes
+                    <div className="bg-card p-6 rounded-2xl shadow-xs border border-border">
+                        <h3 className="font-bold text-slate-900 dark:text-white mb-4 flex items-center gap-2">
+                            <Activity size={18} className="text-emerald-600 dark:text-emerald-400" /> Notes
                         </h3>
-                        <p className="text-sm text-gray-500 italic">
+                        <p className="text-sm text-slate-500 dark:text-slate-400 italic">
                             No additional notes specifically tracked for this student yet.
                         </p>
                     </div>

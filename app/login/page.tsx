@@ -122,7 +122,7 @@ function LoginContent() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => fillDemo("admin@qutor.com", "Admin@1234")}
+                                onClick={() => fillDemo("admin@qutor.com", "Admin")}
                                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                             >
                                 Admin

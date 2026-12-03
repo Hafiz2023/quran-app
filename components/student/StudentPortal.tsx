@@ -318,16 +318,16 @@ export function StudentPortal({
     return (
         <div className="space-y-6">
             {/* Sub-navigation bar */}
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-2 flex gap-1.5 overflow-x-auto shadow-xs">
+            <div className="bg-card rounded-2xl border border-border p-2 flex gap-1.5 overflow-x-auto shadow-xs">
                 {tabs.map((t) => (
                     <button
                         key={t.id}
                         type="button"
                         onClick={() => setActiveTab(t.id)}
-                        className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-colors cursor-pointer ${
+                        className={`inline-flex items-center gap-2 px-4 py-2.5 min-h-[44px] rounded-xl text-xs sm:text-sm font-semibold whitespace-nowrap transition-all active:scale-[0.98] cursor-pointer ${
                             activeTab === t.id
                                 ? "bg-emerald-600 text-white shadow-sm"
-                                : "text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:text-emerald-700"
+                                : "text-slate-600 dark:text-slate-300 hover:bg-emerald-50 dark:hover:bg-emerald-950/40 hover:text-emerald-700 dark:hover:text-emerald-300"
                         }`}
                     >
                         {t.icon}
@@ -356,51 +356,51 @@ export function StudentPortal({
             {/* TAB 1: OVERVIEW */}
             {activeTab === "overview" && (
                 <div className="space-y-6">
-                    <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-5">
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1.5">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Remaining Credits
                             </span>
                             <div className="text-3xl font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                 {remainingCredits}
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {activeSub ? `${activeSub.planName} (${activeSub.cadence})` : "Trial / Free Tier"}
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1.5">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Subscription Expiry
                             </span>
                             <div className="text-xl font-bold text-slate-900 dark:text-white">
                                 {activeSub ? formatAbbreviatedDate(activeSub.expiresAt) : "No Active Plan"}
                             </div>
-                            <p className="text-xs text-slate-500">
-                                Fee Status: <strong className="text-emerald-600">{data.studentProfile?.feeStatus ?? "Unpaid"}</strong>
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
+                                Fee Status: <strong className="text-emerald-600 dark:text-emerald-400">{data.studentProfile?.feeStatus ?? "Unpaid"}</strong>
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1.5">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Weekly Attendance Rate
                             </span>
                             <div className="text-3xl font-extrabold text-slate-900 dark:text-white tabular-nums">
                                 {data.attendanceStats?.attendanceRate ?? 100}%
                             </div>
-                            <p className="text-xs text-slate-500">
+                            <p className="text-xs text-slate-500 dark:text-slate-400">
                                 {data.attendanceStats?.completedCount ?? 0} completed · {data.attendanceStats?.upcomingCount ?? 0} upcoming
                             </p>
                         </div>
 
-                        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-5 shadow-xs space-y-1.5">
-                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
+                        <div className="bg-card rounded-2xl border border-border p-5 shadow-xs qutor-card-hover space-y-1.5">
+                            <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-slate-400">
                                 Course Progress
                             </span>
-                            <div className="text-3xl font-extrabold text-amber-600 tabular-nums">
+                            <div className="text-3xl font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
                                 {data.studentProfile?.progressPercent ?? 15}%
                             </div>
-                            <p className="text-xs text-slate-500 truncate">
+                            <p className="text-xs text-slate-500 dark:text-slate-400 truncate">
                                 {data.schedule?.course} ({data.studentProfile?.learningLevel ?? "Beginner"})
                             </p>
                         </div>
@@ -613,7 +613,7 @@ export function StudentPortal({
 
                     <form
                         onSubmit={handleBookClass}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-emerald-200/80 dark:border-slate-800 p-6 shadow-xs space-y-4 h-fit sticky top-24"
+                        className="bg-card rounded-2xl border border-emerald-200/80 dark:border-emerald-900/60 p-5 sm:p-6 shadow-xs space-y-4 h-fit lg:sticky lg:top-24"
                     >
                         <div className="flex items-center gap-2 border-b border-slate-100 dark:border-slate-800 pb-3">
                             <Sparkles size={18} className="text-emerald-600" />
@@ -1180,19 +1180,28 @@ export function StudentPortal({
 
             {/* Reschedule Modal */}
             {rescheduleId !== null && (
-                <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
+                <div
+                    onClick={() => setRescheduleId(null)}
+                    className="fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 qutor-animate-fade"
+                >
                     <form
                         onSubmit={handleRescheduleSubmit}
-                        className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full space-y-4 shadow-2xl"
+                        onClick={(e) => e.stopPropagation()}
+                        className="qutor-animate-modal bg-card text-card-foreground rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
                     >
                         <div className="flex justify-between items-center">
                             <h3 className="font-bold text-lg text-slate-900 dark:text-white">Reschedule Class</h3>
-                            <button type="button" onClick={() => setRescheduleId(null)} className="p-1 cursor-pointer">
+                            <button
+                                type="button"
+                                onClick={() => setRescheduleId(null)}
+                                className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
+                                aria-label="Close reschedule modal"
+                            >
                                 <X size={18} />
                             </button>
                         </div>
                         <div>
-                            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">New Date</label>
+                            <label className="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">New Date</label>
                             <select
                                 value={rescheduleDate}
                                 onChange={(e) => setRescheduleDate(e.target.value)}
@@ -1204,7 +1213,7 @@ export function StudentPortal({
                             </select>
                         </div>
                         <div>
-                            <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">New Time (UTC)</label>
+                            <label className="block text-xs font-semibold uppercase text-slate-500 dark:text-slate-400 mb-1">New Time (UTC)</label>
                             <select
                                 value={rescheduleTime}
                                 onChange={(e) => setRescheduleTime(e.target.value)}
@@ -1218,7 +1227,7 @@ export function StudentPortal({
                         <button
                             type="submit"
                             disabled={busy}
-                            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 text-sm font-bold cursor-pointer"
+                            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 min-h-[44px] text-sm font-bold transition-all active:scale-[0.98] cursor-pointer"
                         >
                             Confirm Reschedule
                         </button>
@@ -1228,43 +1237,54 @@ export function StudentPortal({
 
             {/* Receipt Modal */}
             {receiptModal && (
-                <div className="fixed inset-0 z-50 bg-slate-950/60 backdrop-blur-xs flex items-center justify-center p-4">
-                    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-700 p-6 max-w-md w-full space-y-4 shadow-2xl">
-                        <div className="flex justify-between items-center border-b border-slate-100 dark:border-slate-800 pb-3">
+                <div
+                    onClick={() => setReceiptModal(null)}
+                    className="fixed inset-0 z-50 bg-emerald-950/60 backdrop-blur-xs flex items-center justify-center p-4 qutor-animate-fade"
+                >
+                    <div
+                        onClick={(e) => e.stopPropagation()}
+                        className="qutor-animate-modal bg-card text-card-foreground rounded-2xl border border-border p-5 sm:p-6 max-w-md w-full space-y-4 shadow-2xl max-h-[90vh] overflow-y-auto"
+                    >
+                        <div className="flex justify-between items-center border-b border-border pb-3">
                             <div>
-                                <span className="text-xs font-bold uppercase text-emerald-600">Qutor Academy Receipt</span>
+                                <span className="text-xs font-bold uppercase text-emerald-600 dark:text-emerald-400">Qutor Academy Receipt</span>
                                 <h3 className="font-bold text-lg font-mono">{receiptModal.receiptNumber}</h3>
                             </div>
-                            <button type="button" onClick={() => setReceiptModal(null)} className="p-1 cursor-pointer no-print">
+                            <button
+                                type="button"
+                                onClick={() => setReceiptModal(null)}
+                                className="p-2 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer no-print"
+                                aria-label="Close receipt"
+                            >
                                 <X size={18} />
                             </button>
                         </div>
                         <div className="space-y-2 text-sm">
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Student</span>
-                                <span className="font-semibold">{receiptModal.studentName}</span>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Student</span>
+                                <span className="font-semibold text-right">{receiptModal.studentName}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Plan</span>
-                                <span className="font-semibold">{receiptModal.planName}</span>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Plan</span>
+                                <span className="font-semibold text-right">{receiptModal.planName}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Course</span>
-                                <span className="font-semibold">{receiptModal.course}</span>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Course</span>
+                                <span className="font-semibold text-right">{receiptModal.course}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Gateway</span>
-                                <span className="font-semibold">{receiptModal.gateway}</span>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Gateway</span>
+                                <span className="font-semibold text-right">{receiptModal.gateway}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Reference</span>
-                                <span className="font-mono text-xs">{receiptModal.transactionRef}</span>
+                            <div className="flex justify-between gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Reference</span>
+                                <span className="font-mono text-xs text-right break-all">{receiptModal.transactionRef}</span>
                             </div>
-                            <div className="flex justify-between">
-                                <span className="text-slate-500">Status</span>
+                            <div className="flex justify-between items-center gap-2">
+                                <span className="text-slate-500 dark:text-slate-400">Status</span>
                                 <StatusChip status={receiptModal.status} />
                             </div>
-                            <div className="flex justify-between border-t border-slate-100 dark:border-slate-800 pt-2 text-base font-extrabold">
+                            <div className="flex justify-between border-t border-border pt-2 text-base font-extrabold">
                                 <span>Total Paid</span>
                                 <span className="text-emerald-700 dark:text-emerald-400">${receiptModal.amount} {receiptModal.currency}</span>
                             </div>
@@ -1272,7 +1292,7 @@ export function StudentPortal({
                         <button
                             type="button"
                             onClick={() => window.print()}
-                            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 text-sm font-bold inline-flex items-center justify-center gap-2 no-print cursor-pointer"
+                            className="w-full rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white py-2.5 min-h-[44px] text-sm font-bold inline-flex items-center justify-center gap-2 no-print transition-all active:scale-[0.98] cursor-pointer"
                         >
                             <Printer size={16} /> Print / Save PDF Receipt
                         </button>

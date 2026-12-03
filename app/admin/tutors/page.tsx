@@ -310,26 +310,26 @@ export default function TutorsPage() {
         <div className="space-y-6 relative h-full flex flex-col">
             <div className="flex flex-wrap justify-between items-center gap-4 shrink-0">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Tutors Management</h1>
-                    <p className="text-sm text-slate-500">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Tutors Management</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                         Manage qualified Quran tutors, review approvals, and track active classes.
                     </p>
                 </div>
                 <button
                     onClick={() => setIsAddModalOpen(true)}
-                    className="bg-emerald-600 text-white px-5 py-2.5 rounded-xl hover:bg-emerald-700 transition-colors flex items-center gap-2 font-semibold shadow-sm cursor-pointer"
+                    className="bg-emerald-600 text-white px-5 py-2.5 min-h-[44px] rounded-xl hover:bg-emerald-700 transition-all active:scale-[0.98] flex items-center gap-2 font-semibold shadow-sm cursor-pointer"
                 >
                     <Plus size={18} /> Invite Tutor
                 </button>
             </div>
 
             {errorMessage && (
-                <div className="flex items-center justify-between rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                <div className="flex items-center justify-between rounded-xl border border-rose-200 dark:border-rose-800 bg-rose-50 dark:bg-rose-950/50 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
                     <span>{errorMessage}</span>
                     <button
                         type="button"
                         onClick={() => setErrorMessage(null)}
-                        className="text-rose-500 hover:text-rose-700"
+                        className="text-rose-500 hover:text-rose-700 dark:hover:text-rose-300 cursor-pointer"
                         aria-label="Dismiss error"
                     >
                         <X size={16} />
@@ -338,12 +338,12 @@ export default function TutorsPage() {
             )}
 
             {inviteFeedback && (
-                <div className="flex items-center justify-between rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-700">
+                <div className="flex items-center justify-between rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-700 dark:text-emerald-200">
                     <span>{inviteFeedback}</span>
                     <button
                         type="button"
                         onClick={() => setInviteFeedback(null)}
-                        className="text-emerald-500 hover:text-emerald-700"
+                        className="text-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 cursor-pointer"
                         aria-label="Dismiss notice"
                     >
                         <X size={16} />
@@ -358,9 +358,9 @@ export default function TutorsPage() {
                         onChange={setSearchQuery}
                         placeholder="Search tutors by name, email, country, or serial..."
                     />
-                    <div className="text-xs font-medium text-slate-500 tabular-nums">
-                        Showing <span className="font-semibold text-slate-800">{visibleTutors.length}</span> of{" "}
-                        <span className="font-semibold text-slate-800">{tutors.length}</span> tutors
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                        Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{visibleTutors.length}</span> of{" "}
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{tutors.length}</span> tutors
                     </div>
                 </div>
 
@@ -402,10 +402,10 @@ export default function TutorsPage() {
                 ]}
             />
 
-            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 flex-1 overflow-hidden flex flex-col">
+            <div className="bg-card rounded-2xl shadow-xs border border-border flex-1 overflow-hidden flex flex-col">
                 <div className="overflow-auto flex-1">
                     <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-100/80 border-b border-slate-200 sticky top-0 z-10 backdrop-blur-xs">
+                        <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border sticky top-0 z-10 backdrop-blur-xs">
                             <tr>
                                 <th className="py-4 pl-6 pr-2 w-10">
                                     <input
@@ -413,7 +413,7 @@ export default function TutorsPage() {
                                         aria-label="Select all visible tutors"
                                         checked={allVisibleSelected}
                                         onChange={toggleSelectAll}
-                                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                        className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
                                     />
                                 </th>
                                 <th className="py-4 px-4">
@@ -448,7 +448,7 @@ export default function TutorsPage() {
                                         onClick={() => setSortState((s) => toggleSortState(s, "status"))}
                                     />
                                 </th>
-                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                     Brevo Invite
                                 </th>
                                 <th className="py-4 px-4 text-right">
@@ -478,21 +478,21 @@ export default function TutorsPage() {
                                         onClick={() => setSortState((s) => toggleSortState(s, "rating"))}
                                     />
                                 </th>
-                                <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                     Actions
                                 </th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 text-sm">
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                             {loading ? (
                                 <tr>
-                                    <td colSpan={10} className="py-12 text-center text-slate-500">
+                                    <td colSpan={10} className="py-12 text-center text-slate-500 dark:text-slate-400">
                                         Loading tutors...
                                     </td>
                                 </tr>
                             ) : visibleTutors.length === 0 ? (
                                 <tr>
-                                    <td colSpan={10} className="py-12 text-center text-slate-500">
+                                    <td colSpan={10} className="py-12 text-center text-slate-500 dark:text-slate-400">
                                         No tutors match the current filter.
                                     </td>
                                 </tr>
@@ -505,8 +505,8 @@ export default function TutorsPage() {
                                             key={tutor.id}
                                             className={`transition-colors ${
                                                 isSelected
-                                                    ? "bg-blue-50/60 hover:bg-blue-50/80"
-                                                    : "hover:bg-slate-50/70"
+                                                    ? "bg-emerald-50/70 dark:bg-emerald-950/35 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                                                    : "hover:bg-emerald-50/35 dark:hover:bg-slate-800/40"
                                             }`}
                                         >
                                             <td className="py-5 pl-6 pr-2">
@@ -515,32 +515,32 @@ export default function TutorsPage() {
                                                     aria-label={`Select ${tutor.name}`}
                                                     checked={isSelected}
                                                     onChange={() => toggleRow(idStr)}
-                                                    className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                                    className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
                                                 />
                                             </td>
                                             <td className="py-5 px-4">
                                                 <div className="flex items-center gap-3.5">
-                                                    <div className="w-10 h-10 rounded-full bg-emerald-50 text-emerald-700 flex items-center justify-center font-bold border border-emerald-200/70 shrink-0">
+                                                    <div className="w-10 h-10 rounded-full bg-emerald-50 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 flex items-center justify-center font-bold border border-emerald-200/70 dark:border-emerald-800 shrink-0">
                                                         {tutor.name ? tutor.name.charAt(0).toUpperCase() : "?"}
                                                     </div>
                                                     <div>
                                                         <Link
                                                             href={`/admin/tutors/${tutor.id}`}
-                                                            className="font-bold text-slate-900 hover:text-emerald-700 transition-colors"
+                                                            className="font-bold text-slate-900 dark:text-white hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                                                         >
                                                             {tutor.name}
                                                         </Link>
-                                                        <div className="text-xs text-slate-500">{tutor.email}</div>
+                                                        <div className="text-xs text-slate-500 dark:text-slate-400">{tutor.email}</div>
                                                     </div>
                                                 </div>
                                             </td>
-                                            <td className="py-5 px-4 text-slate-600">
+                                            <td className="py-5 px-4 text-slate-600 dark:text-slate-300">
                                                 <div className="inline-flex items-center gap-1.5 text-xs font-medium">
-                                                    <Globe size={14} className="text-slate-400" />
+                                                    <Globe size={14} className="text-emerald-600/70 dark:text-emerald-400/70" />
                                                     <span>{tutor.country || "—"}</span>
                                                 </div>
                                             </td>
-                                            <td className="py-5 px-4 text-slate-600 text-xs whitespace-nowrap">
+                                            <td className="py-5 px-4 text-slate-600 dark:text-slate-300 text-xs whitespace-nowrap">
                                                 {formatAbbreviatedDate(tutor.joinDate || tutor.createdAt)}
                                             </td>
                                             <td className="py-5 px-4">
@@ -549,13 +549,13 @@ export default function TutorsPage() {
                                             <td className="py-5 px-4">
                                                 <StatusChip status={tutor.inviteStatus ?? "Not Invited"} />
                                             </td>
-                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 tabular-nums">
+                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                                                 ${(tutor.hourlyRate ?? 15).toFixed(2)}
                                             </td>
-                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 tabular-nums">
+                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                                                 {(tutor.students ?? 0).toLocaleString()}
                                             </td>
-                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 tabular-nums">
+                                            <td className="py-5 px-4 text-right font-semibold text-slate-800 dark:text-slate-200 tabular-nums">
                                                 <span className="inline-flex items-center justify-end gap-1">
                                                     <Star size={13} className="text-amber-400 fill-amber-400" />
                                                     {(tutor.rating ?? 0).toFixed(1)}
@@ -567,7 +567,7 @@ export default function TutorsPage() {
                                                         type="button"
                                                         disabled={inviteBusyId === tutor.id}
                                                         onClick={() => void handleSendInvite(tutor)}
-                                                        className="text-slate-400 hover:text-blue-600 p-2 rounded-lg hover:bg-blue-50 transition-colors cursor-pointer disabled:opacity-50"
+                                                        className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer disabled:opacity-50"
                                                         aria-label={`Send Brevo invite to ${tutor.name}`}
                                                         title="Send Brevo Email Invite"
                                                     >
@@ -575,7 +575,7 @@ export default function TutorsPage() {
                                                     </button>
                                                     <Link
                                                         href={`/admin/tutors/${tutor.id}`}
-                                                        className="text-slate-400 hover:text-emerald-600 p-2 rounded-lg hover:bg-emerald-50 transition-colors"
+                                                        className="text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 p-2 rounded-lg hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors"
                                                         aria-label={`View ${tutor.name}`}
                                                         title="View Profile"
                                                     >
@@ -584,7 +584,7 @@ export default function TutorsPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => void handleDelete(tutor.id)}
-                                                        className="text-slate-400 hover:text-rose-600 p-2 rounded-lg hover:bg-rose-50 transition-colors cursor-pointer"
+                                                        className="text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 p-2 rounded-lg hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
                                                         aria-label={`Delete ${tutor.name}`}
                                                         title="Delete"
                                                     >
@@ -600,12 +600,12 @@ export default function TutorsPage() {
                     </table>
                 </div>
                 {hasMore && (
-                    <div className="p-4 border-t border-slate-100 flex justify-center">
+                    <div className="p-4 border-t border-border flex justify-center">
                         <button
                             type="button"
                             disabled={loadingMore}
                             onClick={() => void loadNextCursorPage()}
-                            className="rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                            className="rounded-full border border-border bg-card px-5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer disabled:opacity-60 transition-colors"
                         >
                             {loadingMore ? "Loading..." : "Load Next Page (Cursor)"}
                         </button>
@@ -614,26 +614,29 @@ export default function TutorsPage() {
             </div>
 
             {isAddModalOpen && (
-                <>
+                <div
+                    onClick={() => setIsAddModalOpen(false)}
+                    className="fixed inset-0 bg-emerald-950/50 backdrop-blur-xs z-50 flex items-center justify-center p-4 qutor-animate-fade"
+                >
                     <div
-                        onClick={() => setIsAddModalOpen(false)}
-                        className="fixed inset-0 bg-black/50 backdrop-blur-sm z-40 transition-opacity"
-                    />
-                    <div className="fixed left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 bg-white rounded-2xl shadow-xl w-full max-w-2xl z-50 overflow-hidden max-h-[90vh] overflow-y-auto">
-                        <div className="p-6 border-b border-slate-100 flex justify-between items-center sticky top-0 bg-white z-10">
-                            <h3 className="font-bold text-xl text-slate-900">Invite New Tutor</h3>
+                        onClick={(e) => e.stopPropagation()}
+                        className="qutor-animate-modal bg-card text-card-foreground border border-border rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden max-h-[90vh] overflow-y-auto"
+                    >
+                        <div className="p-5 sm:p-6 border-b border-border flex justify-between items-center sticky top-0 bg-card z-10">
+                            <h3 className="font-bold text-lg sm:text-xl text-slate-900 dark:text-white">Invite New Tutor</h3>
                             <button
+                                type="button"
                                 onClick={() => setIsAddModalOpen(false)}
-                                className="text-slate-400 hover:text-slate-600 transition-colors"
+                                className="p-2 rounded-xl text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors cursor-pointer"
                                 aria-label="Close modal"
                             >
-                                <X size={22} />
+                                <X size={20} />
                             </button>
                         </div>
-                        <form onSubmit={handleAddTutor} className="p-6 space-y-4">
+                        <form onSubmit={handleAddTutor} className="p-5 sm:p-6 space-y-4">
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Full Name *</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Full Name *</label>
                                     <div className="relative">
                                         <User size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
@@ -641,13 +644,13 @@ export default function TutorsPage() {
                                             type="text"
                                             value={newTutor.name}
                                             onChange={(e) => setNewTutor({ ...newTutor, name: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="e.g. Sheikh Ahmed"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Email Address *</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Email Address *</label>
                                     <div className="relative">
                                         <Mail size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
@@ -655,7 +658,7 @@ export default function TutorsPage() {
                                             type="email"
                                             value={newTutor.email}
                                             onChange={(e) => setNewTutor({ ...newTutor, email: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="tutor@example.com"
                                         />
                                     </div>
@@ -664,27 +667,27 @@ export default function TutorsPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Phone Number</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Phone Number</label>
                                     <div className="relative">
                                         <Phone size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             type="text"
                                             value={newTutor.phoneNumber}
                                             onChange={(e) => setNewTutor({ ...newTutor, phoneNumber: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="+92 300 1234567"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">CNIC / ID Card No</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">CNIC / ID Card No</label>
                                     <div className="relative">
                                         <CreditCard size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             type="text"
                                             value={newTutor.cnic}
                                             onChange={(e) => setNewTutor({ ...newTutor, cnic: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="35202-1234567-1"
                                         />
                                     </div>
@@ -693,7 +696,7 @@ export default function TutorsPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Country *</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Country *</label>
                                     <div className="relative">
                                         <Globe size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
@@ -701,20 +704,20 @@ export default function TutorsPage() {
                                             type="text"
                                             value={newTutor.country}
                                             onChange={(e) => setNewTutor({ ...newTutor, country: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="e.g. Egypt"
                                         />
                                     </div>
                                 </div>
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Courses (comma separated)</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Courses (comma separated)</label>
                                     <div className="relative">
                                         <Book size={18} className="absolute left-3 top-3 text-slate-400" />
                                         <input
                                             type="text"
                                             value={newTutor.courses}
                                             onChange={(e) => setNewTutor({ ...newTutor, courses: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                            className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                             placeholder="e.g. Hifz, Tajweed"
                                         />
                                     </div>
@@ -722,14 +725,14 @@ export default function TutorsPage() {
                             </div>
 
                             <div>
-                                <label className="block text-sm font-medium text-slate-700 mb-1">Residential Address</label>
+                                <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Residential Address</label>
                                 <div className="relative">
                                     <MapPin size={18} className="absolute left-3 top-3 text-slate-400" />
                                     <textarea
                                         rows={3}
                                         value={newTutor.address}
                                         onChange={(e) => setNewTutor({ ...newTutor, address: e.target.value })}
-                                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 resize-none"
+                                        className="w-full pl-10 pr-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500 resize-none"
                                         placeholder="Full address here..."
                                     />
                                 </div>
@@ -737,45 +740,45 @@ export default function TutorsPage() {
 
                             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 items-center">
                                 <div>
-                                    <label className="block text-sm font-medium text-slate-700 mb-1">Hourly Rate (USD)</label>
+                                    <label className="block text-sm font-medium text-slate-700 dark:text-slate-300 mb-1">Hourly Rate (USD)</label>
                                     <input
                                         type="number"
                                         min="1"
                                         max="500"
                                         value={newTutor.hourlyRate}
                                         onChange={(e) => setNewTutor({ ...newTutor, hourlyRate: e.target.value })}
-                                        className="w-full px-4 py-2.5 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
+                                        className="w-full px-4 py-2.5 border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-slate-900 dark:text-white rounded-xl focus:outline-none focus:ring-2 focus:ring-emerald-500/20 focus:border-emerald-500"
                                     />
                                 </div>
-                                <label className="flex items-center gap-2.5 pt-5 text-sm font-medium text-slate-700 cursor-pointer">
+                                <label className="flex items-center gap-2.5 pt-2 md:pt-5 text-sm font-medium text-slate-700 dark:text-slate-300 cursor-pointer">
                                     <input
                                         type="checkbox"
                                         checked={newTutor.sendInvite}
                                         onChange={(e) => setNewTutor({ ...newTutor, sendInvite: e.target.checked })}
-                                        className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+                                        className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 accent-emerald-600 focus:ring-emerald-500"
                                     />
                                     <span>Send invitation email via Brevo</span>
                                 </label>
                             </div>
 
-                            <div className="pt-4 flex gap-3">
+                            <div className="pt-4 flex flex-col-reverse sm:flex-row gap-3">
                                 <button
                                     type="button"
                                     onClick={() => setIsAddModalOpen(false)}
-                                    className="flex-1 py-2.5 text-slate-600 font-medium hover:bg-slate-50 rounded-xl transition-colors"
+                                    className="flex-1 py-2.5 min-h-[44px] border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300 font-medium hover:bg-slate-50 dark:hover:bg-slate-800 rounded-xl transition-colors cursor-pointer"
                                 >
                                     Cancel
                                 </button>
                                 <button
                                     type="submit"
-                                    className="flex-1 py-2.5 bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-colors shadow-sm"
+                                    className="flex-1 py-2.5 min-h-[44px] bg-emerald-600 text-white font-bold rounded-xl hover:bg-emerald-700 transition-all active:scale-[0.98] shadow-sm cursor-pointer"
                                 >
                                     Invite Tutor
                                 </button>
                             </div>
                         </form>
                     </div>
-                </>
+                </div>
             )}
         </div>
     );

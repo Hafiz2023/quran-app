@@ -149,7 +149,7 @@ function UserDashboardContent() {
 
     if (loading) {
         return (
-            <div className="min-h-screen bg-[#fdfbf7] dark:bg-slate-950 flex items-center justify-center text-slate-600 dark:text-slate-300 font-sans">
+            <div className="min-h-screen bg-background flex items-center justify-center text-slate-600 dark:text-slate-300 font-sans p-4">
                 Loading your Qutor Academy portal...
             </div>
         );
@@ -157,10 +157,10 @@ function UserDashboardContent() {
 
     if (!data) {
         return (
-            <div className="min-h-screen bg-[#fdfbf7] dark:bg-slate-950 flex items-center justify-center p-6 font-sans">
-                <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 p-8 max-w-md w-full text-center space-y-4">
-                    <p className="text-rose-600 font-semibold">{errorMessage ?? "Unable to load dashboard."}</p>
-                    <Link href="/login" className="inline-block bg-emerald-600 text-white px-6 py-2.5 rounded-xl font-semibold">
+            <div className="min-h-screen bg-background flex items-center justify-center p-6 font-sans">
+                <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center space-y-4 shadow-sm">
+                    <p className="text-rose-600 dark:text-rose-400 font-semibold">{errorMessage ?? "Unable to load dashboard."}</p>
+                    <Link href="/login" className="inline-block bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold transition-colors">
                         Return to Login
                     </Link>
                 </div>
@@ -169,59 +169,61 @@ function UserDashboardContent() {
     }
 
     return (
-        <div className="min-h-screen bg-[#fdfbf7] dark:bg-slate-950 text-slate-900 dark:text-slate-100 font-sans">
-            <header className="sticky top-0 z-20 bg-white/95 dark:bg-slate-950/95 backdrop-blur-md border-b border-slate-200/80 dark:border-slate-800 no-print">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-20 flex items-center justify-between gap-3">
-                    <Link href="/" className="flex items-center gap-2.5">
-                        <div className="bg-emerald-600 p-2 rounded-xl text-white shadow-sm shadow-emerald-600/20">
-                            <BookOpen size={22} />
+        <div className="min-h-screen bg-background text-foreground font-sans">
+            <header className="sticky top-0 z-20 bg-white/95 dark:bg-[#0c1713]/95 backdrop-blur-md border-b border-border no-print">
+                <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 h-16 sm:h-20 flex items-center justify-between gap-2 sm:gap-3">
+                    <Link href="/" className="flex items-center gap-2 min-w-0 group">
+                        <div className="bg-emerald-600 group-hover:bg-emerald-700 p-2 rounded-xl text-white shadow-sm shadow-emerald-600/20 transition-colors shrink-0">
+                            <BookOpen size={20} className="sm:w-[22px] sm:h-[22px]" />
                         </div>
-                        <span className="text-xl font-bold text-slate-900 dark:text-white">Qutor</span>
-                        <span className="ml-1 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-3 py-0.5 text-xs font-semibold text-emerald-700 dark:text-emerald-300 capitalize">
+                        <span className="text-lg sm:text-xl font-bold text-slate-900 dark:text-white truncate">Qutor</span>
+                        <span className="rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-2.5 py-0.5 text-[11px] sm:text-xs font-semibold text-emerald-700 dark:text-emerald-300 capitalize whitespace-nowrap">
                             {data.role} Portal
                         </span>
                     </Link>
 
-                    <div className="flex items-center gap-2.5 sm:gap-3">
+                    <div className="flex items-center gap-2 sm:gap-3 shrink-0">
                         <ThemeToggle />
                         <Link
                             href="/library"
-                            className="hidden md:inline-flex items-center rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-400 transition-colors"
+                            className="hidden md:inline-flex items-center rounded-full border border-border bg-card px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:border-emerald-500 hover:text-emerald-700 dark:hover:text-emerald-300 transition-colors"
                         >
                             PDF Library
                         </Link>
-                        <div className="text-right hidden sm:block pl-2 border-l border-slate-200 dark:border-slate-800">
+                        <div className="text-right hidden sm:block pl-2 border-l border-border">
                             <div className="text-sm font-bold text-slate-900 dark:text-white">{data.user.name}</div>
                             <div className="text-xs text-emerald-600 dark:text-emerald-400 font-medium">{data.user.email}</div>
                         </div>
                         <button
                             type="button"
                             onClick={() => void handleLogout()}
-                            className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 dark:border-rose-900 bg-rose-50/70 dark:bg-rose-950/40 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 transition-colors cursor-pointer"
+                            className="inline-flex items-center gap-1.5 rounded-full border border-rose-200 dark:border-rose-900 bg-rose-50/80 dark:bg-rose-950/40 px-3 sm:px-3.5 py-2 min-h-[40px] text-xs font-semibold text-rose-700 dark:text-rose-300 hover:bg-rose-100 dark:hover:bg-rose-900/50 transition-all active:scale-[0.98] cursor-pointer"
+                            aria-label="Logout"
                         >
-                            <LogOut size={14} /> Logout
+                            <LogOut size={14} />
+                            <span className="hidden xs:inline sm:inline">Logout</span>
                         </button>
                     </div>
                 </div>
             </header>
 
-            <main className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-7 space-y-6">
-                <div className="bg-white dark:bg-slate-900 rounded-3xl border border-emerald-200/70 dark:border-slate-800 p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden islamic-pattern-bg">
-                    <div className="relative z-10 space-y-1">
+            <main className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-3.5 sm:px-6 lg:px-8 py-5 sm:py-7 space-y-6">
+                <div className="bg-card rounded-2xl sm:rounded-3xl border border-emerald-200/70 dark:border-emerald-900/60 p-5 sm:p-6 shadow-xs flex flex-col md:flex-row md:items-center justify-between gap-4 relative overflow-hidden islamic-pattern-bg">
+                    <div className="relative z-10 space-y-1 min-w-0">
                         <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 dark:bg-emerald-950 border border-emerald-200 dark:border-emerald-800 px-3 py-1 text-xs font-semibold text-emerald-700 dark:text-emerald-300">
                             <Sparkles size={13} className="text-amber-500" />
                             {data.role === "student" ? "Student Learning Portal" : "Tutor Teaching Portal"}
                         </div>
-                        <h1 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white">
+                        <h1 className="text-xl sm:text-3xl font-bold text-slate-900 dark:text-white break-words">
                             Assalamu Alaikum, {data.user.name}
                         </h1>
-                        <p className="text-slate-600 dark:text-slate-400 text-sm">
+                        <p className="text-slate-600 dark:text-slate-400 text-xs sm:text-sm leading-relaxed">
                             {data.role === "student"
                                 ? "Manage your tutors, class schedule, subscription credits, receipts, and Islamic PDF Book Store."
                                 : "Manage your assigned students, attendance completion, automatic salary, leave replacements, and availability."}
                         </p>
                     </div>
-                    <div className="w-12 h-12 rounded-2xl bg-emerald-600 text-white flex items-center justify-center font-bold text-lg shadow-sm shrink-0">
+                    <div className="hidden sm:flex w-12 h-12 rounded-2xl bg-emerald-600 text-white items-center justify-center font-bold text-lg shadow-sm shrink-0">
                         {data.user.name.charAt(0).toUpperCase()}
                     </div>
                 </div>
@@ -260,7 +262,7 @@ export function UserDashboardClient() {
     return (
         <Suspense
             fallback={
-                <div className="min-h-screen bg-[#fdfbf7] dark:bg-slate-950 flex items-center justify-center text-slate-600">
+                <div className="min-h-screen bg-background flex items-center justify-center text-slate-600 dark:text-slate-300">
                     Loading your portal...
                 </div>
             }

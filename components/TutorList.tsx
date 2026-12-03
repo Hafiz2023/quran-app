@@ -57,20 +57,20 @@ export default function TutorList() {
     ];
 
     return (
-        <section className="py-16 sm:py-24 bg-slate-50 relative overflow-hidden" id="tutors">
-            <div className="max-w-7xl 2xl:max-w-[1400px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
+        <section className="py-16 sm:py-24 bg-slate-50/70 dark:bg-[#0c1713] relative overflow-hidden" id="tutors">
+            <div className="max-w-7xl 2xl:max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 relative z-10">
                 <div className="flex flex-col md:flex-row justify-between items-start md:items-end mb-10 sm:mb-12 gap-4 sm:gap-6">
                     <div className="max-w-2xl">
-                        <h2 className="text-3xl font-bold text-gray-900 sm:text-4xl mb-3 sm:mb-4">
+                        <h2 className="text-3xl font-bold text-slate-900 dark:text-white sm:text-4xl mb-3 sm:mb-4">
                             Meet Our Expert Tutors
                         </h2>
-                        <p className="text-base sm:text-xl text-gray-600">
+                        <p className="text-base sm:text-xl text-slate-600 dark:text-slate-400">
                             Browse through profiles, watch introduction videos, and find the perfect match for your learning style.
                         </p>
                     </div>
                     <Link
                         href="/tutors"
-                        className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[44px] text-sm font-bold transition-colors shrink-0 w-full sm:w-auto"
+                        className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[44px] text-sm font-bold transition-all active:scale-[0.98] shrink-0 w-full sm:w-auto shadow-sm"
                     >
                         View All Tutors &rarr;
                     </Link>
@@ -80,9 +80,9 @@ export default function TutorList() {
                     {tutors.map((tutor) => (
                         <div
                             key={tutor.id}
-                            className="bg-white rounded-2xl shadow-sm hover:shadow-xl transition-all duration-300 border border-gray-100 overflow-hidden group flex flex-col"
+                            className="bg-card text-card-foreground rounded-2xl shadow-sm qutor-card-hover border border-border overflow-hidden group flex flex-col"
                         >
-                            <div className="relative h-44 w-full overflow-hidden bg-emerald-50">
+                            <div className="relative h-44 w-full overflow-hidden bg-emerald-50 dark:bg-emerald-950">
                                 <Image
                                     src={tutor.image}
                                     alt={tutor.name}
@@ -91,22 +91,22 @@ export default function TutorList() {
                                     className="object-cover object-top group-hover:scale-105 transition-transform duration-500"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-black/40 via-transparent to-transparent" />
-                                <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-xs text-amber-700 font-bold shadow-xs">
+                                <div className="absolute top-3 right-3 flex items-center gap-1 bg-white/95 dark:bg-slate-900/95 backdrop-blur-xs px-2.5 py-1 rounded-full text-xs text-amber-700 dark:text-amber-300 font-bold shadow-xs">
                                     <Star size={13} className="fill-amber-400 text-amber-400" />
                                     {tutor.rating.toFixed(1)}
                                 </div>
                             </div>
 
                             <div className="p-5 sm:p-6 flex-1 flex flex-col">
-                                <h3 className="text-lg font-bold text-gray-900 mb-1 flex items-center gap-2">
+                                <h3 className="text-lg font-bold text-slate-900 dark:text-white mb-1 flex items-center gap-2">
                                     {tutor.name}
-                                    <CheckCircle size={16} className="text-blue-500 fill-blue-50 shrink-0" />
+                                    <CheckCircle size={16} className="text-emerald-600 dark:text-emerald-400 fill-emerald-50 dark:fill-emerald-950 shrink-0" />
                                 </h3>
-                                <div className="text-sm text-gray-500 mb-3 flex items-center gap-2">
+                                <div className="text-sm text-slate-500 dark:text-slate-400 mb-3 flex items-center gap-2">
                                     <span className="text-lg">{tutor.flag}</span> {tutor.country}
                                 </div>
 
-                                <p className="text-gray-600 text-sm line-clamp-3 mb-4 flex-1">
+                                <p className="text-slate-600 dark:text-slate-400 text-sm line-clamp-3 mb-4 flex-1">
                                     {tutor.bio}
                                 </p>
 
@@ -114,21 +114,21 @@ export default function TutorList() {
                                     {tutor.subjects.map((subject) => (
                                         <span
                                             key={subject}
-                                            className="text-xs font-medium px-2.5 py-1 bg-emerald-50 text-emerald-700 rounded-full"
+                                            className="text-xs font-medium px-2.5 py-1 bg-emerald-50 dark:bg-emerald-950/70 text-emerald-700 dark:text-emerald-300 rounded-full"
                                         >
                                             {subject}
                                         </span>
                                     ))}
                                 </div>
 
-                                <div className="flex items-center justify-between pt-4 border-t border-gray-100 mt-auto">
+                                <div className="flex items-center justify-between pt-4 border-t border-border mt-auto">
                                     <div>
-                                        <span className="text-xs text-gray-500 block">Starting at</span>
-                                        <span className="text-emerald-600 font-bold text-lg">{tutor.rate}</span>
+                                        <span className="text-xs text-slate-500 dark:text-slate-400 block">Starting at</span>
+                                        <span className="text-emerald-600 dark:text-emerald-400 font-bold text-lg tabular-nums">{tutor.rate}</span>
                                     </div>
                                     <Link
                                         href={`/tutors/${tutor.id}`}
-                                        className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] bg-emerald-600 text-white rounded-full text-sm font-semibold hover:bg-emerald-700 transition-colors shadow-xs"
+                                        className="inline-flex items-center justify-center px-4 py-2 min-h-[44px] bg-emerald-600 text-white rounded-full text-sm font-semibold hover:bg-emerald-700 transition-all active:scale-[0.98] shadow-xs"
                                     >
                                         View Profile
                                     </Link>

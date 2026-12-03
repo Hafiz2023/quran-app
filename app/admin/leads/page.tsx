@@ -201,22 +201,22 @@ export default function AdminLeadsPage() {
         <div className="space-y-6">
             <div className="flex flex-wrap justify-between items-center gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Leads &amp; Brevo Delivery Queue</h1>
-                    <p className="text-sm text-slate-500">
+                    <h1 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">Leads &amp; Brevo Delivery Queue</h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
                         Confirmed student/tutor form leads (cursor-paginated) and failed email Dead Letter Queue.
                     </p>
                 </div>
                 <button
                     type="button"
                     onClick={() => void loadInitial()}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
+                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 min-h-[40px] text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-slate-800 hover:border-emerald-300 transition-all active:scale-[0.98] cursor-pointer"
                 >
                     <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
                 </button>
             </div>
 
             {feedback && (
-                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">
+                <div className="rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/50 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
                     {feedback}
                 </div>
             )}
@@ -256,49 +256,49 @@ export default function AdminLeadsPage() {
             )}
 
             {activeTab === "dlq" ? (
-                <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+                <div className="bg-card rounded-2xl shadow-xs border border-border overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-100/80 border-b border-slate-200">
+                            <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border">
                                 <tr>
-                                    <th className="py-4 pl-6 pr-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 pl-6 pr-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Recipient
                                     </th>
-                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Template
                                     </th>
-                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Last Error
                                     </th>
-                                    <th className="py-4 px-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 px-4 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Attempts
                                     </th>
-                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Status
                                     </th>
-                                    <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Retry
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-sm">
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                                 {dlqItems.length === 0 ? (
                                     <tr>
-                                        <td colSpan={6} className="py-12 text-center text-slate-500">
+                                        <td colSpan={6} className="py-12 text-center text-slate-500 dark:text-slate-400">
                                             Dead Letter Queue is empty.
                                         </td>
                                     </tr>
                                 ) : (
                                     dlqItems.map((item) => (
-                                        <tr key={item.id} className="hover:bg-slate-50/70">
+                                        <tr key={item.id} className="hover:bg-emerald-50/40 dark:hover:bg-emerald-950/20 transition-colors">
                                             <td className="py-5 pl-6 pr-4">
-                                                <div className="font-bold text-slate-900">{item.recipientName}</div>
-                                                <div className="text-xs text-slate-500">{item.recipientEmail}</div>
+                                                <div className="font-bold text-slate-900 dark:text-white">{item.recipientName}</div>
+                                                <div className="text-xs text-slate-500 dark:text-slate-400">{item.recipientEmail}</div>
                                             </td>
-                                            <td className="py-5 px-4 text-slate-700 text-xs font-medium">
+                                            <td className="py-5 px-4 text-slate-700 dark:text-slate-300 text-xs font-medium">
                                                 {item.templateType}
                                             </td>
-                                            <td className="py-5 px-4 text-rose-600 text-xs max-w-xs truncate">
+                                            <td className="py-5 px-4 text-rose-600 dark:text-rose-400 text-xs max-w-xs truncate">
                                                 {item.lastError}
                                             </td>
                                             <td className="py-5 px-4 text-right font-semibold tabular-nums">
@@ -312,7 +312,7 @@ export default function AdminLeadsPage() {
                                                     <button
                                                         type="button"
                                                         onClick={() => void retryDlq(item.id)}
-                                                        className="p-2 rounded-lg text-slate-500 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                                        className="p-2 rounded-lg text-slate-500 dark:text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
                                                         title="Retry Brevo Dispatch"
                                                     >
                                                         <Send size={16} />
@@ -327,10 +327,10 @@ export default function AdminLeadsPage() {
                     </div>
                 </div>
             ) : (
-                <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
+                <div className="bg-card rounded-2xl shadow-xs border border-border overflow-hidden">
                     <div className="overflow-x-auto">
                         <table className="w-full text-left border-collapse">
-                            <thead className="bg-slate-100/80 border-b border-slate-200">
+                            <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border">
                                 <tr>
                                     <th className="py-4 pl-6 pr-2 w-10">
                                         <input
@@ -338,7 +338,7 @@ export default function AdminLeadsPage() {
                                             aria-label="Select all visible leads"
                                             checked={allVisibleSelected}
                                             onChange={toggleSelectAll}
-                                            className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                            className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
                                         />
                                     </th>
                                     <th className="py-4 px-4">
@@ -357,7 +357,7 @@ export default function AdminLeadsPage() {
                                             onClick={() => setSortState((s) => toggleSortState(s, "submittedRole"))}
                                         />
                                     </th>
-                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Selected Tutor &amp; Time
                                     </th>
                                     <th className="py-4 px-4">
@@ -376,21 +376,21 @@ export default function AdminLeadsPage() {
                                             onClick={() => setSortState((s) => toggleSortState(s, "status"))}
                                         />
                                     </th>
-                                    <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
+                                    <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300">
                                         Actions
                                     </th>
                                 </tr>
                             </thead>
-                            <tbody className="divide-y divide-slate-100 text-sm">
+                            <tbody className="divide-y divide-slate-100 dark:divide-slate-800 text-sm">
                                 {loading ? (
                                     <tr>
-                                        <td colSpan={7} className="py-12 text-center text-slate-500">
+                                        <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
                                             Loading leads...
                                         </td>
                                     </tr>
                                 ) : filteredLeads.length === 0 ? (
                                     <tr>
-                                        <td colSpan={7} className="py-12 text-center text-slate-500">
+                                        <td colSpan={7} className="py-12 text-center text-slate-500 dark:text-slate-400">
                                             No leads match your filter.
                                         </td>
                                     </tr>
@@ -403,8 +403,8 @@ export default function AdminLeadsPage() {
                                                 key={lead.id}
                                                 className={`transition-colors ${
                                                     isSelected
-                                                        ? "bg-blue-50/60 hover:bg-blue-50/80"
-                                                        : "hover:bg-slate-50/70"
+                                                        ? "bg-emerald-50/70 dark:bg-emerald-950/35 hover:bg-emerald-50 dark:hover:bg-emerald-950/50"
+                                                        : "hover:bg-emerald-50/35 dark:hover:bg-slate-800/40"
                                                 }`}
                                             >
                                                 <td className="py-5 pl-6 pr-2">
@@ -413,22 +413,22 @@ export default function AdminLeadsPage() {
                                                         aria-label={`Select ${lead.fullName}`}
                                                         checked={isSelected}
                                                         onChange={() => toggleRow(idStr)}
-                                                        className="h-4 w-4 rounded border-slate-300 text-blue-600 focus:ring-blue-500 cursor-pointer"
+                                                        className="h-4 w-4 rounded border-slate-300 dark:border-slate-600 text-emerald-600 accent-emerald-600 focus:ring-emerald-500 cursor-pointer"
                                                     />
                                                 </td>
                                                 <td className="py-5 px-4">
-                                                    <div className="font-bold text-slate-900">{lead.fullName}</div>
-                                                    <div className="text-xs text-slate-500">
+                                                    <div className="font-bold text-slate-900 dark:text-white">{lead.fullName}</div>
+                                                    <div className="text-xs text-slate-500 dark:text-slate-400">
                                                         {lead.email} · <span className="font-mono">{lead.serialNumber}</span>
                                                     </div>
                                                 </td>
                                                 <td className="py-5 px-4">
                                                     <StatusChip status={lead.submittedRole} />
                                                 </td>
-                                                <td className="py-5 px-4 text-slate-600 text-xs">
+                                                <td className="py-5 px-4 text-slate-600 dark:text-slate-300 text-xs">
                                                     {lead.selectedTutorName || "Unassigned"} · {lead.preferredTime || "—"}
                                                 </td>
-                                                <td className="py-5 px-4 text-slate-500 text-xs whitespace-nowrap">
+                                                <td className="py-5 px-4 text-slate-500 dark:text-slate-400 text-xs whitespace-nowrap">
                                                     {formatAbbreviatedDate(lead.createdAt)}
                                                 </td>
                                                 <td className="py-5 px-4">
@@ -439,7 +439,7 @@ export default function AdminLeadsPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => void updateLeadStatus(lead.id, "Confirmed")}
-                                                            className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
+                                                            className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 dark:hover:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/60 transition-colors cursor-pointer"
                                                             title="Mark Confirmed"
                                                         >
                                                             <CheckCircle2 size={17} />
@@ -447,7 +447,7 @@ export default function AdminLeadsPage() {
                                                         <button
                                                             type="button"
                                                             onClick={() => void updateLeadStatus(lead.id, "Archived")}
-                                                            className="p-2 rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 transition-colors cursor-pointer"
+                                                            className="p-2 rounded-lg text-slate-400 hover:text-rose-600 dark:hover:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/60 transition-colors cursor-pointer"
                                                             title="Archive Lead"
                                                         >
                                                             <Archive size={17} />
@@ -463,12 +463,12 @@ export default function AdminLeadsPage() {
                     </div>
 
                     {hasMore && (
-                        <div className="p-4 border-t border-slate-100 flex justify-center">
+                        <div className="p-4 border-t border-border flex justify-center">
                             <button
                                 type="button"
                                 disabled={loadingMore}
                                 onClick={() => void loadNextCursorPage()}
-                                className="rounded-full border border-slate-200 bg-white px-5 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer disabled:opacity-60"
+                                className="rounded-full border border-border bg-card px-5 py-2 text-xs font-semibold text-slate-700 dark:text-slate-200 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 cursor-pointer disabled:opacity-60 transition-colors"
                             >
                                 {loadingMore ? "Loading..." : "Load Next Page (Cursor)"}
                             </button>

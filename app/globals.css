@@ -5,43 +5,58 @@
 @custom-variant dark (&:is(.dark *));
 
 :root {
-  /* Islamic Educational Theme Tokens */
-  --brand-primary: #059669;
-  --brand-primary-hover: #047857;
-  --brand-secondary: #064e3b;
-  --brand-accent: #d97706;
-  --brand-accent-soft: #fef3c7;
-  --brand-cream: #fdfbf7;
-  --brand-surface: #f8fafc;
-  --brand-charcoal: #1e293b;
-  --sort-accent: #2563eb;
+  /* ==========================================================================
+   * Qutor Academy — Islamic Emerald Green Design System (Light Mode)
+   * ========================================================================== */
+  --brand-primary: #059669;         /* Emerald 600 — Core brand & CTAs */
+  --brand-primary-hover: #047857;   /* Emerald 700 — Hover / active states */
+  --brand-primary-light: #10b981;   /* Emerald 500 — Highlights & focus rings */
+  --brand-primary-soft: #ecfdf5;    /* Emerald 50 — Tinted surfaces & pills */
+  --brand-secondary: #064e3b;       /* Emerald 900 — Deep forest contrast */
+  --brand-deep: #022c22;            /* Emerald 950 — Dark banners & tooltips */
+  --brand-accent: #d97706;          /* Amber 600 — Warm gold accent */
+  --brand-accent-soft: #fef3c7;     /* Amber 100 — Soft gold badge background */
+  --brand-cream: #fdfbf7;           /* Warm parchment page canvas */
+  --brand-surface: #f8fafc;         /* Slate 50 — Subtle neutral surface */
+  --brand-charcoal: #1e293b;        /* Slate 800 — Primary reading ink */
+  --sort-accent: #059669;           /* Emerald 600 — Active table sort indicator */
 
+  /* Semantic Surface & Text Tokens */
   --background: #fdfbf7;
-  --foreground: #1e293b;
+  --foreground: #0f172a;
   --card: #ffffff;
-  --card-foreground: #1e293b;
+  --card-foreground: #0f172a;
   --popover: #ffffff;
-  --popover-foreground: #1e293b;
+  --popover-foreground: #0f172a;
   --primary: #059669;
   --primary-foreground: #ffffff;
   --secondary: #ecfdf5;
   --secondary-foreground: #064e3b;
   --muted: #f1f5f9;
-  --muted-foreground: #64748b;
+  --muted-foreground: #475569;
   --accent: #fef3c7;
   --accent-foreground: #92400e;
   --destructive: #dc2626;
   --border: #e2e8f0;
-  --input: #e2e8f0;
+  --input: #cbd5e1;
   --ring: #059669;
+
+  /* Data Visualization Palette (Islamic Emerald, Forest, Teal & Gold) */
   --chart-1: #059669;
   --chart-2: #064e3b;
   --chart-3: #d97706;
-  --chart-4: #2563eb;
+  --chart-4: #10b981;
   --chart-5: #0d9488;
+
+  /* Radii & Motion Tokens */
   --radius: 0.75rem;
+  --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --duration-fast: 150ms;
+  --duration-base: 220ms;
+
+  /* Sidebar Tokens */
   --sidebar: #ffffff;
-  --sidebar-foreground: #1e293b;
+  --sidebar-foreground: #0f172a;
   --sidebar-primary: #059669;
   --sidebar-primary-foreground: #ffffff;
   --sidebar-accent: #ecfdf5;
@@ -94,42 +109,56 @@
 }
 
 .dark {
-  --background: #0b1310;
+  --brand-primary: #10b981;
+  --brand-primary-hover: #059669;
+  --brand-primary-light: #34d399;
+  --brand-primary-soft: rgba(6, 78, 59, 0.45);
+  --brand-cream: #07110d;
+  --brand-surface: #0f1c17;
+  --sort-accent: #10b981;
+
+  --background: #07110d;
   --foreground: #f1f5f9;
-  --card: #111d18;
+  --card: #0f1c17;
   --card-foreground: #f1f5f9;
-  --popover: #111d18;
+  --popover: #0f1c17;
   --popover-foreground: #f1f5f9;
   --primary: #10b981;
   --primary-foreground: #022c22;
   --secondary: #064e3b;
   --secondary-foreground: #ecfdf5;
-  --muted: #1e293b;
+  --muted: #162620;
   --muted-foreground: #94a3b8;
   --accent: #451a03;
   --accent-foreground: #fcd34d;
   --destructive: #ef4444;
-  --border: rgba(255, 255, 255, 0.12);
-  --input: rgba(255, 255, 255, 0.16);
+  --border: rgba(167, 243, 208, 0.12);
+  --input: rgba(167, 243, 208, 0.16);
   --ring: #10b981;
   --chart-1: #10b981;
   --chart-2: #34d399;
   --chart-3: #f59e0b;
-  --chart-4: #60a5fa;
+  --chart-4: #059669;
   --chart-5: #2dd4bf;
-  --sidebar: #0f1915;
+  --sidebar: #0c1713;
   --sidebar-foreground: #f1f5f9;
   --sidebar-primary: #10b981;
   --sidebar-primary-foreground: #022c22;
-  --sidebar-accent: #064e3b;
+  --sidebar-accent: rgba(6, 78, 59, 0.6);
   --sidebar-accent-foreground: #a7f3d0;
-  --sidebar-border: rgba(255, 255, 255, 0.1);
+  --sidebar-border: rgba(167, 243, 208, 0.1);
   --sidebar-ring: #10b981;
+}
+
+html {
+  scroll-behavior: smooth;
+  overflow-x: clip;
 }
 
 body {
   font-family: var(--font-outfit), ui-sans-serif, system-ui, sans-serif;
-  overflow-x: hidden;
+  overflow-x: clip;
+  text-rendering: optimizeLegibility;
 }
 
 /* Subtle Islamic Geometric Pattern Overlay */
@@ -143,6 +172,14 @@ body {
   background-size: 24px 24px;
 }
 
+/* Subtle Dark Banner Grid Pattern (replaces external texture URLs) */
+.islamic-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(16, 185, 129, 0.08) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(16, 185, 129, 0.08) 1px, transparent 1px);
+  background-size: 36px 36px;
+}
+
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -153,6 +190,70 @@ body {
   html {
     @apply font-sans;
   }
+  a,
+  button,
+  input,
+  select,
+  textarea,
+  summary {
+    transition-property: color, background-color, border-color, box-shadow, opacity, transform;
+    transition-duration: var(--duration-fast);
+    transition-timing-function: var(--ease-smooth);
+  }
+  a:focus-visible,
+  button:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible,
+  summary:focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+}
+
+/* Reusable Lightweight Entrance & Surface Transitions */
+@keyframes qutor-fade-in {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes qutor-scale-in {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 8px, 0) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+.qutor-animate-fade {
+  animation: qutor-fade-in var(--duration-base) var(--ease-smooth) both;
+}
+
+.qutor-animate-modal {
+  animation: qutor-scale-in var(--duration-base) var(--ease-smooth) both;
+}
+
+.qutor-card-hover {
+  transition:
+    transform var(--duration-base) var(--ease-smooth),
+    box-shadow var(--duration-base) var(--ease-smooth),
+    border-color var(--duration-base) var(--ease-smooth);
+}
+
+.qutor-card-hover:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 14px 30px -12px rgba(5, 150, 105, 0.16);
+}
+
+.dark .qutor-card-hover:hover {
+  box-shadow: 0 14px 30px -12px rgba(16, 185, 129, 0.22);
 }
 
 @media print {
@@ -187,6 +288,16 @@ body {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
   .qutor-marquee-track {
     animation: none;
   }
