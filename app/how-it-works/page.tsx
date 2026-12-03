@@ -45,7 +45,7 @@ export default function HowItWorksPage() {
                     <div className="text-center mb-16">
                         <h2 className="text-3xl font-bold text-gray-900 mb-4">Simple 4-Step Process</h2>
                         <p className="text-gray-600 max-w-2xl mx-auto">
-                            We've made it as easy as possible for you to start learning the Quran from the comfort of your home.
+                            We&apos;ve made it as easy as possible for you to start learning the Quran from the comfort of your home.
                         </p>
                     </div>
 
@@ -76,7 +76,7 @@ export default function HowItWorksPage() {
                             <span className="text-emerald-600 font-bold tracking-wide uppercase text-sm mb-2 block">The Classroom</span>
                             <h2 className="text-3xl md:text-4xl font-bold text-gray-900 mb-6">Designed for Quran Learning</h2>
                             <p className="text-gray-600 text-lg mb-8 leading-relaxed">
-                                Our purpose-built classroom provides everything you need for an effective lesson. It's more than just a video call.
+                                Our purpose-built classroom provides everything you need for an effective lesson. It&apos;s more than just a video call.
                             </p>
                             
                             <ul className="space-y-4 mb-8">

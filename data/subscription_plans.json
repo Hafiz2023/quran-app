@@ -1,0 +1,82 @@
+[
+  {
+    "id": "plan_weekly_starter",
+    "code": "WEEKLY-STARTER",
+    "name": "Weekly Starter",
+    "cadence": "Weekly",
+    "price": 18,
+    "creditsIncluded": 2,
+    "classesPerWeek": 2,
+    "sessionDurationMinutes": 45,
+    "description": "Flexible weekly plan for steady Quran reading and Tajweed practice.",
+    "features": [
+      "2 live 1-on-1 classes per week",
+      "45 mins per session",
+      "Free Qaida & Tajweed PDF access",
+      "Smart tutor replacement guarantee"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "plan_monthly_standard",
+    "code": "MONTHLY-STANDARD",
+    "name": "Monthly Standard",
+    "cadence": "Monthly",
+    "price": 65,
+    "creditsIncluded": 8,
+    "classesPerWeek": 2,
+    "sessionDurationMinutes": 45,
+    "description": "Our most popular monthly plan for Tajweed, Nazra, and Islamic Studies.",
+    "features": [
+      "8 classes per month (2/week)",
+      "45 mins per session",
+      "Full Islamic PDF Library access",
+      "Weekly progress & attendance reports"
+    ],
+    "isPopular": true,
+    "isActive": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "plan_monthly_hifz",
+    "code": "MONTHLY-HIFZ",
+    "name": "Monthly Hifz Intensive",
+    "cadence": "Monthly",
+    "price": 115,
+    "creditsIncluded": 16,
+    "classesPerWeek": 4,
+    "sessionDurationMinutes": 60,
+    "description": "High-frequency memorization and Tafseer track with senior Ijazah tutors.",
+    "features": [
+      "16 classes per month (4/week)",
+      "60 mins per session",
+      "Senior Huffaz & Ijazah tutors",
+      "Downloadable Hifz & Tafseer PDFs"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  },
+  {
+    "id": "plan_yearly_scholar",
+    "code": "YEARLY-SCHOLAR",
+    "name": "Yearly Scholar",
+    "cadence": "Yearly",
+    "price": 620,
+    "creditsIncluded": 104,
+    "classesPerWeek": 2,
+    "sessionDurationMinutes": 60,
+    "description": "Best-value annual commitment with 20% savings and unlimited PDF Book Store access.",
+    "features": [
+      "104 classes per year (2/week)",
+      "60 mins per session",
+      "All Paid & Free PDF Books unlocked",
+      "Priority tutor matching & support"
+    ],
+    "isPopular": false,
+    "isActive": true,
+    "createdAt": "2026-01-01T00:00:00.000Z"
+  }
+]

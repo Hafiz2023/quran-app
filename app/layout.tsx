@@ -2,8 +2,9 @@ import type { Metadata } from "next";
 import { Outfit, Geist } from "next/font/google";
 import "./globals.css";
 import { cn } from "@/lib/utils";
+import { ThemeProvider } from "@/components/ThemeProvider";
 
-const geist = Geist({subsets:['latin'],variable:'--font-sans'});
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 
 const outfit = Outfit({
   subsets: ["latin"],
@@ -11,8 +12,9 @@ const outfit = Outfit({
 });
 
 export const metadata: Metadata = {
-  title: "Qutor - Learn Quran Online",
-  description: "The world's leading Quran tutoring platform.",
+  title: "Qutor Academy — Online Quran Learning & Islamic Library",
+  description:
+    "Advanced Online Quran Academy with Student, Tutor, and Admin Portals, Smart Tutor Booking, Automated Salary, Payments, and PDF Islamic Library.",
 };
 
 export default function RootLayout({
@@ -21,11 +23,9 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" className={cn("font-sans", geist.variable)}>
-      <body
-        className={`${outfit.variable} antialiased font-sans`}
-      >
-        {children}
+    <html lang="en" className={cn("font-sans", geist.variable)} suppressHydrationWarning>
+      <body className={`${outfit.variable} antialiased font-sans`}>
+        <ThemeProvider>{children}</ThemeProvider>
       </body>
     </html>
   );

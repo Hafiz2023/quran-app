@@ -51,7 +51,7 @@ export default function BecomeTutorPage() {
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
                     <div className="bg-white rounded-3xl shadow-xl p-8 md:p-12 border border-gray-100 flex flex-col md:flex-row items-center justify-between gap-8">
                         <div>
-                            <h2 className="text-3xl font-bold text-gray-900 mb-4">Join the world's #1 Quran learning platform</h2>
+                            <h2 className="text-3xl font-bold text-gray-900 mb-4">Join the world&apos;s #1 Quran learning platform</h2>
                             <div className="flex flex-col sm:flex-row gap-4 text-gray-600 mb-6">
                                 <div className="flex items-center gap-2">
                                     <CheckCircle size={20} className="text-emerald-500" /> 500+ Active Tutors

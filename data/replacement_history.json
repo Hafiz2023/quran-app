@@ -1,0 +1,21 @@
+[
+  {
+    "id": "rep_1796281121515_k0k4",
+    "bookingId": 1796203142901,
+    "bookingRef": "BK-0003",
+    "studentEmail": "student@qutor.com",
+    "studentName": "Amina Tariq",
+    "course": "Tajweed",
+    "studentLevel": "Intermediate",
+    "date": "05 Dec 2026",
+    "time": "04:00 PM",
+    "originalTutorId": "1",
+    "originalTutorName": "Sheikh Ahmed",
+    "replacementTutorId": "3",
+    "replacementTutorName": "Qari Ibrahim",
+    "reason": "Admin triggered smart tutor replacement",
+    "outcome": "Replaced",
+    "creditsPreserved": true,
+    "createdAt": "2026-12-03T06:58:41.512Z"
+  }
+]

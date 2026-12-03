@@ -177,7 +177,7 @@ export default function SupportPage() {
                                 <span className="text-emerald-400 font-bold tracking-wide uppercase text-sm mb-4 block">Still Stuck?</span>
                                 <h2 className="text-3xl md:text-4xl font-extrabold mb-6">Get in touch with us</h2>
                                 <p className="text-emerald-100 text-lg mb-10 leading-relaxed">
-                                    Can't find the answer you're looking for? Our friendly support team is here to help you 24/7.
+                                    Can&apos;t find the answer you&apos;re looking for? Our friendly support team is here to help you 24/7.
                                 </p>
 
                                 <div className="grid sm:grid-cols-2 gap-6">

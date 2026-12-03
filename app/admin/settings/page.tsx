@@ -1,79 +1,257 @@
 "use client";
 
-import { Save, Bell, Lock, Globe, CreditCard } from "lucide-react";
+import { useEffect, useState } from "react";
+import { Bell, CheckCircle2, CreditCard, Globe, Save, Shield } from "lucide-react";
+import { PAYMENT_GATEWAYS } from "@/lib/constants/academy";
+import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
+import type { PlatformSettings } from "@/lib/services/settingsService";
 
 export default function SettingsPage() {
+    const [settings, setSettings] = useState<PlatformSettings | null>(null);
+    const [saving, setSaving] = useState(false);
+    const [feedback, setFeedback] = useState<string | null>(null);
+
+    useEffect(() => {
+        const load = async () => {
+            const res = await fetchWithTimeout("/api/admin/settings");
+            if (res.ok) {
+                const json = await res.json();
+                setSettings(json.settings);
+            }
+        };
+        void load();
+    }, []);
+
+    const handleSave = async (e: React.FormEvent) => {
+        e.preventDefault();
+        if (!settings) return;
+        setSaving(true);
+        setFeedback(null);
+        try {
+            const res = await fetchWithTimeout("/api/admin/settings", {
+                method: "PUT",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify(settings),
+            });
+            if (res.ok) {
+                setFeedback("Platform settings & payment gateways saved successfully.");
+            }
+        } finally {
+            setSaving(false);
+        }
+    };
+
+    if (!settings) {
+        return <div className="p-8 text-sm text-slate-500">Loading platform settings...</div>;
+    }
+
     return (
-        <div className="max-w-4xl">
-            <h1 className="text-2xl font-bold text-gray-800 mb-8">Platform Settings</h1>
-
-            <div className="space-y-8">
-                {/* General Settings */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="p-2 bg-slate-100 rounded-lg text-slate-600"><Globe size={20} /></div>
-                        <h3 className="text-lg font-bold text-gray-900">General Information</h3>
-                    </div>
-                    <div className="grid md:grid-cols-2 gap-6">
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Platform Name</label>
-                            <input type="text" defaultValue="Qutor" className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" />
-                        </div>
-                        <div>
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Support Email</label>
-                            <input type="email" defaultValue="support@qutor.com" className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none" />
-                        </div>
-                        <div className="col-span-2">
-                            <label className="block text-sm font-medium text-gray-700 mb-2">Platform Description</label>
-                            <textarea rows={3} defaultValue="The world's leading online Quran academy." className="w-full p-3 border border-gray-200 rounded-lg focus:ring-2 focus:ring-emerald-500 outline-none"></textarea>
-                        </div>
-                    </div>
+        <form onSubmit={handleSave} className="max-w-5xl space-y-6">
+            <div className="flex justify-between items-center">
+                <div>
+                    <h1 className="text-2xl font-bold">Platform, Policy &amp; Payment Gateway Settings</h1>
+                    <p className="text-sm text-slate-500">
+                        Configure academy identity, booking cancellation windows, salary deduction policy, and JazzCash / EasyPaisa / Bank / Card gateways.
+                    </p>
                 </div>
+                <button
+                    type="submit"
+                    disabled={saving}
+                    className="bg-emerald-600 text-white px-6 py-2.5 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2 text-sm cursor-pointer disabled:opacity-60"
+                >
+                    <Save size={16} /> {saving ? "Saving..." : "Save All Settings"}
+                </button>
+            </div>
 
-                {/* Notifications */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="p-2 bg-amber-100 rounded-lg text-amber-600"><Bell size={20} /></div>
-                        <h3 className="text-lg font-bold text-gray-900">Notifications</h3>
-                    </div>
-                    <div className="space-y-4">
-                        {["Email me when a new student signs up", "Email me when a tutor applies", "Send weekly summary reports"].map((item, i) => (
-                            <label key={i} className="flex items-center gap-3 cursor-pointer">
-                                <input type="checkbox" defaultChecked className="w-5 h-5 text-emerald-600 rounded focus:ring-emerald-500 border-gray-300" />
-                                <span className="text-gray-700">{item}</span>
-                            </label>
-                        ))}
-                    </div>
+            {feedback && (
+                <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
+                    <CheckCircle2 size={16} /> {feedback}
                 </div>
+            )}
 
-                {/* Payment Settings */}
-                <div className="bg-white p-6 rounded-xl shadow-sm border border-gray-100">
-                    <div className="flex items-center gap-3 mb-6">
-                        <div className="p-2 bg-emerald-100 rounded-lg text-emerald-600"><CreditCard size={20} /></div>
-                        <h3 className="text-lg font-bold text-gray-900">Payment Gateways</h3>
-                    </div>
-                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg mb-4">
-                        <div className="flex items-center gap-3">
-                            <div className="font-bold text-gray-900">Stripe</div>
-                            <span className="bg-emerald-100 text-emerald-700 text-xs px-2 py-0.5 rounded-full font-bold">Active</span>
-                        </div>
-                        <button className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">Configure</button>
-                    </div>
-                    <div className="flex items-center justify-between p-4 border border-gray-200 rounded-lg">
-                        <div className="flex items-center gap-3">
-                            <div className="font-bold text-gray-900">PayPal</div>
-                            <span className="bg-gray-100 text-gray-600 text-xs px-2 py-0.5 rounded-full font-bold">Inactive</span>
-                        </div>
-                        <button className="text-sm text-emerald-600 hover:text-emerald-700 font-medium">Connect</button>
-                    </div>
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="flex items-center gap-2 font-bold text-lg">
+                    <Globe size={18} className="text-emerald-600" /> Academy Information
                 </div>
-
-                <div className="flex justify-end pt-4">
-                    <button className="bg-emerald-600 text-white px-8 py-3 rounded-xl font-bold hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-lg shadow-emerald-200">
-                        <Save size={18} /> Save Changes
-                    </button>
+                <div className="grid sm:grid-cols-3 gap-4">
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Platform Name</label>
+                        <input
+                            type="text"
+                            value={settings.platformName}
+                            onChange={(e) => setSettings({ ...settings, platformName: e.target.value })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Support Email</label>
+                        <input
+                            type="email"
+                            value={settings.supportEmail}
+                            onChange={(e) => setSettings({ ...settings, supportEmail: e.target.value })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Support Phone</label>
+                        <input
+                            type="text"
+                            value={settings.supportPhone}
+                            onChange={(e) => setSettings({ ...settings, supportPhone: e.target.value })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
                 </div>
             </div>
-        </div>
+
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="flex items-center gap-2 font-bold text-lg">
+                    <Shield size={18} className="text-amber-600" /> Booking, Salary &amp; Upload Policies
+                </div>
+                <div className="grid sm:grid-cols-4 gap-4">
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Cancel Window (Hrs)</label>
+                        <input
+                            type="number"
+                            min={1}
+                            value={settings.cancellationWindowHours}
+                            onChange={(e) => setSettings({ ...settings, cancellationWindowHours: Number(e.target.value) })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Reschedule Window (Hrs)</label>
+                        <input
+                            type="number"
+                            min={1}
+                            value={settings.rescheduleWindowHours}
+                            onChange={(e) => setSettings({ ...settings, rescheduleWindowHours: Number(e.target.value) })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Absence Deduction ($)</label>
+                        <input
+                            type="number"
+                            min={0}
+                            value={settings.absenceDeductionDollars}
+                            onChange={(e) => setSettings({ ...settings, absenceDeductionDollars: Number(e.target.value) })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-xs font-semibold uppercase text-slate-500 mb-1">Max PDF Size (MB)</label>
+                        <input
+                            type="number"
+                            min={1}
+                            value={settings.maxPdfUploadMb}
+                            onChange={(e) => setSettings({ ...settings, maxPdfUploadMb: Number(e.target.value) })}
+                            className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2 text-sm"
+                        />
+                    </div>
+                </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-4">
+                <div className="flex items-center gap-2 font-bold text-lg">
+                    <CreditCard size={18} className="text-emerald-600" /> Configurable Payment Gateways
+                </div>
+                <div className="grid md:grid-cols-2 gap-4">
+                    {PAYMENT_GATEWAYS.map((gw) => {
+                        const cfg = settings.gateways[gw];
+                        return (
+                            <div key={gw} className="p-4 rounded-xl border border-slate-200 dark:border-slate-700 space-y-3">
+                                <div className="flex justify-between items-center">
+                                    <span className="font-bold">{gw}</span>
+                                    <label className="inline-flex items-center gap-2 text-xs font-semibold cursor-pointer">
+                                        <input
+                                            type="checkbox"
+                                            checked={cfg.enabled}
+                                            onChange={(e) =>
+                                                setSettings({
+                                                    ...settings,
+                                                    gateways: {
+                                                        ...settings.gateways,
+                                                        [gw]: { ...cfg, enabled: e.target.checked },
+                                                    },
+                                                })
+                                            }
+                                        />
+                                        Enabled
+                                    </label>
+                                </div>
+                                <input
+                                    type="text"
+                                    value={cfg.accountTitle}
+                                    onChange={(e) =>
+                                        setSettings({
+                                            ...settings,
+                                            gateways: {
+                                                ...settings.gateways,
+                                                [gw]: { ...cfg, accountTitle: e.target.value },
+                                            },
+                                        })
+                                    }
+                                    placeholder="Account Title"
+                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={cfg.accountNumber}
+                                    onChange={(e) =>
+                                        setSettings({
+                                            ...settings,
+                                            gateways: {
+                                                ...settings.gateways,
+                                                [gw]: { ...cfg, accountNumber: e.target.value },
+                                            },
+                                        })
+                                    }
+                                    placeholder="Account / IBAN / Mobile Number"
+                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs"
+                                />
+                                <input
+                                    type="text"
+                                    value={cfg.instructions}
+                                    onChange={(e) =>
+                                        setSettings({
+                                            ...settings,
+                                            gateways: {
+                                                ...settings.gateways,
+                                                [gw]: { ...cfg, instructions: e.target.value },
+                                            },
+                                        })
+                                    }
+                                    placeholder="Checkout instructions"
+                                    className="w-full rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-1.5 text-xs"
+                                />
+                            </div>
+                        );
+                    })}
+                </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 p-6 rounded-2xl border border-slate-200 dark:border-slate-800 space-y-3">
+                <div className="flex items-center gap-2 font-bold text-lg">
+                    <Bell size={18} className="text-amber-600" /> Admin Notification Preferences
+                </div>
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                        type="checkbox"
+                        checked={settings.notifyNewStudent}
+                        onChange={(e) => setSettings({ ...settings, notifyNewStudent: e.target.checked })}
+                    />
+                    Notify on new student registration
+                </label>
+                <label className="flex items-center gap-2 text-sm cursor-pointer">
+                    <input
+                        type="checkbox"
+                        checked={settings.notifyTutorApplication}
+                        onChange={(e) => setSettings({ ...settings, notifyTutorApplication: e.target.checked })}
+                    />
+                    Notify on new tutor application
+                </label>
+            </div>
+        </form>
     );
 }

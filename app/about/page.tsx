@@ -66,7 +66,7 @@ export default function AboutPage() {
                     </h1>
 
                     <p className="text-xl text-slate-300 max-w-3xl mx-auto mb-12 leading-relaxed">
-                        We are building the world's most effective online Quran school, combining expert Arab tutors with cutting-edge technology to deliver a seamless learning experience.
+                        We are building the worlds most effective online Quran school, combining expert Arab tutors with cutting-edge technology to deliver a seamless learning experience.
                     </p>
 
                     <div className="flex flex-col sm:flex-row gap-4 justify-center">
@@ -105,14 +105,14 @@ export default function AboutPage() {
                     <div className="grid lg:grid-cols-2 gap-16 items-center">
                         <div className="relative">
                             <div className="relative rounded-[2.5rem] overflow-hidden shadow-2xl rotate-2 hover:rotate-0 transition-all duration-700">
-                                <img
+                                <Image
                                     src="https://images.unsplash.com/photo-1542816417-0983c9c9ad53?q=80&w=1200"
                                     alt="Quran Reading"
                                     className="w-full object-cover aspect-[4/5] object-center transform hover:scale-105 transition-transform duration-700"
                                 />
                                 <div className="absolute inset-0 bg-gradient-to-t from-slate-900/60 to-transparent"></div>
                                 <div className="absolute bottom-8 left-8 right-8 text-white">
-                                    <p className="text-lg font-medium italic opacity-90">"The best of you are those who learn the Quran and teach it."</p>
+                                    <p className="text-lg font-medium italic opacity-90">&ldquo;The best of you are those who learn the Quran and teach it.&rdquo;</p>
                                     <p className="text-sm mt-2 font-bold">— Prophet Muhammad (PBUH)</p>
                                 </div>
                             </div>
@@ -217,7 +217,7 @@ export default function AboutPage() {
                         {[1, 2, 3, 4].map((_, i) => (
                             <div key={i} className="group relative">
                                 <div className="aspect-square rounded-2xl overflow-hidden mb-6 bg-slate-100 relative">
-                                    <img
+                                    <Image
                                         src={`https://i.pravatar.cc/400?img=${i + 12}`}
                                         alt="Team Member"
                                         className="w-full h-full object-cover grayscale group-hover:grayscale-0 transition-all duration-500 transform group-hover:scale-105"
@@ -240,7 +240,7 @@ export default function AboutPage() {
             <section className="py-24 relative overflow-hidden">
                 <div className="absolute inset-0 bg-emerald-900">
                     <div className="absolute inset-0 bg-gradient-to-br from-emerald-800 to-slate-900"></div>
-                    <img src="https://www.transparenttextures.com/patterns/cubes.png" className="absolute inset-0 opacity-5 mix-blend-overlay" alt="" />
+                    <Image src="https://www.transparenttextures.com/patterns/cubes.png" className="absolute inset-0 opacity-5 mix-blend-overlay" alt="" />
                 </div>
 
                 <div className="max-w-4xl mx-auto px-4 relative z-10 text-center">

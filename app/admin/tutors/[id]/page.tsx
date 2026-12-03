@@ -7,15 +7,17 @@ import Link from 'next/link';
 import { StatusChip } from '@/components/admin/StatusChip';
 import { fetchWithTimeout } from '@/lib/http/fetchWithTimeout';
 
+import type { TutorRecord } from '@/lib/services/tutorService';
+
 export default function TutorDetailsPage() {
     const params = useParams();
     const router = useRouter();
     const id = params.id;
 
-    const [tutor, setTutor] = useState<any>(null);
+    const [tutor, setTutor] = useState<TutorRecord | null>(null);
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState<any>({});
+    const [formData, setFormData] = useState<Partial<TutorRecord>>({});
 
     useEffect(() => {
         const fetchTutor = async () => {
@@ -50,7 +52,9 @@ export default function TutorDetailsPage() {
             });
 
             if (res.ok) {
-                setTutor(formData);
+                const updated: TutorRecord = await res.json();
+                setTutor(updated);
+                setFormData(updated);
                 setIsEditing(false);
                 alert("Tutor updated successfully");
             } else {

@@ -4,11 +4,38 @@ import path from 'path';
 // Per-file write queue to avoid concurrent write corruption on JSON files.
 const writeQueues = new Map<string, Promise<void>>();
 
+async function atomicWriteWithRetry(filePath: string, payload: string): Promise<void> {
+    await fs.mkdir(path.dirname(filePath), { recursive: true });
+    const tempPath = `${filePath}.${process.pid}.${Date.now()}.${Math.random().toString(36).slice(2, 6)}.tmp`;
+    await fs.writeFile(tempPath, payload, 'utf8');
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+        try {
+            await fs.rename(tempPath, filePath);
+            return;
+        } catch (err: unknown) {
+            const code = (err as NodeJS.ErrnoException)?.code;
+            if ((code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') && attempt < 4) {
+                await new Promise((resolve) => setTimeout(resolve, 15 * (attempt + 1)));
+                continue;
+            }
+            // Fallback on Windows file-lock contention
+            if (code === 'EPERM' || code === 'EBUSY' || code === 'EACCES') {
+                await fs.writeFile(filePath, payload, 'utf8');
+                await fs.unlink(tempPath).catch(() => undefined);
+                return;
+            }
+            await fs.unlink(tempPath).catch(() => undefined);
+            throw err;
+        }
+    }
+}
+
 export class JsonRepository<T extends { id: number | string }> {
     private readonly filePath: string;
 
     constructor(fileName: string) {
-        this.filePath = path.join(process.cwd(), 'data', fileName);
+        this.filePath = path.resolve(process.cwd(), 'data', fileName);
     }
 
     async readAll(): Promise<T[]> {
@@ -29,10 +56,7 @@ export class JsonRepository<T extends { id: number | string }> {
         const next = previous
             .catch(() => undefined)
             .then(async () => {
-                await fs.mkdir(path.dirname(this.filePath), { recursive: true });
-                const tempPath = `${this.filePath}.tmp`;
-                await fs.writeFile(tempPath, JSON.stringify(items, null, 2), 'utf8');
-                await fs.rename(tempPath, this.filePath);
+                await atomicWriteWithRetry(this.filePath, JSON.stringify(items, null, 2));
             });
 
         writeQueues.set(this.filePath, next);

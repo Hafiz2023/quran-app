@@ -1,17 +1,33 @@
 import { NextResponse } from 'next/server';
 import { requireRole } from '@/lib/auth/authorize';
 import { handleApiError, parseJsonBody, ValidationError } from '@/lib/errors';
+import { getAdminMasterAnalytics, type AnalyticsRange } from '@/lib/services/analyticsService';
 import { getAdminFinanceOverview } from '@/lib/services/financeService';
 import { updateStudent } from '@/lib/services/studentService';
 import { logTutorHours, updateTutor } from '@/lib/services/tutorService';
 import { optionalEnumValue, optionalFiniteNumber, requireTrimmedString } from '@/lib/validators/common';
 import { FEE_STATUSES } from '@/lib/validators/studentValidator';
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
         await requireRole(['admin']);
-        const overview = await getAdminFinanceOverview();
-        return NextResponse.json(overview);
+        const url = new URL(request.url);
+        const rawRange = url.searchParams.get('range') ?? 'all';
+        const range: AnalyticsRange = (['7d', '30d', '90d', '1y', 'all'] as const).includes(
+            rawRange as AnalyticsRange
+        )
+            ? (rawRange as AnalyticsRange)
+            : 'all';
+
+        const [overview, master] = await Promise.all([
+            getAdminFinanceOverview(),
+            getAdminMasterAnalytics(range),
+        ]);
+
+        return NextResponse.json({
+            ...overview,
+            master,
+        });
     } catch (error) {
         return handleApiError(error, 'Failed to load admin analytics.');
     }

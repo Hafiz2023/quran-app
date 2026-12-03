@@ -1,0 +1,85 @@
+[
+  {
+    "id": "aud_1796281121522_m0n7",
+    "actorEmail": "admin@qutor.com",
+    "actorRole": "system",
+    "action": "tutor_auto_replaced",
+    "entityType": "booking",
+    "entityId": "BK-0003",
+    "details": {
+      "originalTutorName": "Sheikh Ahmed",
+      "replacementTutorName": "Qari Ibrahim",
+      "reason": "Admin triggered smart tutor replacement",
+      "creditsPreserved": true
+    },
+    "createdAt": "2026-12-03T06:58:41.522Z"
+  },
+  {
+    "id": "aud_1796281058995_3ukq",
+    "actorEmail": "ahmed@qutor.com",
+    "actorRole": "tutor",
+    "action": "tutor_leave_submitted",
+    "entityType": "tutor",
+    "entityId": "1",
+    "details": {
+      "date": "16 Dec 2026",
+      "timeSlot": "11:00 AM",
+      "replacementsTriggered": 0
+    },
+    "createdAt": "2026-12-03T06:57:38.995Z"
+  },
+  {
+    "id": "aud_1796281019980_c7jf",
+    "actorEmail": "ahmed@qutor.com",
+    "actorRole": "tutor",
+    "action": "booking_attendance_marked",
+    "entityType": "booking",
+    "entityId": "BK-0003",
+    "details": {
+      "status": "Student Absent"
+    },
+    "createdAt": "2026-12-03T06:56:59.980Z"
+  },
+  {
+    "id": "aud_1796280974706_ftm0",
+    "actorEmail": "student@qutor.com",
+    "actorRole": "student",
+    "action": "payment_submitted",
+    "entityType": "payment",
+    "entityId": "pay_1796280974693_d8o9",
+    "details": {
+      "receiptNumber": "RCP-0003",
+      "gateway": "JazzCash",
+      "amount": 65,
+      "plan": "Monthly Standard (Monthly)"
+    },
+    "createdAt": "2026-12-03T06:56:14.706Z"
+  },
+  {
+    "id": "aud_1796274807595_9xl2",
+    "actorEmail": "admin@qutor.com",
+    "actorRole": "admin",
+    "action": "tutor_discipline_warn",
+    "entityType": "tutor",
+    "entityId": "2",
+    "details": {
+      "tutorName": "Ustadha Maryam",
+      "note": "Administrative warn applied via Payroll & Discipline Console",
+      "replacementsTriggered": 0
+    },
+    "createdAt": "2026-12-03T05:13:27.595Z"
+  },
+  {
+    "id": "aud_1796274799530_7l6m",
+    "actorEmail": "admin@qutor.com",
+    "actorRole": "admin",
+    "action": "payment_confirmed",
+    "entityType": "payment",
+    "entityId": "pay_seed_2",
+    "details": {
+      "receiptNumber": "RCP-0002",
+      "studentEmail": "yusuf@qutor.com"
+    },
+    "createdAt": "2026-12-03T05:13:19.530Z"
+  }
+]

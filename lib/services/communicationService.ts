@@ -1,9 +1,20 @@
+import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors';
 import { JsonRepository } from '@/lib/repositories/jsonRepository';
 import { getCurrentAbbreviatedDate } from '@/lib/utils/formatDate';
 import type { CreateBookingInput, CreateMessageInput } from '@/lib/validators/communicationValidator';
+import { logAuditEvent } from './auditService';
 import { createLead, type LeadRecord } from './leadService';
+import { createNotification } from './notificationService';
+import { findBestMatchingTutor } from './replacementService';
 import { generateNextSerial } from './serialHelper';
-import { upsertStudentAssignmentByEmail } from './studentService';
+import { getPlatformSettings } from './settingsService';
+import {
+    adjustStudentCreditsByEmail,
+    findStudentByEmail,
+    upsertStudentAssignmentByEmail,
+} from './studentService';
+import { adjustSubscriptionCredits, getActiveSubscriptionForStudent } from './subscriptionService';
+import { logTutorHours, listTutors, type TutorRecord } from './tutorService';
 
 export interface MessageRecord {
     id: number;
@@ -33,10 +44,20 @@ export interface BookingRecord {
     durationMinutes: number;
     tutorId?: string;
     tutorName?: string;
+    originalTutorId?: string;
+    originalTutorName?: string;
+    studentLevel?: string;
+    preferredLanguage?: string;
     submittedRole: 'student' | 'tutor';
     roleConfirmed: true;
     status: string;
+    attendanceMarkedAt?: string;
+    attendanceMarkedBy?: string;
+    lessonNotes?: string;
+    creditConsumed?: boolean;
+    creditPreserved?: boolean;
     createdAt: string;
+    updatedAt?: string;
 }
 
 export interface NewsletterRecord {
@@ -48,6 +69,10 @@ export interface NewsletterRecord {
 const messageRepo = new JsonRepository<MessageRecord>('messages.json');
 const bookingRepo = new JsonRepository<BookingRecord>('bookings.json');
 const newsletterRepo = new JsonRepository<NewsletterRecord>('newsletter.json');
+
+function isOccupyingSlot(status: string): boolean {
+    return status === 'Confirmed' || status === 'Rescheduled';
+}
 
 export async function listMessages(): Promise<MessageRecord[]> {
     return messageRepo.readAll();
@@ -108,16 +133,86 @@ export async function listBookingsForTutor(tutorId: string, tutorName: string): 
     const normalizedName = tutorName.toLowerCase().trim();
     return bookings.filter(
         (b) =>
-            (b.tutorId && b.tutorId === tutorId) ||
+            (b.tutorId && String(b.tutorId) === String(tutorId)) ||
             (b.tutorName && b.tutorName.toLowerCase().trim() === normalizedName)
     );
 }
 
 export async function createBooking(
-    input: CreateBookingInput,
+    input: CreateBookingInput & { preferredLanguage?: string; studentLevel?: string },
     idempotencyKey?: string
 ): Promise<{ booking: BookingRecord; lead: LeadRecord }> {
     const bookings = await bookingRepo.readAll();
+    const normalizedEmail = input.email.toLowerCase().trim();
+
+    // Prevent student double-booking on same date & time
+    const studentConflict = bookings.find(
+        (b) =>
+            isOccupyingSlot(b.status) &&
+            b.email.toLowerCase() === normalizedEmail &&
+            b.date === input.date &&
+            b.time === input.time
+    );
+    if (studentConflict) {
+        throw new ConflictError(
+            `You already have a confirmed class (${studentConflict.bookingRef}) on ${input.date} at ${input.time}.`
+        );
+    }
+
+    const studentProfile = await findStudentByEmail(normalizedEmail);
+    const studentLevel = input.studentLevel ?? studentProfile?.learningLevel ?? 'Beginner';
+    const preferredLanguage = input.preferredLanguage ?? studentProfile?.preferredLanguage ?? 'English';
+
+    let resolvedTutor: TutorRecord | null = null;
+    if (input.tutorId && input.tutorId !== 'auto') {
+        const allTutors = await listTutors();
+        const match = allTutors.find((t) => String(t.id) === String(input.tutorId));
+        if (!match || match.status !== 'Active') {
+            throw new ValidationError('Selected tutor is not active or available.');
+        }
+        const tutorConflict = bookings.find(
+            (b) =>
+                isOccupyingSlot(b.status) &&
+                String(b.tutorId) === String(match.id) &&
+                b.date === input.date &&
+                b.time === input.time
+        );
+        if (tutorConflict) {
+            throw new ConflictError(
+                `${match.name} is already booked on ${input.date} at ${input.time}. Please choose another slot or select Auto-Assign.`
+            );
+        }
+        resolvedTutor = match;
+    } else {
+        resolvedTutor = await findBestMatchingTutor({
+            course: input.course,
+            studentLevel,
+            preferredLanguage,
+            date: input.date,
+            time: input.time,
+        });
+        if (!resolvedTutor && input.tutorId === 'auto') {
+            throw new ConflictError(
+                `No verified tutor is available for ${input.course} on ${input.date} at ${input.time}. Please try a different slot.`
+            );
+        }
+    }
+
+    // Handle subscription credits when booking a paid plan class
+    let creditConsumed = false;
+    const isTrial = input.plan.toLowerCase().includes('trial');
+    if (!isTrial && input.submittedRole === 'student') {
+        const activeSub = await getActiveSubscriptionForStudent(normalizedEmail);
+        if (activeSub) {
+            await adjustSubscriptionCredits(normalizedEmail, -1);
+            await adjustStudentCreditsByEmail(normalizedEmail, -1);
+            creditConsumed = true;
+        } else if (studentProfile && studentProfile.remainingCredits > 0) {
+            await adjustStudentCreditsByEmail(normalizedEmail, -1);
+            creditConsumed = true;
+        }
+    }
+
     const bookingRef = generateNextSerial(
         bookings.map((b) => ({ serialNumber: b.bookingRef })),
         'BK'
@@ -127,18 +222,21 @@ export async function createBooking(
         id: Date.now(),
         bookingRef,
         studentName: input.studentName,
-        email: input.email,
+        email: normalizedEmail,
         phone: input.phone,
         course: input.course,
         plan: input.plan,
         date: input.date,
         time: input.time,
         durationMinutes: input.durationMinutes,
-        ...(input.tutorId ? { tutorId: input.tutorId } : {}),
-        ...(input.tutorName ? { tutorName: input.tutorName } : {}),
+        ...(resolvedTutor ? { tutorId: String(resolvedTutor.id), tutorName: resolvedTutor.name } : input.tutorName ? { tutorName: input.tutorName } : {}),
+        studentLevel,
+        preferredLanguage,
         submittedRole: input.submittedRole,
         roleConfirmed: true,
         status: 'Confirmed',
+        creditConsumed,
+        creditPreserved: true,
         createdAt: new Date().toISOString(),
     };
 
@@ -147,13 +245,13 @@ export async function createBooking(
     const { lead } = await createLead(
         {
             fullName: input.studentName,
-            email: input.email,
+            email: normalizedEmail,
             phoneNumber: input.phone,
             submittedRole: input.submittedRole,
             roleConfirmed: true,
             course: input.course,
-            selectedTutorId: input.tutorId,
-            selectedTutorName: input.tutorName,
+            selectedTutorId: record.tutorId,
+            selectedTutorName: record.tutorName,
             preferredDate: input.date,
             preferredTime: input.time,
             durationMinutes: input.durationMinutes,
@@ -163,18 +261,305 @@ export async function createBooking(
     );
 
     if (input.submittedRole === 'student') {
-        await upsertStudentAssignmentByEmail(input.email, {
+        await upsertStudentAssignmentByEmail(normalizedEmail, {
             name: input.studentName,
             course: input.course,
             phoneNumber: input.phone,
-            assignedTutorId: input.tutorId,
-            assignedTutorName: input.tutorName,
+            assignedTutorId: record.tutorId,
+            assignedTutorName: record.tutorName,
             preferredTimeSlot: `${input.date} · ${input.time}`,
             durationMinutes: input.durationMinutes,
         });
     }
 
+    // Send booking notifications
+    await createNotification({
+        recipientEmail: normalizedEmail,
+        recipientRole: 'student',
+        title: 'Class Confirmed',
+        message: `Your ${record.course} class (${record.bookingRef}) with ${record.tutorName ?? 'Assigned Tutor'} is scheduled for ${record.date} at ${record.time}.`,
+        category: 'booking',
+        actionUrl: '/dashboard',
+    });
+
+    if (resolvedTutor) {
+        await createNotification({
+            recipientEmail: resolvedTutor.email,
+            recipientRole: 'tutor',
+            title: 'New Class Booked',
+            message: `${record.studentName} booked ${record.course} (${record.bookingRef}) on ${record.date} at ${record.time}.`,
+            category: 'booking',
+            actionUrl: '/dashboard',
+        });
+    }
+
+    await logAuditEvent({
+        actorEmail: normalizedEmail,
+        actorRole: input.submittedRole,
+        action: 'booking_created',
+        entityType: 'booking',
+        entityId: record.bookingRef,
+        details: {
+            course: record.course,
+            tutorName: record.tutorName,
+            date: record.date,
+            time: record.time,
+            creditConsumed,
+        },
+    });
+
     return { booking: record, lead };
+}
+
+export async function cancelBookingByActor(input: {
+    bookingId: number;
+    actorEmail: string;
+    actorRole: 'student' | 'tutor' | 'admin';
+    reason?: string;
+}): Promise<BookingRecord> {
+    const bookings = await bookingRepo.readAll();
+    const idx = bookings.findIndex((b) => Number(b.id) === Number(input.bookingId));
+    if (idx === -1) {
+        throw new NotFoundError('Booking not found.');
+    }
+
+    const current = bookings[idx];
+    if (input.actorRole === 'student' && current.email.toLowerCase() !== input.actorEmail.toLowerCase()) {
+        throw new ForbiddenError('You can only cancel your own classes.');
+    }
+
+    if (current.status === 'Completed' || current.status === 'Cancelled') {
+        throw new ValidationError(`Class is already ${current.status}.`);
+    }
+
+    // Check cancellation window policy for students
+    const settings = await getPlatformSettings();
+    const classTimestamp = Date.parse(`${current.date} ${current.time}`);
+    const hoursUntilClass = Number.isFinite(classTimestamp)
+        ? (classTimestamp - Date.now()) / (1000 * 60 * 60)
+        : 999;
+
+    const withinPolicy = input.actorRole !== 'student' || hoursUntilClass >= settings.cancellationWindowHours;
+
+    // Preserve/refund paid credit if cancelled within policy (or if cancelled by tutor/admin)
+    if (current.creditConsumed && withinPolicy) {
+        await adjustSubscriptionCredits(current.email, 1).catch(() => null);
+        await adjustStudentCreditsByEmail(current.email, 1).catch(() => null);
+    }
+
+    const updated: BookingRecord = {
+        ...current,
+        status: 'Cancelled',
+        lessonNotes: input.reason
+            ? `Cancelled (${input.actorRole}): ${input.reason}`
+            : current.lessonNotes,
+        creditPreserved: withinPolicy,
+        updatedAt: new Date().toISOString(),
+    };
+    bookings[idx] = updated;
+    await bookingRepo.writeAll(bookings);
+
+    await createNotification({
+        recipientEmail: current.email,
+        recipientRole: 'student',
+        title: 'Class Cancelled',
+        message: `Class ${current.bookingRef} (${current.date} · ${current.time}) was cancelled. ${withinPolicy && current.creditConsumed ? 'Your class credit was refunded.' : ''}`,
+        category: 'booking',
+        actionUrl: '/dashboard',
+    });
+
+    await logAuditEvent({
+        actorEmail: input.actorEmail,
+        actorRole: input.actorRole,
+        action: 'booking_cancelled',
+        entityType: 'booking',
+        entityId: current.bookingRef,
+        details: { withinPolicy, creditRefunded: Boolean(current.creditConsumed && withinPolicy) },
+    });
+
+    return updated;
+}
+
+export async function rescheduleBookingByActor(input: {
+    bookingId: number;
+    newDate: string;
+    newTime: string;
+    actorEmail: string;
+    actorRole: 'student' | 'tutor' | 'admin';
+    newTutorId?: string;
+}): Promise<BookingRecord> {
+    const bookings = await bookingRepo.readAll();
+    const idx = bookings.findIndex((b) => Number(b.id) === Number(input.bookingId));
+    if (idx === -1) {
+        throw new NotFoundError('Booking not found.');
+    }
+
+    const current = bookings[idx];
+    if (input.actorRole === 'student' && current.email.toLowerCase() !== input.actorEmail.toLowerCase()) {
+        throw new ForbiddenError('You can only reschedule your own classes.');
+    }
+
+    if (current.status === 'Completed' || current.status === 'Cancelled') {
+        throw new ValidationError(`Cannot reschedule a ${current.status} class.`);
+    }
+
+    // Check student double-booking
+    const studentConflict = bookings.find(
+        (b) =>
+            Number(b.id) !== Number(current.id) &&
+            isOccupyingSlot(b.status) &&
+            b.email.toLowerCase() === current.email.toLowerCase() &&
+            b.date === input.newDate &&
+            b.time === input.newTime
+    );
+    if (studentConflict) {
+        throw new ConflictError(`You already have another class on ${input.newDate} at ${input.newTime}.`);
+    }
+
+    let targetTutorId = input.newTutorId ?? current.tutorId;
+    let targetTutorName = current.tutorName;
+
+    if (!targetTutorId || targetTutorId === 'auto' || current.status === 'Needs Reschedule') {
+        const matched = await findBestMatchingTutor({
+            course: current.course,
+            studentLevel: current.studentLevel,
+            preferredLanguage: current.preferredLanguage,
+            date: input.newDate,
+            time: input.newTime,
+        });
+        if (!matched) {
+            throw new ConflictError(`No tutor is available for ${current.course} on ${input.newDate} at ${input.newTime}.`);
+        }
+        targetTutorId = String(matched.id);
+        targetTutorName = matched.name;
+    } else {
+        const allTutors = await listTutors();
+        const tutor = allTutors.find((t) => String(t.id) === String(targetTutorId));
+        if (!tutor || tutor.status !== 'Active') {
+            throw new ValidationError('Selected tutor is unavailable.');
+        }
+        const tutorConflict = bookings.find(
+            (b) =>
+                Number(b.id) !== Number(current.id) &&
+                isOccupyingSlot(b.status) &&
+                String(b.tutorId) === String(targetTutorId) &&
+                b.date === input.newDate &&
+                b.time === input.newTime
+        );
+        if (tutorConflict) {
+            throw new ConflictError(`${tutor.name} is already booked on ${input.newDate} at ${input.newTime}.`);
+        }
+        targetTutorName = tutor.name;
+    }
+
+    const updated: BookingRecord = {
+        ...current,
+        date: input.newDate,
+        time: input.newTime,
+        tutorId: targetTutorId,
+        tutorName: targetTutorName,
+        status: 'Confirmed',
+        creditPreserved: true,
+        updatedAt: new Date().toISOString(),
+    };
+    bookings[idx] = updated;
+    await bookingRepo.writeAll(bookings);
+
+    await createNotification({
+        recipientEmail: current.email,
+        recipientRole: 'student',
+        title: 'Class Rescheduled',
+        message: `Class ${current.bookingRef} moved to ${input.newDate} at ${input.newTime} with ${targetTutorName}.`,
+        category: 'booking',
+        actionUrl: '/dashboard',
+    });
+
+    await logAuditEvent({
+        actorEmail: input.actorEmail,
+        actorRole: input.actorRole,
+        action: 'booking_rescheduled',
+        entityType: 'booking',
+        entityId: current.bookingRef,
+        details: { newDate: input.newDate, newTime: input.newTime, tutorName: targetTutorName },
+    });
+
+    return updated;
+}
+
+export async function markBookingAttendance(input: {
+    bookingId: number;
+    status: 'Completed' | 'Student Absent' | 'Tutor Absent' | 'Cancelled';
+    actorEmail: string;
+    actorRole: 'tutor' | 'admin';
+    lessonNotes?: string;
+    progressLabel?: string;
+    progressPercent?: number;
+}): Promise<BookingRecord> {
+    const bookings = await bookingRepo.readAll();
+    const idx = bookings.findIndex((b) => Number(b.id) === Number(input.bookingId));
+    if (idx === -1) {
+        throw new NotFoundError('Booking not found.');
+    }
+
+    const current = bookings[idx];
+    if (input.actorRole === 'tutor') {
+        const tutors = await listTutors();
+        const tutor = tutors.find((t) => t.email.toLowerCase() === input.actorEmail.toLowerCase());
+        if (!tutor || String(current.tutorId) !== String(tutor.id)) {
+            throw new ForbiddenError('You can only mark attendance for classes assigned to you.');
+        }
+    }
+
+    const wasAlreadyCompleted = current.status === 'Completed';
+    const nowIso = new Date().toISOString();
+
+    const updated: BookingRecord = {
+        ...current,
+        status: input.status,
+        attendanceMarkedAt: nowIso,
+        attendanceMarkedBy: input.actorEmail,
+        ...(input.lessonNotes ? { lessonNotes: input.lessonNotes } : {}),
+        updatedAt: nowIso,
+    };
+    bookings[idx] = updated;
+    await bookingRepo.writeAll(bookings);
+
+    // Log verified teaching hours ONLY when transitioning into Completed
+    if (input.status === 'Completed' && !wasAlreadyCompleted && current.tutorId) {
+        const hours = Number((current.durationMinutes / 60).toFixed(2));
+        await logTutorHours(String(current.tutorId), hours).catch(() => null);
+    }
+
+    // Update student learning progress when Completed
+    if (input.status === 'Completed') {
+        const student = await findStudentByEmail(current.email);
+        const nextPercent =
+            input.progressPercent ?? Math.min(100, (student?.progressPercent ?? 15) + 5);
+        await upsertStudentAssignmentByEmail(current.email, {
+            progress: input.progressLabel ?? input.lessonNotes ?? `Completed ${current.bookingRef}`,
+            progressPercent: nextPercent,
+        });
+    }
+
+    await createNotification({
+        recipientEmail: current.email,
+        recipientRole: 'student',
+        title: `Class ${input.status}`,
+        message: `Your class ${current.bookingRef} (${current.course}) was marked ${input.status}.${input.lessonNotes ? ` Notes: ${input.lessonNotes}` : ''}`,
+        category: 'booking',
+        actionUrl: '/dashboard',
+    });
+
+    await logAuditEvent({
+        actorEmail: input.actorEmail,
+        actorRole: input.actorRole,
+        action: 'booking_attendance_marked',
+        entityType: 'booking',
+        entityId: current.bookingRef,
+        details: { status: input.status, lessonNotes: input.lessonNotes },
+    });
+
+    return updated;
 }
 
 export async function subscribeNewsletter(email: string): Promise<NewsletterRecord> {

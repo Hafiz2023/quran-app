@@ -130,7 +130,7 @@ export default function PrivacyPage() {
                                         </div>
                                         <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                                             <h4 className="font-bold text-gray-900 mb-2">Improvement</h4>
-                                            <p className="text-sm">To understand user behavior and enhance our platform's UI/UX.</p>
+                                            <p className="text-sm">To understand user behavior and enhance our platform&apos;s UI/UX.</p>
                                         </div>
                                         <div className="bg-white p-5 rounded-xl border border-gray-200 shadow-sm">
                                             <h4 className="font-bold text-gray-900 mb-2">Security</h4>
@@ -172,7 +172,7 @@ export default function PrivacyPage() {
                                     <ul>
                                         <li>Access the personal information we hold about you.</li>
                                         <li>Request correction of inaccurate data.</li>
-                                        <li>Request deletion of your account and data ("Right to be Forgotten").</li>
+                                        <li>Request deletion of your account and data (&ldquo;Right to be Forgotten&rdquo;).</li>
                                         <li>Opt-out of marketing communications at any time.</li>
                                     </ul>
                                 </div>

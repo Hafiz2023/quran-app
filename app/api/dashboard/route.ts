@@ -6,10 +6,21 @@ import {
     listBookingsForTutor,
 } from '@/lib/services/communicationService';
 import { listLeadsForUser } from '@/lib/services/leadService';
+import { listNotificationsForUser } from '@/lib/services/notificationService';
+import { listPaymentsForStudent } from '@/lib/services/paymentService';
+import { listReplacementHistory, listTutorLeaves } from '@/lib/services/replacementService';
+import { getSalaryOverview } from '@/lib/services/salaryService';
+import { getPlatformSettings } from '@/lib/services/settingsService';
 import {
     findStudentByEmail,
+    listStudents,
     upsertStudentAssignmentByEmail,
 } from '@/lib/services/studentService';
+import {
+    getActiveSubscriptionForStudent,
+    listPlans,
+    listSubscriptionsForStudent,
+} from '@/lib/services/subscriptionService';
 import {
     findTutorByEmail,
     listPublicTutors,
@@ -28,18 +39,44 @@ export async function GET() {
             });
         }
 
+        const notifications = await listNotificationsForUser(session.email, session.role);
+
         if (session.role === 'student') {
-            const [studentProfile, bookings, leads, availableTutors] = await Promise.all([
+            const [
+                studentProfile,
+                bookings,
+                leads,
+                availableTutors,
+                plans,
+                subscriptions,
+                activeSubscription,
+                payments,
+                replacements,
+                settings,
+            ] = await Promise.all([
                 findStudentByEmail(session.email),
                 listBookingsForStudent(session.email),
                 listLeadsForUser(session.email),
                 listPublicTutors(),
+                listPlans(false),
+                listSubscriptionsForStudent(session.email),
+                getActiveSubscriptionForStudent(session.email),
+                listPaymentsForStudent(session.email),
+                listReplacementHistory(),
+                getPlatformSettings(),
             ]);
 
-            // Never return fee analytics, other students, or tutor salaries to a student.
+            const completedCount = bookings.filter((b) => b.status === 'Completed').length;
+            const totalAttendedOrScheduled = bookings.filter((b) => b.status !== 'Cancelled').length;
+            const attendanceRate =
+                totalAttendedOrScheduled > 0
+                    ? Math.round((completedCount / totalAttendedOrScheduled) * 100)
+                    : 100;
+
             return NextResponse.json({
                 role: 'student',
                 user: session,
+                studentProfile,
                 schedule: {
                     assignedTutorId: studentProfile?.assignedTutorId ?? bookings[0]?.tutorId ?? null,
                     assignedTutorName: studentProfile?.assignedTutorName ?? bookings[0]?.tutorName ?? null,
@@ -50,39 +87,80 @@ export async function GET() {
                     durationMinutes: studentProfile?.durationMinutes ?? bookings[0]?.durationMinutes ?? 60,
                     status: studentProfile?.status ?? 'Active',
                 },
+                attendanceStats: {
+                    completedCount,
+                    upcomingCount: bookings.filter((b) => b.status === 'Confirmed' || b.status === 'Rescheduled').length,
+                    missedCount: bookings.filter((b) => b.status === 'Student Absent').length,
+                    needsRescheduleCount: bookings.filter((b) => b.status === 'Needs Reschedule').length,
+                    attendanceRate,
+                },
+                activeSubscription,
+                subscriptions,
+                plans,
+                payments,
+                gateways: settings.gateways,
+                policy: {
+                    cancellationWindowHours: settings.cancellationWindowHours,
+                    rescheduleWindowHours: settings.rescheduleWindowHours,
+                },
+                replacements: replacements.filter(
+                    (r) => r.studentEmail.toLowerCase() === session.email.toLowerCase()
+                ),
                 bookings,
                 leads,
                 availableTutors,
+                notifications,
             });
         }
 
         // Tutor isolated view
         const tutorProfile = await findTutorByEmail(session.email);
-        const [bookings, leads] = await Promise.all([
+        const [bookings, leads, salaryOverview, leaves, replacements, allStudents] = await Promise.all([
             tutorProfile
                 ? listBookingsForTutor(String(tutorProfile.id), tutorProfile.name)
                 : Promise.resolve([]),
             listLeadsForUser(session.email),
+            getSalaryOverview(session.email),
+            listTutorLeaves(session.email),
+            listReplacementHistory(),
+            listStudents(),
         ]);
+
+        const tutorIdStr = tutorProfile ? String(tutorProfile.id) : '';
+        const assignedStudents = allStudents.filter(
+            (s) =>
+                (s.assignedTutorId && String(s.assignedTutorId) === tutorIdStr) ||
+                bookings.some((b) => b.email.toLowerCase() === s.email.toLowerCase())
+        );
 
         return NextResponse.json({
             role: 'tutor',
             user: session,
-            tutorProfile: tutorProfile
-                ? {
-                      id: tutorProfile.id,
-                      serialNumber: tutorProfile.serialNumber,
-                      name: tutorProfile.name,
-                      country: tutorProfile.country,
-                      courses: tutorProfile.courses,
-                      status: tutorProfile.status,
-                      inviteStatus: tutorProfile.inviteStatus,
-                      hoursWorked: tutorProfile.hoursWorked,
-                      students: tutorProfile.students,
-                  }
-                : null,
+            tutorProfile,
+            assignedStudents: assignedStudents.map((s) => ({
+                id: s.id,
+                serialNumber: s.serialNumber,
+                name: s.name,
+                email: s.email,
+                course: s.course,
+                learningLevel: s.learningLevel,
+                progress: s.progress,
+                progressPercent: s.progressPercent,
+                preferredTimeSlot: s.preferredTimeSlot,
+            })),
+            salary: {
+                metrics: salaryOverview.calculations[0] ?? null,
+                deductions: salaryOverview.deductions,
+                payouts: salaryOverview.payouts,
+                disputes: salaryOverview.disputes,
+            },
+            leaves,
+            replacements: replacements.filter(
+                (r) => r.originalTutorId === tutorIdStr || r.replacementTutorId === tutorIdStr
+            ),
             bookings,
             leads,
+            notifications,
         });
     } catch (error) {
         return handleApiError(error, 'Failed to load dashboard.');

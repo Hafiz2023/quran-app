@@ -1,0 +1,90 @@
+[
+  {
+    "id": "ntf_1796281121522_j0nxh",
+    "recipientEmail": "ibrahim@qutor.com",
+    "recipientRole": "tutor",
+    "title": "New Replacement Class Assigned",
+    "message": "You have been matched as replacement tutor for Amina Tariq (Tajweed · Intermediate) on 05 Dec 2026 at 04:00 PM.",
+    "category": "replacement",
+    "actionUrl": "/dashboard",
+    "isRead": false,
+    "createdAt": "2026-12-03T06:58:41.522Z"
+  },
+  {
+    "id": "ntf_1796281019974_js58u",
+    "recipientEmail": "student@qutor.com",
+    "recipientRole": "student",
+    "title": "Class Student Absent",
+    "message": "Your class BK-0003 (Tajweed) was marked Student Absent.",
+    "category": "booking",
+    "actionUrl": "/dashboard",
+    "isRead": false,
+    "createdAt": "2026-12-03T06:56:59.974Z"
+  },
+  {
+    "id": "ntf_1796280974703_ucb1k",
+    "recipientEmail": "all-admins",
+    "recipientRole": "admin",
+    "title": "New Payment Awaiting Verification",
+    "message": "Amina Tariq submitted $65 via JazzCash (2556635788526).",
+    "category": "payment",
+    "actionUrl": "/admin/payments",
+    "isRead": false,
+    "createdAt": "2026-12-03T06:56:14.703Z"
+  },
+  {
+    "id": "ntf_1796280974697_36vi3",
+    "recipientEmail": "student@qutor.com",
+    "recipientRole": "student",
+    "title": "Payment Submitted for Verification",
+    "message": "Payment RCP-0003 via JazzCash ($65) is awaiting admin verification.",
+    "category": "payment",
+    "actionUrl": "/dashboard?tab=payments",
+    "isRead": false,
+    "createdAt": "2026-12-03T06:56:14.697Z"
+  },
+  {
+    "id": "ntf_1796274807591_2sgr5",
+    "recipientEmail": "maryam@qutor.com",
+    "recipientRole": "tutor",
+    "title": "Tutor Account Warning Issued",
+    "message": "Administrative warn applied via Payroll & Discipline Console",
+    "category": "system",
+    "actionUrl": "/dashboard",
+    "isRead": false,
+    "createdAt": "2026-12-03T05:13:27.591Z"
+  },
+  {
+    "id": "ntf_1796274799525_rwjo6",
+    "recipientEmail": "yusuf@qutor.com",
+    "recipientRole": "student",
+    "title": "Payment Verified & Subscription Active",
+    "message": "Your JazzCash payment (RCP-0002) for $115 is confirmed and your plan is active.",
+    "category": "payment",
+    "actionUrl": "/dashboard?tab=payments",
+    "isRead": false,
+    "createdAt": "2026-12-03T05:13:19.525Z"
+  },
+  {
+    "id": "ntf_seed_1",
+    "recipientEmail": "student@qutor.com",
+    "recipientRole": "student",
+    "title": "Upcoming Tajweed Class Reminder",
+    "message": "Your Tajweed class (BK-0003) with Sheikh Ahmed is scheduled for 05 Dec 2026 at 04:00 PM UTC.",
+    "category": "reminder",
+    "actionUrl": "/dashboard",
+    "isRead": false,
+    "createdAt": "2026-12-03T07:30:00.000Z"
+  },
+  {
+    "id": "ntf_seed_2",
+    "recipientEmail": "ahmed@qutor.com",
+    "recipientRole": "tutor",
+    "title": "Upcoming Student Session",
+    "message": "Amina Tariq is scheduled for Tajweed (BK-0003) on 05 Dec 2026 at 04:00 PM UTC.",
+    "category": "booking",
+    "actionUrl": "/dashboard",
+    "isRead": false,
+    "createdAt": "2026-12-03T07:30:00.000Z"
+  }
+]

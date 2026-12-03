@@ -102,7 +102,7 @@ export default function TermsPage() {
                                         <h2 className="text-2xl font-bold text-gray-900 m-0">1. Acceptance of Terms</h2>
                                     </div>
                                     <p>
-                                        These Terms of Service ("Terms") constitute a legally binding agreement between you ("User") and Qutor ("Company"). By clicking "Sign Up", "Register", or accessing our services, you confirm that you have read, understood, and agreed to these terms.
+                                        These Terms of Service (&ldquo;Terms&rdquo;) constitute a legally binding agreement between you (&ldquo;User&rdquo;) and Qutor (&ldquo;Company&rdquo;). By clicking &ldquo;Sign Up&rdquo;, &ldquo;Register&rdquo;, or accessing our services, you confirm that you have read, understood, and agreed to these terms.
                                     </p>
                                 </div>
 
@@ -133,7 +133,7 @@ export default function TermsPage() {
                                         <strong>Billing:</strong> Classes are billed on a subscription basis (monthly or quarterly). Payment is required in advance of services.
                                     </p>
                                     <p>
-                                        <strong>Refunds:</strong> We offer a "100% Satisfaction Guarantee" for the first month. If you are unsatisfied, you may request a full refund within 30 days of your first payment. Subsequent months are non-refundable unless there is a service failure on our part.
+                                        <strong>Refunds:</strong> We offer a &ldquo;100% Satisfaction Guarantee&rdquo; for the first month. If you are unsatisfied, you may request a full refund within 30 days of your first payment. Subsequent months are non-refundable unless there is a service failure on our part.
                                     </p>
                                 </div>
 
@@ -143,7 +143,7 @@ export default function TermsPage() {
                                     <ul>
                                         <li>Harass, abuse, or harm another person, including tutors and support staff.</li>
                                         <li>Use the platform for any illegal purpose.</li>
-                                        <li>Attempt to bypass the platform to contract with tutors directly ("Platform Circumvention"), which constitutes a material breach of these Terms.</li>
+                                        <li>Attempt to bypass the platform to contract with tutors directly (&ldquo;Platform Circumvention&rdquo;), which constitutes a material breach of these Terms.</li>
                                         <li>Share your account credentials with others.</li>
                                     </ul>
                                 </div>
@@ -163,7 +163,7 @@ export default function TermsPage() {
                                         <h2 className="text-2xl font-bold text-gray-900 m-0">7. Disclaimers</h2>
                                     </div>
                                     <p>
-                                        The service is provided on an "AS IS" and "AS AVAILABLE" basis. Qutor makes no warranties, whether express or implied, regarding the reliability or availability of the service.
+                                        The service is provided on an &ldquo;AS IS&rdquo; and &ldquo;AS AVAILABLE&rdquo; basis. Qutor makes no warranties, whether express or implied, regarding the reliability or availability of the service.
                                     </p>
                                 </div>
 

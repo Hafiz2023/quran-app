@@ -8,15 +8,17 @@ import { StatusChip } from '@/components/admin/StatusChip';
 import { fetchWithTimeout } from '@/lib/http/fetchWithTimeout';
 import { formatAbbreviatedDate } from '@/lib/utils/formatDate';
 
+import type { StudentRecord } from '@/lib/services/studentService';
+
 export default function StudentDetailsPage() {
     const params = useParams();
     const router = useRouter();
     const id = params.id;
 
-    const [student, setStudent] = useState<any>(null);
+    const [student, setStudent] = useState<StudentRecord | null>(null);
     const [loading, setLoading] = useState(true);
     const [isEditing, setIsEditing] = useState(false);
-    const [formData, setFormData] = useState<any>({});
+    const [formData, setFormData] = useState<Partial<StudentRecord>>({});
 
     useEffect(() => {
         const fetchStudent = async () => {
@@ -51,7 +53,9 @@ export default function StudentDetailsPage() {
             });
 
             if (res.ok) {
-                setStudent(formData);
+                const updated: StudentRecord = await res.json();
+                setStudent(updated);
+                setFormData(updated);
                 setIsEditing(false);
                 alert("Student updated successfully");
             } else {

@@ -213,13 +213,16 @@ export default function BookTrialPage() {
                                         className="w-full rounded-xl border border-slate-200 bg-white px-4 py-3 text-sm font-medium text-slate-800 focus:border-emerald-500 outline-none"
                                     >
                                         {tutors.length === 0 ? (
-                                            <option value="">Default Assigned Tutor</option>
+                                            <option value="auto">Smart Auto-Assign Best Available Tutor</option>
                                         ) : (
-                                            tutors.map((t) => (
-                                                <option key={t.id} value={String(t.id)}>
-                                                    {t.name} — {t.country} ({t.courses || "Quran & Tajweed"})
-                                                </option>
-                                            ))
+                                            <>
+                                                <option value="auto">✨ Smart Auto-Assign Best Verified Tutor (Recommended)</option>
+                                                {tutors.map((t) => (
+                                                    <option key={t.id} value={String(t.id)}>
+                                                        {t.name} — {t.country} ({t.courses || "Quran & Tajweed"})
+                                                    </option>
+                                                ))}
+                                            </>
                                         )}
                                     </select>
                                 </div>
@@ -333,11 +336,13 @@ export default function BookTrialPage() {
                                                     onChange={(e) => setCourse(e.target.value)}
                                                     className="w-full pl-11 pr-4 py-3 bg-slate-50 rounded-xl border border-slate-200 focus:ring-2 focus:ring-emerald-500 outline-none"
                                                 >
-                                                    <option>Noorani Qaida (Beginner)</option>
+                                                    <option>Noorani Qaida</option>
                                                     <option>Quran Reading</option>
-                                                    <option>Hifz Program</option>
                                                     <option>Tajweed</option>
-                                                    <option>Arabic Language</option>
+                                                    <option>Hifz-ul-Quran</option>
+                                                    <option>Tafseer</option>
+                                                    <option>Quran Translation</option>
+                                                    <option>Islamic Studies</option>
                                                 </select>
                                             </div>
                                         </div>

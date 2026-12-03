@@ -1,199 +1,172 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 import {
-    AlertTriangle,
     BookOpen,
     Calendar,
     CheckCircle2,
     Clock,
+    CreditCard,
     DollarSign,
-    Eye,
-    Inbox,
-    PlusCircle,
+    FileSpreadsheet,
+    GraduationCap,
+    Printer,
     RefreshCw,
     Users,
 } from "lucide-react";
-import { SortableHeader } from "@/components/admin/SortableHeader";
+import {
+    InteractiveBarChart,
+    InteractiveDonutChart,
+    InteractiveLineChart,
+} from "@/components/charts/InteractiveCharts";
 import { StatusChip } from "@/components/admin/StatusChip";
-import { TableSearchBar } from "@/components/admin/TableSearchBar";
-import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
+import type { AdminMasterAnalytics, AnalyticsRange } from "@/lib/services/analyticsService";
 import type { AdminFinanceOverview } from "@/lib/services/financeService";
-import type { LeadRecord } from "@/lib/services/leadService";
-import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
-import { compareValues, toggleSortState, type SortState } from "@/lib/utils/tableSort";
 
-type FeeFilterTab = "All" | "Paid" | "Unpaid";
-type FeeSortKey = "name" | "course" | "joinDate" | "feeAmount" | "feeStatus";
-type SalarySortKey = "name" | "hourlyRate" | "hoursWorked" | "totalSalary" | "inviteStatus";
+interface CombinedAnalyticsResponse extends AdminFinanceOverview {
+    master: AdminMasterAnalytics;
+}
 
 export default function AdminDashboard() {
-    const [overview, setOverview] = useState<AdminFinanceOverview | null>(null);
-    const [recentLeads, setRecentLeads] = useState<LeadRecord[]>([]);
+    const [data, setData] = useState<CombinedAnalyticsResponse | null>(null);
+    const [range, setRange] = useState<AnalyticsRange>("all");
     const [loading, setLoading] = useState(true);
     const [errorMessage, setErrorMessage] = useState<string | null>(null);
-    const [busyId, setBusyId] = useState<string | null>(null);
 
-    const [feeTab, setFeeTab] = useState<FeeFilterTab>("All");
-    const [feeSearch, setFeeSearch] = useState("");
-    const [feeSort, setFeeSort] = useState<SortState<FeeSortKey>>({
-        key: "feeStatus",
-        direction: "desc",
-    });
-
-    const [salarySort, setSalarySort] = useState<SortState<SalarySortKey>>({
-        key: "totalSalary",
-        direction: "desc",
-    });
-
-    const loadDashboard = async () => {
+    const loadDashboard = useCallback(async (selectedRange: AnalyticsRange) => {
         setLoading(true);
         setErrorMessage(null);
         try {
-            const [analyticsRes, leadsRes] = await Promise.all([
-                fetchWithTimeout("/api/admin/analytics"),
-                fetchWithTimeout("/api/leads?limit=5"),
-            ]);
-
-            if (!analyticsRes.ok) {
-                const err = await analyticsRes.json().catch(() => null);
+            const res = await fetchWithTimeout(`/api/admin/analytics?range=${selectedRange}`);
+            if (!res.ok) {
+                const err = await res.json().catch(() => null);
                 setErrorMessage(err?.error ?? "Unable to load admin analytics.");
                 return;
             }
-            const analyticsData: AdminFinanceOverview = await analyticsRes.json();
-            setOverview(analyticsData);
-
-            if (leadsRes.ok) {
-                const leadsPage = await leadsRes.json();
-                setRecentLeads(Array.isArray(leadsPage?.items) ? leadsPage.items : []);
-            }
+            const json: CombinedAnalyticsResponse = await res.json();
+            setData(json);
         } catch {
-            setErrorMessage("Request timed out while loading admin dashboard.");
+            setErrorMessage("Request timed out while loading admin analytics.");
         } finally {
             setLoading(false);
         }
-    };
-
-    useEffect(() => {
-        void loadDashboard();
     }, []);
 
-    const filteredStudentFees = useMemo(() => {
-        if (!overview) return [];
-        let rows = overview.studentFees;
-        if (feeTab !== "All") {
-            rows = rows.filter((r) => r.feeStatus === feeTab);
-        }
-        if (feeSearch.trim()) {
-            const q = feeSearch.toLowerCase().trim();
-            rows = rows.filter(
-                (r) =>
-                    r.name.toLowerCase().includes(q) ||
-                    r.email.toLowerCase().includes(q) ||
-                    r.serialNumber.toLowerCase().includes(q) ||
-                    r.course.toLowerCase().includes(q)
-            );
-        }
-        return [...rows].sort((a, b) =>
-            compareValues(a[feeSort.key], b[feeSort.key], feeSort.direction)
-        );
-    }, [overview, feeTab, feeSearch, feeSort]);
+    useEffect(() => {
+        void loadDashboard(range);
+    }, [loadDashboard, range]);
 
-    const sortedTutorSalaries = useMemo(() => {
-        if (!overview) return [];
-        return [...overview.tutorSalaries].sort((a, b) =>
-            compareValues(a[salarySort.key], b[salarySort.key], salarySort.direction)
-        );
-    }, [overview, salarySort]);
+    const handleExportExcelCsv = () => {
+        if (!data?.master) return;
+        const k = data.master.kpis;
+        const rows = [
+            ["Qutor Online Quran Academy - Master Analytics Report", `Range: ${range}`],
+            [],
+            ["Metric", "Value"],
+            ["Total Students", k.totalStudents],
+            ["Active Students", k.activeStudents],
+            ["Total Tutors", k.totalTutors],
+            ["Active Tutors", k.activeTutors],
+            ["Available Tutors", k.availableTutors],
+            ["Active Subscriptions", k.activeSubscriptions],
+            ["Weekly Bookings", k.weeklyBookings],
+            ["Monthly Bookings", k.monthlyBookings],
+            ["Yearly Bookings", k.yearlyBookings],
+            ["Today's Classes", k.todaysClasses],
+            ["Completed Classes", k.completedClasses],
+            ["Cancelled Classes", k.cancelledClasses],
+            ["Missed Classes", k.missedClasses],
+            ["Total Revenue ($)", k.totalRevenue],
+            ["Pending Payments ($)", k.pendingPayments],
+            ["Tutor Salary Expenses ($)", k.tutorSalaryExpenses],
+            ["Tutor Attendance Rate (%)", k.tutorAttendanceRate],
+            ["Total PDF Books", k.totalBooks],
+            [],
+            ["Course Popularity", "Enrollments + Bookings"],
+            ...data.master.charts.coursePopularity.map((c) => [c.label, c.value]),
+            [],
+            ["Tutor Salaries", "Net Salary ($)"],
+            ...data.master.charts.tutorSalaryExpenses.map((t) => [t.label, t.value]),
+        ];
 
-    const maxTutorSalary = useMemo(() => {
-        if (!overview || overview.tutorSalaries.length === 0) return 1;
-        return Math.max(1, ...overview.tutorSalaries.map((t) => t.totalSalary));
-    }, [overview]);
-
-    const toggleStudentFee = async (studentId: number, currentStatus: "Paid" | "Unpaid") => {
-        const nextStatus = currentStatus === "Paid" ? "Unpaid" : "Paid";
-        setBusyId(`fee-${studentId}`);
-        setErrorMessage(null);
-        try {
-            const res = await fetchWithTimeout("/api/admin/analytics", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    type: "student_fee",
-                    studentId: String(studentId),
-                    feeStatus: nextStatus,
-                }),
-            });
-            if (!res.ok) {
-                const err = await res.json().catch(() => null);
-                setErrorMessage(err?.error ?? "Failed to update fee status.");
-                return;
-            }
-            await loadDashboard();
-        } catch {
-            setErrorMessage("Request timed out while updating student fee.");
-        } finally {
-            setBusyId(null);
-        }
+        const csv = rows.map((r) => r.map((v) => `"${String(v).replace(/"/g, '""')}"`).join(",")).join("\n");
+        const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = `qutor-analytics-${range}-${new Date().toISOString().slice(0, 10)}.csv`;
+        a.click();
+        URL.revokeObjectURL(url);
     };
 
-    const addTutorHour = async (tutorId: number) => {
-        setBusyId(`tutor-${tutorId}`);
-        setErrorMessage(null);
-        try {
-            const res = await fetchWithTimeout("/api/admin/analytics", {
-                method: "PATCH",
-                headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({
-                    type: "tutor_payout",
-                    tutorId: String(tutorId),
-                    addHours: 1,
-                }),
-            });
-            if (!res.ok) {
-                const err = await res.json().catch(() => null);
-                setErrorMessage(err?.error ?? "Failed to log tutor hour.");
-                return;
-            }
-            await loadDashboard();
-        } catch {
-            setErrorMessage("Request timed out while logging tutor hours.");
-        } finally {
-            setBusyId(null);
-        }
-    };
-
-    const feeTabs = overview
-        ? [
-              { id: "All" as const, label: "All Students", count: overview.feeSummary.totalStudents },
-              { id: "Paid" as const, label: "Fee Paid", count: overview.feeSummary.paidCount },
-              { id: "Unpaid" as const, label: "Fee Unpaid", count: overview.feeSummary.unpaidCount },
-          ]
-        : [
-              { id: "All" as const, label: "All Students", count: 0 },
-              { id: "Paid" as const, label: "Fee Paid", count: 0 },
-              { id: "Unpaid" as const, label: "Fee Unpaid", count: 0 },
-          ];
+    const kpis = data?.master?.kpis;
+    const charts = data?.master?.charts;
 
     return (
         <div className="space-y-8">
+            {/* Header & Controls */}
             <div className="flex flex-wrap justify-between items-end gap-4">
                 <div>
-                    <h1 className="text-2xl font-bold text-slate-900">Admin Overview &amp; Finance</h1>
-                    <p className="text-sm text-slate-500">
-                        Admin-only fee collection chart, hourly tutor salary breakdown, and incoming leads.
+                    <h1 className="text-2xl font-bold text-slate-900 dark:text-white">
+                        Admin Master Dashboard &amp; Real-Time Analytics
+                    </h1>
+                    <p className="text-sm text-slate-500 dark:text-slate-400">
+                        Live academy KPIs, 10 interactive database charts, date filters, and Excel/PDF exports.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => void loadDashboard()}
-                    className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50 cursor-pointer"
-                >
-                    <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
-                </button>
+
+                <div className="flex flex-wrap items-center gap-2 no-print">
+                    <div className="inline-flex rounded-xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 p-1">
+                        {(
+                            [
+                                { id: "7d", label: "7D" },
+                                { id: "30d", label: "30D" },
+                                { id: "90d", label: "90D" },
+                                { id: "1y", label: "1Y" },
+                                { id: "all", label: "All" },
+                            ] as const
+                        ).map((opt) => (
+                            <button
+                                key={opt.id}
+                                type="button"
+                                onClick={() => setRange(opt.id)}
+                                className={`px-3 py-1.5 rounded-lg text-xs font-bold cursor-pointer ${
+                                    range === opt.id
+                                        ? "bg-emerald-600 text-white"
+                                        : "text-slate-600 dark:text-slate-300 hover:bg-slate-100 dark:hover:bg-slate-800"
+                                }`}
+                            >
+                                {opt.label}
+                            </button>
+                        ))}
+                    </div>
+
+                    <button
+                        type="button"
+                        onClick={handleExportExcelCsv}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 px-3.5 py-2 text-xs font-bold text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 cursor-pointer"
+                    >
+                        <FileSpreadsheet size={14} /> Export Excel (CSV)
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                    >
+                        <Printer size={14} /> Export PDF Report
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => void loadDashboard(range)}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-3.5 py-2 text-xs font-bold text-slate-700 dark:text-slate-200 hover:bg-slate-50 cursor-pointer"
+                    >
+                        <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
+                    </button>
+                </div>
             </div>
 
             {errorMessage && (
@@ -202,466 +175,232 @@ export default function AdminDashboard() {
                 </div>
             )}
 
-            {/* Top KPI Cards */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Collected Fees (Paid)
-                        </span>
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <DollarSign size={20} />
-                        </div>
+            {/* Master KPI Cards (Covering all required Admin metrics) */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Students (Active / Total)</span>
+                        <Users size={18} className="text-emerald-600" />
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 tabular-nums">
-                        ${(overview?.feeSummary.paidTotal ?? 0).toLocaleString()}
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        {kpis?.activeStudents ?? 0} / {kpis?.totalStudents ?? 0}
                     </div>
-                    <p className="text-xs text-emerald-700 font-medium mt-1 tabular-nums">
-                        {overview?.feeSummary.paidCount ?? 0} student(s) paid · {overview?.feeSummary.collectionRatePercent ?? 0}% rate
+                    <p className="text-xs text-emerald-700 dark:text-emerald-400 font-medium">
+                        {kpis?.activeSubscriptions ?? 0} active subscription(s)
                     </p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Pending Fees (Unpaid)
-                        </span>
-                        <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center">
-                            <Users size={20} />
-                        </div>
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Tutors (Active / Available)</span>
+                        <GraduationCap size={18} className="text-emerald-600" />
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 tabular-nums">
-                        ${(overview?.feeSummary.unpaidTotal ?? 0).toLocaleString()}
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        {kpis?.activeTutors ?? 0} / {kpis?.availableTutors ?? 0}
                     </div>
-                    <p className="text-xs text-rose-700 font-medium mt-1 tabular-nums">
-                        {overview?.feeSummary.unpaidCount ?? 0} student(s) unpaid
+                    <p className="text-xs text-slate-500">
+                        {kpis?.totalTutors ?? 0} total · {kpis?.tutorAttendanceRate ?? 100}% attendance
                     </p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Tutor Salary Due
-                        </span>
-                        <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-                            <BookOpen size={20} />
-                        </div>
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Bookings (W / M / Y)</span>
+                        <Calendar size={18} className="text-blue-600" />
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 tabular-nums">
-                        ${(overview?.tutorSalarySummary.totalSalaryDue ?? 0).toLocaleString()}
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        {kpis?.weeklyBookings ?? 0} / {kpis?.monthlyBookings ?? 0} / {kpis?.yearlyBookings ?? 0}
                     </div>
-                    <p className="text-xs text-slate-500 font-medium mt-1 tabular-nums">
-                        {overview?.tutorSalarySummary.totalHours ?? 0} total hours across {overview?.tutorSalarySummary.totalTutors ?? 0} tutors
+                    <p className="text-xs text-slate-500">
+                        Today: {kpis?.todaysClasses ?? 0} · Replacements: {kpis?.replacementsCount ?? 0}
                     </p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80">
-                    <div className="flex items-center justify-between mb-3">
-                        <span className="text-xs font-semibold uppercase tracking-wider text-slate-500">
-                            Active Leads &amp; DLQ
-                        </span>
-                        <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-                            <Inbox size={20} />
-                        </div>
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Class Outcomes</span>
+                        <CheckCircle2 size={18} className="text-emerald-600" />
                     </div>
-                    <div className="text-3xl font-bold text-slate-900 tabular-nums">
-                        {overview?.leadsCount ?? 0}
+                    <div className="text-2xl font-extrabold tabular-nums text-emerald-700 dark:text-emerald-400">
+                        {kpis?.completedClasses ?? 0} Done
                     </div>
-                    <p className="text-xs text-slate-500 font-medium mt-1">
-                        {overview?.dlqPendingCount ? (
-                            <span className="text-rose-600 font-semibold">
-                                {overview.dlqPendingCount} failed email(s) in DLQ
-                            </span>
-                        ) : (
-                            "Brevo email queue healthy"
-                        )}
+                    <p className="text-xs text-slate-500">
+                        {kpis?.cancelledClasses ?? 0} cancelled · {kpis?.missedClasses ?? 0} missed
                     </p>
                 </div>
-            </div>
 
-            {/* Admin-Only Visual Charts: Student Fee Paid/Unpaid + Tutor Salary per Hour */}
-            <div className="grid lg:grid-cols-2 gap-6">
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900">Student Fee Chart (Paid vs Unpaid)</h2>
-                            <p className="text-xs text-slate-500">Admin-only breakdown of received vs pending student tuition.</p>
-                        </div>
-                        <span className="rounded-full bg-emerald-50 border border-emerald-200 px-3 py-1 text-xs font-bold text-emerald-700 tabular-nums">
-                            {overview?.feeSummary.collectionRatePercent ?? 0}% Collected
-                        </span>
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Total Revenue</span>
+                        <DollarSign size={18} className="text-emerald-600" />
                     </div>
-
-                    <div className="space-y-3">
-                        <div className="h-5 w-full rounded-full bg-rose-100 overflow-hidden flex">
-                            <div
-                                className="bg-emerald-600 h-full transition-all duration-500"
-                                style={{ width: `${overview?.feeSummary.collectionRatePercent ?? 0}%` }}
-                            />
-                        </div>
-                        <div className="flex justify-between text-xs font-semibold">
-                            <span className="text-emerald-700 tabular-nums">
-                                Paid: ${(overview?.feeSummary.paidTotal ?? 0).toLocaleString()} ({overview?.feeSummary.paidCount ?? 0} students)
-                            </span>
-                            <span className="text-rose-700 tabular-nums">
-                                Unpaid: ${(overview?.feeSummary.unpaidTotal ?? 0).toLocaleString()} ({overview?.feeSummary.unpaidCount ?? 0} students)
-                            </span>
-                        </div>
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        ${(kpis?.totalRevenue ?? 0).toLocaleString()}
                     </div>
-
-                    <div className="pt-2 space-y-2.5 max-h-56 overflow-y-auto pr-1">
-                        {(overview?.studentFees ?? []).map((student) => (
-                            <div key={student.id} className="flex items-center justify-between gap-3 text-sm">
-                                <div className="min-w-0">
-                                    <span className="font-bold text-slate-900 truncate block">{student.name}</span>
-                                    <span className="text-xs text-slate-500">{student.course}</span>
-                                </div>
-                                <div className="flex items-center gap-3 shrink-0">
-                                    <span className="font-semibold tabular-nums text-slate-800">
-                                        ${student.feeAmount.toFixed(2)}
-                                    </span>
-                                    <StatusChip status={student.feeStatus} />
-                                </div>
-                            </div>
-                        ))}
-                    </div>
+                    <p className="text-xs text-emerald-600 font-medium">Confirmed tuition &amp; plans</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-2xl shadow-xs border border-slate-200/80 space-y-5">
-                    <div className="flex items-center justify-between">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900">Tutor Salary Chart (Per Hour / Time)</h2>
-                            <p className="text-xs text-slate-500">Admin-only payout calculation: hourly rate × logged teaching hours.</p>
-                        </div>
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Pending Payments</span>
+                        <CreditCard size={18} className="text-amber-600" />
+                    </div>
+                    <div className="text-2xl font-extrabold tabular-nums text-amber-600">
+                        ${(kpis?.pendingPayments ?? 0).toLocaleString()}
+                    </div>
+                    <p className="text-xs text-slate-500">
+                        {kpis?.pendingPaymentsCount ?? 0} awaiting verification
+                    </p>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>Tutor Salary Expenses</span>
                         <Clock size={18} className="text-emerald-600" />
                     </div>
-
-                    <div className="space-y-4">
-                        {(overview?.tutorSalaries ?? []).map((tutor) => {
-                            const widthPct = Math.max(8, Math.round((tutor.totalSalary / maxTutorSalary) * 100));
-                            return (
-                                <div key={tutor.id} className="space-y-1.5">
-                                    <div className="flex justify-between text-xs">
-                                        <span className="font-bold text-slate-900">{tutor.name}</span>
-                                        <span className="text-slate-600 font-semibold tabular-nums">
-                                            ${tutor.hourlyRate}/hr × {tutor.hoursWorked}h ={" "}
-                                            <strong className="text-emerald-700">${tutor.totalSalary.toFixed(2)}</strong>
-                                        </span>
-                                    </div>
-                                    <div className="h-3 w-full rounded-full bg-slate-100 overflow-hidden">
-                                        <div
-                                            className="h-full rounded-full  from-emerald-600 to-teal-500 transition-all duration-500"
-                                            style={{ width: `${widthPct}%` }}
-                                        />
-                                    </div>
-                                </div>
-                            );
-                        })}
-                        {(overview?.tutorSalaries ?? []).length === 0 && (
-                            <p className="text-sm text-slate-500 py-8 text-center">No tutor payout records yet.</p>
-                        )}
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        ${(kpis?.tutorSalaryExpenses ?? 0).toLocaleString()}
                     </div>
+                    <p className="text-xs text-slate-500">Verified completed classes</p>
+                </div>
+
+                <div className="bg-white dark:bg-slate-900 p-5 rounded-2xl border border-slate-200/80 dark:border-slate-800 shadow-xs space-y-1.5">
+                    <div className="flex justify-between items-center text-xs font-semibold uppercase text-slate-500">
+                        <span>PDF Book Store</span>
+                        <BookOpen size={18} className="text-amber-600" />
+                    </div>
+                    <div className="text-2xl font-extrabold tabular-nums">
+                        {kpis?.totalBooks ?? 0} Books
+                    </div>
+                    <p className="text-xs text-slate-500">
+                        <Link href="/admin/library" className="text-emerald-600 font-semibold hover:underline">
+                            Manage Library →
+                        </Link>
+                    </p>
                 </div>
             </div>
 
-            {/* Student Fee Status Table */}
-            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
-                <div className="px-6 pt-6 pb-4 space-y-4">
-                    <div className="flex flex-wrap items-center justify-between gap-4">
-                        <div>
-                            <h2 className="text-lg font-bold text-slate-900">Student Fee Ledger</h2>
-                            <p className="text-xs text-slate-500">Track paid vs unpaid tuition and toggle payment status.</p>
-                        </div>
-                        <TableSearchBar
-                            value={feeSearch}
-                            onChange={setFeeSearch}
-                            placeholder="Search student fee by name, email, course, or serial..."
-                            className="max-w-md"
-                        />
-                    </div>
-                    <UnderlineTabs tabs={feeTabs} activeTab={feeTab} onChange={setFeeTab} />
-                </div>
+            {/* ALL 10 INTERACTIVE CHARTS */}
+            {charts && (
+                <div className="grid lg:grid-cols-2 gap-6">
+                    <InteractiveBarChart
+                        title="1. Weekly Student Classes"
+                        subtitle="Total scheduled vs completed classes across recent weeks"
+                        data={charts.weeklyStudentClasses}
+                        primaryLabel="Booked"
+                        secondaryLabel="Completed"
+                    />
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-100/80 border-b border-slate-200">
-                            <tr>
-                                <th className="py-4 pl-6 pr-4">
-                                    <SortableHeader
-                                        label="Student"
-                                        active={feeSort.key === "name"}
-                                        direction={feeSort.direction}
-                                        onClick={() => setFeeSort((s) => toggleSortState(s, "name"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4">
-                                    <SortableHeader
-                                        label="Course"
-                                        active={feeSort.key === "course"}
-                                        direction={feeSort.direction}
-                                        onClick={() => setFeeSort((s) => toggleSortState(s, "course"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4">
-                                    <SortableHeader
-                                        label="Joined"
-                                        active={feeSort.key === "joinDate"}
-                                        direction={feeSort.direction}
-                                        onClick={() => setFeeSort((s) => toggleSortState(s, "joinDate"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4 text-right">
-                                    <SortableHeader
-                                        label="Fee Amount"
-                                        align="right"
-                                        active={feeSort.key === "feeAmount"}
-                                        direction={feeSort.direction}
-                                        onClick={() => setFeeSort((s) => toggleSortState(s, "feeAmount"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4">
-                                    <SortableHeader
-                                        label="Fee Status"
-                                        active={feeSort.key === "feeStatus"}
-                                        direction={feeSort.direction}
-                                        onClick={() => setFeeSort((s) => toggleSortState(s, "feeStatus"))}
-                                    />
-                                </th>
-                                <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Actions
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 text-sm">
-                            {filteredStudentFees.map((student) => (
-                                <tr key={student.id} className="hover:bg-slate-50/70 transition-colors">
-                                    <td className="py-5 pl-6 pr-4">
-                                        <div className="font-bold text-slate-900">{student.name}</div>
-                                        <div className="text-xs text-slate-500">{student.email}</div>
-                                    </td>
-                                    <td className="py-5 px-4 text-slate-700 font-medium">{student.course}</td>
-                                    <td className="py-5 px-4 text-slate-500 text-xs whitespace-nowrap">
-                                        <span className="inline-flex items-center gap-1.5">
-                                            <Calendar size={14} className="text-slate-400" />
-                                            {formatAbbreviatedDate(student.joinDate)}
-                                        </span>
-                                    </td>
-                                    <td className="py-5 px-4 text-right font-semibold text-slate-900 tabular-nums">
-                                        ${student.feeAmount.toFixed(2)}
-                                    </td>
-                                    <td className="py-5 px-4">
-                                        <StatusChip status={student.feeStatus} />
-                                    </td>
-                                    <td className="py-5 pl-4 pr-6 text-right">
-                                        <div className="inline-flex items-center gap-1">
-                                            <button
-                                                type="button"
-                                                disabled={busyId === `fee-${student.id}`}
-                                                onClick={() => void toggleStudentFee(student.id, student.feeStatus)}
-                                                className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
-                                                title={student.feeStatus === "Paid" ? "Mark Unpaid" : "Mark Paid"}
-                                                aria-label={`Toggle fee status for ${student.name}`}
-                                            >
-                                                <CheckCircle2 size={17} />
-                                            </button>
-                                            <Link
-                                                href={`/admin/students/${student.id}`}
-                                                className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                                                title="View Student"
-                                                aria-label={`View ${student.name}`}
-                                            >
-                                                <Eye size={17} />
-                                            </Link>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
+                    <InteractiveLineChart
+                        title="2. Monthly Student Registrations"
+                        subtitle="New student enrollments over the past 6 months"
+                        data={charts.monthlyStudentRegistrations}
+                        strokeColor="#059669"
+                    />
 
-            {/* Tutor Salary Table */}
-            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
-                <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
+                    <InteractiveBarChart
+                        title="3. Tutor Performance Score & Completed Classes"
+                        subtitle="Performance index (rating × 20) vs verified completed classes"
+                        data={charts.tutorPerformance}
+                        primaryLabel="Score"
+                        secondaryLabel="Classes"
+                    />
+
+                    <InteractiveDonutChart
+                        title="4. Student Attendance Breakdown"
+                        subtitle="Completed, confirmed, absent, and cancelled sessions"
+                        data={charts.studentAttendance}
+                    />
+
+                    <InteractiveDonutChart
+                        title="5. Tutor Attendance & Replacement Breakdown"
+                        subtitle="Tutor presence, scheduled, absent, and auto-replaced sessions"
+                        data={charts.tutorAttendance}
+                    />
+
+                    <InteractiveLineChart
+                        title="6. Monthly Revenue"
+                        subtitle="Confirmed payments & subscription revenue per month"
+                        data={charts.monthlyRevenue}
+                        unitPrefix="$"
+                        strokeColor="#d97706"
+                    />
+
+                    <InteractiveBarChart
+                        title="7. Tutor Salary Expenses"
+                        subtitle="Net monthly payout vs deductions per tutor"
+                        data={charts.tutorSalaryExpenses}
+                        primaryLabel="Net Salary"
+                        secondaryLabel="Deductions"
+                        unitPrefix="$"
+                    />
+
+                    <InteractiveDonutChart
+                        title="8. Active Subscription Plans"
+                        subtitle="Distribution across Weekly, Monthly, and Yearly plans"
+                        data={charts.activeSubscriptionPlans}
+                    />
+
+                    <InteractiveBarChart
+                        title="9. Course Popularity"
+                        subtitle="Combined student enrollments & class bookings per Quran course"
+                        data={charts.coursePopularity}
+                        primaryLabel="Enrollments"
+                    />
+
+                    <InteractiveBarChart
+                        title="10. PDF Book Views & Downloads"
+                        subtitle="Student engagement across the Islamic Digital Library"
+                        data={charts.pdfBookViewsAndDownloads}
+                        primaryLabel="Views"
+                        secondaryLabel="Downloads"
+                    />
+                </div>
+            )}
+
+            {/* Quick Summary Table: Student Credits & Fee Status */}
+            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
+                <div className="px-6 py-4 border-b border-slate-100 dark:border-slate-800 flex flex-wrap justify-between items-center gap-3">
                     <div>
-                        <h2 className="text-lg font-bold text-slate-900">Tutor Hourly Salary Breakdown</h2>
-                        <p className="text-xs text-slate-500">Log teaching hours and inspect Brevo invite delivery status.</p>
+                        <h2 className="text-lg font-bold">Recent Student Tuition &amp; Credit Overview</h2>
+                        <p className="text-xs text-slate-500">Quick snapshot — open Students or Plans for full controls.</p>
                     </div>
-                    <Link href="/admin/tutors" className="text-xs font-semibold text-emerald-600 hover:underline">
-                        Manage Tutors
-                    </Link>
+                    <div className="flex gap-3 text-xs font-bold no-print">
+                        <Link href="/admin/payments" className="text-emerald-600 hover:underline">
+                            Verify Payments
+                        </Link>
+                        <Link href="/admin/salaries" className="text-emerald-600 hover:underline">
+                            Payroll &amp; Disputes
+                        </Link>
+                        <Link href="/admin/bookings" className="text-emerald-600 hover:underline">
+                            Bookings &amp; Replacements
+                        </Link>
+                    </div>
                 </div>
-
                 <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-100/80 border-b border-slate-200">
+                    <table className="w-full text-left border-collapse text-sm">
+                        <thead className="bg-slate-100/80 dark:bg-slate-800 text-xs uppercase text-slate-600 dark:text-slate-300">
                             <tr>
-                                <th className="py-4 pl-6 pr-4">
-                                    <SortableHeader
-                                        label="Tutor"
-                                        active={salarySort.key === "name"}
-                                        direction={salarySort.direction}
-                                        onClick={() => setSalarySort((s) => toggleSortState(s, "name"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4">
-                                    <SortableHeader
-                                        label="Brevo Invite"
-                                        active={salarySort.key === "inviteStatus"}
-                                        direction={salarySort.direction}
-                                        onClick={() => setSalarySort((s) => toggleSortState(s, "inviteStatus"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4 text-right">
-                                    <SortableHeader
-                                        label="Hourly Rate"
-                                        align="right"
-                                        active={salarySort.key === "hourlyRate"}
-                                        direction={salarySort.direction}
-                                        onClick={() => setSalarySort((s) => toggleSortState(s, "hourlyRate"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4 text-right">
-                                    <SortableHeader
-                                        label="Hours"
-                                        align="right"
-                                        active={salarySort.key === "hoursWorked"}
-                                        direction={salarySort.direction}
-                                        onClick={() => setSalarySort((s) => toggleSortState(s, "hoursWorked"))}
-                                    />
-                                </th>
-                                <th className="py-4 px-4 text-right">
-                                    <SortableHeader
-                                        label="Salary Owed"
-                                        align="right"
-                                        active={salarySort.key === "totalSalary"}
-                                        direction={salarySort.direction}
-                                        onClick={() => setSalarySort((s) => toggleSortState(s, "totalSalary"))}
-                                    />
-                                </th>
-                                <th className="py-4 pl-4 pr-6 text-right text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Actions
-                                </th>
+                                <th className="py-3.5 pl-6 pr-4">Student</th>
+                                <th className="py-3.5 px-4">Course</th>
+                                <th className="py-3.5 px-4">Fee Amount</th>
+                                <th className="py-3.5 pl-4 pr-6">Fee Status</th>
                             </tr>
                         </thead>
-                        <tbody className="divide-y divide-slate-100 text-sm">
-                            {sortedTutorSalaries.map((tutor) => (
-                                <tr key={tutor.id} className="hover:bg-slate-50/70 transition-colors">
-                                    <td className="py-5 pl-6 pr-4">
-                                        <div className="font-bold text-slate-900">{tutor.name}</div>
-                                        <div className="text-xs text-slate-500">{tutor.email}</div>
+                        <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
+                            {(data?.studentFees ?? []).slice(0, 8).map((s) => (
+                                <tr key={s.id}>
+                                    <td className="py-3.5 pl-6 pr-4">
+                                        <div className="font-bold">{s.name}</div>
+                                        <div className="text-xs text-slate-500">{s.email}</div>
                                     </td>
-                                    <td className="py-5 px-4">
-                                        <StatusChip status={tutor.inviteStatus} />
-                                    </td>
-                                    <td className="py-5 px-4 text-right font-medium text-slate-700 tabular-nums">
-                                        ${tutor.hourlyRate.toFixed(2)}/hr
-                                    </td>
-                                    <td className="py-5 px-4 text-right font-medium text-slate-700 tabular-nums">
-                                        {tutor.hoursWorked.toFixed(1)}h
-                                    </td>
-                                    <td className="py-5 px-4 text-right font-bold text-emerald-700 tabular-nums">
-                                        ${tutor.totalSalary.toFixed(2)}
-                                    </td>
-                                    <td className="py-5 pl-4 pr-6 text-right">
-                                        <div className="inline-flex items-center gap-1">
-                                            <button
-                                                type="button"
-                                                disabled={busyId === `tutor-${tutor.id}`}
-                                                onClick={() => void addTutorHour(tutor.id)}
-                                                className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors cursor-pointer"
-                                                title="Log +1 Hour"
-                                                aria-label={`Log +1 hour for ${tutor.name}`}
-                                            >
-                                                <PlusCircle size={17} />
-                                            </button>
-                                            <Link
-                                                href={`/admin/tutors/${tutor.id}`}
-                                                className="p-2 rounded-lg text-slate-400 hover:text-emerald-600 hover:bg-emerald-50 transition-colors"
-                                                title="View Tutor"
-                                                aria-label={`View ${tutor.name}`}
-                                            >
-                                                <Eye size={17} />
-                                            </Link>
-                                        </div>
+                                    <td className="py-3.5 px-4">{s.course}</td>
+                                    <td className="py-3.5 px-4 font-semibold tabular-nums">${s.feeAmount.toFixed(2)}</td>
+                                    <td className="py-3.5 pl-4 pr-6">
+                                        <StatusChip status={s.feeStatus} />
                                     </td>
                                 </tr>
                             ))}
-                        </tbody>
-                    </table>
-                </div>
-            </div>
-
-            {/* Recent Leads & DLQ Alert */}
-            <div className="bg-white rounded-2xl shadow-xs border border-slate-200/80 overflow-hidden">
-                <div className="px-6 py-5 border-b border-slate-100 flex justify-between items-center">
-                    <div className="flex items-center gap-3">
-                        <h2 className="text-lg font-bold text-slate-900">Recent Incoming Leads</h2>
-                        {overview && overview.dlqPendingCount > 0 && (
-                            <Link
-                                href="/admin/leads"
-                                className="inline-flex items-center gap-1.5 rounded-full bg-rose-50 border border-rose-200 px-3 py-1 text-xs font-semibold text-rose-700"
-                            >
-                                <AlertTriangle size={13} /> {overview.dlqPendingCount} DLQ Alert
-                            </Link>
-                        )}
-                    </div>
-                    <Link href="/admin/leads" className="text-xs font-semibold text-emerald-600 hover:underline">
-                        View All Leads &amp; DLQ
-                    </Link>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left border-collapse">
-                        <thead className="bg-slate-100/80 border-b border-slate-200">
-                            <tr>
-                                <th className="py-4 pl-6 pr-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Lead Name
-                                </th>
-                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Confirmed Role
-                                </th>
-                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Tutor &amp; Time
-                                </th>
-                                <th className="py-4 px-4 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Date
-                                </th>
-                                <th className="py-4 pl-4 pr-6 text-xs font-semibold uppercase tracking-wider text-slate-600">
-                                    Status
-                                </th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-slate-100 text-sm">
-                            {recentLeads.length === 0 ? (
-                                <tr>
-                                    <td colSpan={5} className="py-10 text-center text-slate-500">
-                                        No leads submitted yet.
-                                    </td>
-                                </tr>
-                            ) : (
-                                recentLeads.map((lead) => (
-                                    <tr key={lead.id} className="hover:bg-slate-50/70 transition-colors">
-                                        <td className="py-4 pl-6 pr-4">
-                                            <div className="font-bold text-slate-900">{lead.fullName}</div>
-                                            <div className="text-xs text-slate-500">{lead.email}</div>
-                                        </td>
-                                        <td className="py-4 px-4">
-                                            <StatusChip status={lead.submittedRole} />
-                                        </td>
-                                        <td className="py-4 px-4 text-slate-600 text-xs">
-                                            {lead.selectedTutorName || "Unassigned"} · {lead.preferredTime || "—"}
-                                        </td>
-                                        <td className="py-4 px-4 text-slate-500 text-xs whitespace-nowrap">
-                                            {formatAbbreviatedDate(lead.createdAt)}
-                                        </td>
-                                        <td className="py-4 pl-4 pr-6">
-                                            <StatusChip status={lead.status} />
-                                        </td>
-                                    </tr>
-                                ))
-                            )}
                         </tbody>
                     </table>
                 </div>

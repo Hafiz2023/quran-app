@@ -208,7 +208,7 @@ export default function CoursesPage() {
                         <div>
                             <h2 className="text-3xl md:text-4xl font-extrabold mb-6">Why Choose Our <br /><span className="text-emerald-400">Curriculum?</span></h2>
                             <p className="text-slate-400 text-lg mb-8 leading-relaxed">
-                                Our courses are meticulously crafted by ongoing research and feedback from thousands of students. We don't just teach; we ensure you understand, retain, and apply.
+                                Our courses are meticulously crafted by ongoing research and feedback from thousands of students. We don&apos;t just teach; we ensure you understand, retain, and apply.
                             </p>
 
                             <div className="space-y-6">
