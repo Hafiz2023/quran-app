@@ -1,209 +1,108 @@
 [
   {
-    "id": "auth_signup:signup-adil1122@gmail.com-tutor-1796204069014",
-    "scope": "auth_signup",
-    "requestHash": "bec5bb3f673f506ae09233cfd714b73476e4894cc213ae623bc1294e98c8311c",
-    "statusCode": 201,
-    "responseBody": {
-      "success": true,
-      "user": {
-        "userId": "usr_1796204069047",
-        "email": "adil1122@gmail.com",
-        "name": "Adil Adil",
-        "role": "tutor"
-      },
-      "lead": {
-        "id": 1796204069134,
-        "serialNumber": "LD-0008",
-        "fullName": "Adil Adil",
-        "email": "adil1122@gmail.com",
-        "submittedRole": "tutor",
-        "roleConfirmed": true,
-        "durationMinutes": 60,
-        "source": "signup",
-        "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T09:34:29.134Z"
-      },
-      "redirectTo": "/dashboard"
-    },
-    "createdAt": "2026-12-02T09:34:29.043Z",
-    "expiresAt": "2026-12-03T09:34:29.043Z"
-  },
-  {
-    "id": "auth_signup:signup-adil788@gmail.com-tutor-1796203688014",
-    "scope": "auth_signup",
-    "requestHash": "b42e1853ccf5d207bb5f4e6043264ddcc2d56101c24e3e607d3957a1c3f5e56f",
-    "statusCode": 201,
-    "responseBody": {
-      "success": true,
-      "user": {
-        "userId": "usr_1796203688038",
-        "email": "adil788@gmail.com",
-        "name": "adil adil",
-        "role": "tutor"
-      },
-      "lead": {
-        "id": 1796203688121,
-        "serialNumber": "LD-0007",
-        "fullName": "adil adil",
-        "email": "adil788@gmail.com",
-        "submittedRole": "tutor",
-        "roleConfirmed": true,
-        "durationMinutes": 60,
-        "source": "signup",
-        "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T09:28:08.121Z"
-      },
-      "redirectTo": "/dashboard"
-    },
-    "createdAt": "2026-12-02T09:28:08.034Z",
-    "expiresAt": "2026-12-03T09:28:08.034Z"
-  },
-  {
-    "id": "create_booking:booking-hafizadil5509@gmail.com-04 Dec 2026-06:00 PM",
+    "id": "create_booking:stu-student@qutor.com-08 Dec 2026-08:00 AM-1796619534006",
     "scope": "create_booking",
-    "requestHash": "a9795b75ff22e8c8bc87b6047e9611a6a38d7bb2b1b81c4c7f9ea8b4ab027a78",
+    "requestHash": "1c26b3b45c0c80be451fdffa4aafbc6e79d7d83abd106e6867cdd7b956c71a26",
     "statusCode": 201,
     "responseBody": {
       "success": true,
       "booking": {
-        "id": 1796203142734,
-        "bookingRef": "BK-0001",
-        "studentName": "aaaa",
-        "email": "hafizadil5509@gmail.com",
-        "phone": "11212121",
-        "course": "Quran Reading",
-        "plan": "Free Trial",
-        "date": "04 Dec 2026",
-        "time": "06:00 PM",
-        "durationMinutes": 60,
+        "id": 1796619535231,
+        "bookingRef": "BK-0005",
+        "studentName": "Amina Tariq",
+        "email": "student@qutor.com",
+        "phone": "+44 7700 900123",
+        "course": "Noorani Qaida",
+        "plan": "Monthly Standard (Monthly)",
+        "planId": "plan_monthly_standard",
+        "date": "08 Dec 2026",
+        "time": "08:00 AM",
+        "durationMinutes": 30,
+        "tutorId": "3",
+        "tutorName": "Qari Ibrahim",
+        "studentLevel": "Intermediate",
+        "preferredLanguage": "English",
         "submittedRole": "student",
         "roleConfirmed": true,
         "status": "Confirmed",
-        "createdAt": "2026-12-02T09:19:02.734Z"
+        "creditConsumed": true,
+        "creditPreserved": true,
+        "createdAt": "2026-12-07T04:58:55.232Z"
       },
       "lead": {
-        "id": 1796203142739,
-        "serialNumber": "LD-0005",
-        "fullName": "aaaa",
-        "email": "hafizadil5509@gmail.com",
-        "phoneNumber": "11212121",
+        "id": 1796619535298,
+        "serialNumber": "LD-0010",
+        "fullName": "Amina Tariq",
+        "email": "student@qutor.com",
+        "phoneNumber": "+44 7700 900123",
         "submittedRole": "student",
         "roleConfirmed": true,
-        "course": "Quran Reading",
-        "preferredDate": "04 Dec 2026",
-        "preferredTime": "06:00 PM",
-        "durationMinutes": 60,
+        "course": "Noorani Qaida",
+        "plan": "Monthly Standard (Monthly)",
+        "selectedTutorId": "3",
+        "selectedTutorName": "Qari Ibrahim",
+        "preferredDate": "08 Dec 2026",
+        "preferredTime": "08:00 AM",
+        "durationMinutes": 30,
         "source": "book_trial",
         "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T09:19:02.739Z"
+        "submittedLabel": "07 Dec 2026",
+        "createdAt": "2026-12-07T04:58:55.298Z"
       }
     },
-    "createdAt": "2026-12-02T09:19:02.730Z",
-    "expiresAt": "2026-12-03T09:19:02.730Z"
+    "createdAt": "2026-12-07T04:58:55.100Z",
+    "expiresAt": "2026-12-08T04:58:55.100Z"
   },
   {
-    "id": "auth_signup:signup-hafizadil559@gmail.com-student-1796203090445",
-    "scope": "auth_signup",
-    "requestHash": "18af6c36718ea7045353c4164bb10b5b34b3c4ab84b5a127cf16fa19d91a6979",
+    "id": "create_booking:stu-student@qutor.com-08 Dec 2026-04:00 PM-1796618481692",
+    "scope": "create_booking",
+    "requestHash": "efb781034a8ecfc72c15e66a5dd586e11aa9929d059e1932766852a0293776fd",
     "statusCode": 201,
     "responseBody": {
       "success": true,
-      "user": {
-        "userId": "usr_1796203090475",
-        "email": "hafizadil559@gmail.com",
-        "name": "Hafiz Muhammad Adil",
-        "role": "student"
+      "booking": {
+        "id": 1796618481737,
+        "bookingRef": "BK-0004",
+        "studentName": "Amina Tariq",
+        "email": "student@qutor.com",
+        "phone": "+44 7700 900123",
+        "course": "Tajweed",
+        "plan": "Monthly Standard",
+        "date": "08 Dec 2026",
+        "time": "04:00 PM",
+        "durationMinutes": 45,
+        "tutorId": "2",
+        "tutorName": "Ustadha Maryam",
+        "studentLevel": "Intermediate",
+        "preferredLanguage": "English",
+        "submittedRole": "student",
+        "roleConfirmed": true,
+        "status": "Confirmed",
+        "creditConsumed": true,
+        "creditPreserved": true,
+        "createdAt": "2026-12-07T04:41:21.737Z"
       },
       "lead": {
-        "id": 1796203090557,
-        "serialNumber": "LD-0004",
-        "fullName": "Hafiz Muhammad Adil",
-        "email": "hafizadil559@gmail.com",
+        "id": 1796618481742,
+        "serialNumber": "LD-0009",
+        "fullName": "Amina Tariq",
+        "email": "student@qutor.com",
+        "phoneNumber": "+44 7700 900123",
         "submittedRole": "student",
         "roleConfirmed": true,
         "course": "Tajweed",
-        "preferredTime": "Mon & Wed · 04:00 PM UTC",
-        "durationMinutes": 60,
-        "source": "signup",
+        "selectedTutorId": "2",
+        "selectedTutorName": "Ustadha Maryam",
+        "preferredDate": "08 Dec 2026",
+        "preferredTime": "04:00 PM",
+        "durationMinutes": 45,
+        "source": "book_trial",
         "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T09:18:10.557Z"
-      },
-      "redirectTo": "/dashboard"
+        "submittedLabel": "07 Dec 2026",
+        "createdAt": "2026-12-07T04:41:21.742Z"
+      }
     },
-    "createdAt": "2026-12-02T09:18:10.469Z",
-    "expiresAt": "2026-12-03T09:18:10.469Z"
-  },
-  {
-    "id": "auth_signup:signup-hafizadil909@gmail.com-student-1796191197495",
-    "scope": "auth_signup",
-    "requestHash": "7a93ac5bd81924020f5c7eed4e38ee94b5c5f239d7e90d2ff76a9986da5b4ec4",
-    "statusCode": 201,
-    "responseBody": {
-      "success": true,
-      "user": {
-        "userId": "usr_1796191197710",
-        "email": "hafizadil909@gmail.com",
-        "name": "aaaa aaaa",
-        "role": "student"
-      },
-      "lead": {
-        "id": 1796191197791,
-        "serialNumber": "LD-0003",
-        "fullName": "aaaa aaaa",
-        "email": "hafizadil909@gmail.com",
-        "submittedRole": "student",
-        "roleConfirmed": true,
-        "course": "Tajweed",
-        "selectedTutorId": "1",
-        "selectedTutorName": "Sheikh Ahmed",
-        "preferredTime": "Tue & Thu · 06:00 PM UTC",
-        "durationMinutes": 60,
-        "source": "signup",
-        "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T05:59:57.791Z"
-      },
-      "redirectTo": "/dashboard"
-    },
-    "createdAt": "2026-12-02T05:59:57.706Z",
-    "expiresAt": "2026-12-03T05:59:57.706Z"
-  },
-  {
-    "id": "auth_signup:signup-adilamin374@gmail.com-student-1796190553367",
-    "scope": "auth_signup",
-    "requestHash": "2261a4dd8ce409c4db4d6eda26db1ed0dd3409cc6d4ed86b04608046fbd14a0f",
-    "statusCode": 201,
-    "responseBody": {
-      "success": true,
-      "user": {
-        "userId": "usr_1796190553533",
-        "email": "adilamin374@gmail.com",
-        "name": "Hafiz Muhammad Adil",
-        "role": "student"
-      },
-      "lead": {
-        "id": 1796190553608,
-        "serialNumber": "LD-0001",
-        "fullName": "Hafiz Muhammad Adil",
-        "email": "adilamin374@gmail.com",
-        "submittedRole": "student",
-        "roleConfirmed": true,
-        "course": "Tajweed",
-        "preferredTime": "Mon & Wed · 04:00 PM UTC",
-        "durationMinutes": 60,
-        "source": "signup",
-        "status": "New",
-        "submittedLabel": "02 Dec 2026",
-        "createdAt": "2026-12-02T05:49:13.608Z"
-      },
-      "redirectTo": "/dashboard"
-    },
-    "createdAt": "2026-12-02T05:49:13.528Z",
-    "expiresAt": "2026-12-03T05:49:13.528Z"
+    "createdAt": "2026-12-07T04:41:21.718Z",
+    "expiresAt": "2026-12-08T04:41:21.718Z"
   }
 ]

@@ -53,24 +53,54 @@ export function StudentPortal({
     // Tutor search & booking state
     const [tutorSearch, setTutorSearch] = useState("");
     const [tutorCourseFilter, setTutorCourseFilter] = useState("All");
+    const upcomingDateChoices = useMemo(() => {
+        return Array.from({ length: 10 }, (_, idx) => {
+            const d = new Date();
+            d.setDate(d.getDate() + idx + 1);
+            return formatAbbreviatedDate(d);
+        });
+    }, []);
+
+    const occupiedStudentSlots = useMemo(() => {
+        const set = new Set<string>();
+        for (const b of data.bookings ?? []) {
+            if (b.status === "Confirmed" || b.status === "Rescheduled") {
+                set.add(`${b.date}__${b.time}`);
+            }
+        }
+        return set;
+    }, [data.bookings]);
+
+    const firstOpenSlot = useMemo(() => {
+        for (const d of upcomingDateChoices) {
+            for (const slot of CLASS_TIME_SLOTS) {
+                if (!occupiedStudentSlots.has(`${d}__${slot}`)) {
+                    return { date: d, time: slot };
+                }
+            }
+        }
+        return { date: upcomingDateChoices[0], time: CLASS_TIME_SLOTS[5] };
+    }, [upcomingDateChoices, occupiedStudentSlots]);
+
     const [bookingCourse, setBookingCourse] = useState(
         data.schedule?.course && data.schedule.course !== "Not Assigned"
             ? data.schedule.course
             : "Tajweed"
     );
+    const [bookingPlanId, setBookingPlanId] = useState(
+        data.activeSubscription?.planId ?? "Free Trial"
+    );
     const [bookingTutorId, setBookingTutorId] = useState("auto");
-    const [bookingDate, setBookingDate] = useState(() => {
-        const d = new Date();
-        d.setDate(d.getDate() + 1);
-        return formatAbbreviatedDate(d);
-    });
-    const [bookingTime, setBookingTime] = useState<string>(CLASS_TIME_SLOTS[5]);
-    const [bookingDuration, setBookingDuration] = useState(45);
+    const [bookingDate, setBookingDate] = useState(() => firstOpenSlot.date);
+    const [bookingTime, setBookingTime] = useState<string>(() => firstOpenSlot.time);
+    const [bookingDuration, setBookingDuration] = useState(
+        data.schedule?.durationMinutes ?? 45
+    );
 
     // Reschedule modal state
     const [rescheduleId, setRescheduleId] = useState<number | null>(null);
     const [rescheduleDate, setRescheduleDate] = useState(bookingDate);
-    const [rescheduleTime, setRescheduleTime] = useState<string>(CLASS_TIME_SLOTS[5]);
+    const [rescheduleTime, setRescheduleTime] = useState<string>(bookingTime);
 
     // Payment checkout state
     const [selectedPlanId, setSelectedPlanId] = useState(
@@ -116,19 +146,19 @@ export function StudentPortal({
         });
     }, [data.availableTutors, tutorSearch, tutorCourseFilter]);
 
-    const upcomingDateChoices = useMemo(() => {
-        return Array.from({ length: 10 }, (_, idx) => {
-            const d = new Date();
-            d.setDate(d.getDate() + idx + 1);
-            return formatAbbreviatedDate(d);
-        });
-    }, []);
+    const selectedBookingPlan = useMemo(
+        () => (data.plans ?? []).find((p) => p.id === bookingPlanId) ?? null,
+        [data.plans, bookingPlanId]
+    );
 
     const handleBookClass = async (e: React.FormEvent) => {
         e.preventDefault();
         setBusy(true);
         setError(null);
         setFeedback(null);
+        const resolvedPlanLabel = selectedBookingPlan
+            ? `${selectedBookingPlan.name} (${selectedBookingPlan.cadence})`
+            : data.activeSubscription?.planName ?? "Free Trial";
         try {
             const res = await fetchWithTimeout("/api/bookings", {
                 method: "POST",
@@ -141,7 +171,8 @@ export function StudentPortal({
                     email: data.user.email,
                     phone: profileForm.phoneNumber || "+923000000000",
                     course: bookingCourse,
-                    plan: data.activeSubscription?.planName ?? "Free Trial",
+                    plan: resolvedPlanLabel,
+                    ...(selectedBookingPlan ? { planId: selectedBookingPlan.id } : {}),
                     date: bookingDate,
                     time: bookingTime,
                     tutorId: bookingTutorId,
@@ -637,6 +668,27 @@ export function StudentPortal({
                         </div>
 
                         <div>
+                            <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Plan</label>
+                            <select
+                                value={bookingPlanId}
+                                onChange={(e) => {
+                                    const nextId = e.target.value;
+                                    setBookingPlanId(nextId);
+                                    const matched = (data.plans ?? []).find((p) => p.id === nextId);
+                                    if (matched) setBookingDuration(matched.sessionDurationMinutes);
+                                }}
+                                className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm"
+                            >
+                                <option value="Free Trial">Free Trial</option>
+                                {(data.plans ?? []).map((p) => (
+                                    <option key={p.id} value={p.id}>
+                                        {p.name} ({p.cadence} · ${p.price})
+                                    </option>
+                                ))}
+                            </select>
+                        </div>
+
+                        <div>
                             <label className="block text-xs font-semibold text-slate-500 uppercase mb-1">Tutor Assignment</label>
                             <select
                                 value={bookingTutorId}
@@ -672,9 +724,14 @@ export function StudentPortal({
                                     onChange={(e) => setBookingTime(e.target.value)}
                                     className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 px-3 py-2.5 text-sm"
                                 >
-                                    {CLASS_TIME_SLOTS.map((slot) => (
-                                        <option key={slot} value={slot}>{slot}</option>
-                                    ))}
+                                    {CLASS_TIME_SLOTS.map((slot) => {
+                                        const isTaken = occupiedStudentSlots.has(`${bookingDate}__${slot}`);
+                                        return (
+                                            <option key={slot} value={slot}>
+                                                {slot}{isTaken ? " (Already Booked)" : ""}
+                                            </option>
+                                        );
+                                    })}
                                 </select>
                             </div>
                         </div>

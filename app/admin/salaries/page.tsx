@@ -179,29 +179,29 @@ export default function AdminSalariesPage() {
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-slate-100/80 dark:bg-slate-800 text-xs uppercase text-slate-600 dark:text-slate-300">
+                        <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border text-xs uppercase text-slate-600 dark:text-slate-300">
                             <tr>
-                                <th className="py-3.5 pl-6 pr-4">Tutor &amp; Status</th>
-                                <th className="py-3.5 px-4">Rate Mode</th>
-                                <th className="py-3.5 px-4">Verified Classes &amp; Hours</th>
-                                <th className="py-3.5 px-4">Weekly / Monthly Gross</th>
-                                <th className="py-3.5 px-4">Deductions</th>
-                                <th className="py-3.5 px-4">Net Payable</th>
-                                <th className="py-3.5 pl-4 pr-6 text-right">Actions &amp; Discipline</th>
+                                <th className="py-4 pl-6 pr-4">Tutor &amp; Status</th>
+                                <th className="py-4 px-4">Rate Mode</th>
+                                <th className="py-4 px-4 text-right">Verified Classes &amp; Hours</th>
+                                <th className="py-4 px-4 text-right">Weekly / Monthly Gross</th>
+                                <th className="py-4 px-4 text-right">Deductions</th>
+                                <th className="py-4 px-4 text-right">Net Payable</th>
+                                <th className="py-4 pl-4 pr-6 text-right">Actions &amp; Discipline</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
                             {calculations.map((c) => (
-                                <tr key={c.tutorId}>
-                                    <td className="py-4 pl-6 pr-4">
-                                        <div className="font-bold">{c.name}</div>
+                                <tr key={c.tutorId} className="hover:bg-emerald-50/35 dark:hover:bg-slate-800/40 transition-colors">
+                                    <td className="py-5 pl-6 pr-4">
+                                        <div className="font-bold text-slate-900 dark:text-white">{c.name}</div>
                                         <div className="flex items-center gap-2 mt-1">
                                             <StatusChip status={c.status} />
                                             <span className="text-[11px] text-slate-500">Warnings: {c.warningCount}</span>
                                         </div>
                                     </td>
-                                    <td className="py-4 px-4 text-xs">
-                                        <div className="font-semibold">
+                                    <td className="py-5 px-4 text-xs">
+                                        <div className="font-semibold tabular-nums">
                                             {c.rateMode === "per_class"
                                                 ? `$${c.perClassRate}/class`
                                                 : `$${c.hourlyRate}/hr`}
@@ -214,22 +214,22 @@ export default function AdminSalariesPage() {
                                             Switch to {c.rateMode === "hourly" ? "Per-Class" : "Hourly"}
                                         </button>
                                     </td>
-                                    <td className="py-4 px-4 text-xs tabular-nums">
+                                    <td className="py-5 px-4 text-right text-xs tabular-nums">
                                         <div>{c.verifiedCompletedClasses} completed</div>
                                         <div className="text-slate-500">
                                             W: {c.weeklyHours}h · M: {c.monthlyHours}h
                                         </div>
                                     </td>
-                                    <td className="py-4 px-4 text-xs font-semibold tabular-nums">
+                                    <td className="py-5 px-4 text-right text-xs font-semibold tabular-nums">
                                         ${c.weeklySalaryGross.toFixed(2)} / ${c.monthlySalaryGross.toFixed(2)}
                                     </td>
-                                    <td className="py-4 px-4 text-xs font-bold text-rose-600 tabular-nums">
+                                    <td className="py-5 px-4 text-right text-xs font-bold text-rose-600 tabular-nums">
                                         -${c.totalDeductions.toFixed(2)}
                                     </td>
-                                    <td className="py-4 px-4 font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                    <td className="py-5 px-4 text-right font-extrabold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                         ${c.netMonthlySalary.toFixed(2)}
                                     </td>
-                                    <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
+                                    <td className="py-5 pl-4 pr-6 text-right whitespace-nowrap">
                                         <div className="inline-flex flex-wrap gap-1 justify-end">
                                             <button
                                                 type="button"

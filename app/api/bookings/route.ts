@@ -8,13 +8,33 @@ import {
     listBookings,
     listBookingsForStudent,
     listBookingsForTutor,
+    listBusySlotSummaries,
 } from '@/lib/services/communicationService';
 import { findTutorByEmail, listPublicTutors } from '@/lib/services/tutorService';
 import { optionalTrimmedString } from '@/lib/validators/common';
 import { validateCreateBooking } from '@/lib/validators/communicationValidator';
 
-export async function GET() {
+export async function GET(request: Request) {
     try {
+        const { searchParams } = new URL(request.url);
+        if (searchParams.get('availability') === '1') {
+            const session = await getServerSession();
+            const busySlots = await listBusySlotSummaries();
+            const myBookings =
+                session?.role === 'student'
+                    ? await listBookingsForStudent(session.email)
+                    : [];
+            const myBusySlots = myBookings
+                .filter((b) => b.status === 'Confirmed' || b.status === 'Rescheduled')
+                .map((b) => ({
+                    date: b.date,
+                    time: b.time,
+                    bookingRef: b.bookingRef,
+                }));
+
+            return NextResponse.json({ busySlots, myBusySlots });
+        }
+
         const session = await requireSession();
         if (session.role === 'admin') {
             const bookings = await listBookings();
@@ -59,8 +79,14 @@ export async function POST(request: Request) {
 
         if (input.tutorId && input.tutorId !== 'auto' && !input.tutorName) {
             const tutors = await listPublicTutors();
-            const match = tutors.find((t) => String(t.id) === input.tutorId);
+            const match = tutors.find(
+                (t) =>
+                    String(t.id) === input.tutorId ||
+                    t.serialNumber?.toLowerCase() === input.tutorId!.toLowerCase() ||
+                    t.name.toLowerCase() === input.tutorId!.toLowerCase()
+            );
             if (match) {
+                input.tutorId = String(match.id);
                 input.tutorName = match.name;
             }
         }

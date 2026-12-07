@@ -14,10 +14,13 @@ Copy `.env.example` to `.env.local` and configure:
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 AUTH_SECRET=<64-char-random-hex-secret>
 
-# Optional PostgreSQL / Supabase connection for SQL migrations
-DATABASE_URL=
+# Supabase backend persistence
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
+SUPABASE_SECRET_KEY=
+
+# Optional PostgreSQL connection string for SQL migrations
+DATABASE_URL=
 
 # Optional Brevo email onboarding/notifications
 BREVO_API_KEY=
@@ -37,8 +40,12 @@ Open `http://localhost:3000`.
 - **Tutor**: `ahmed@qutor.com` / `Tutor@1234`
 - **Admin**: `admin@qutor.com` / `Admin@1234`
 
-## 4. Database Migration Instructions (PostgreSQL / Supabase)
-All versioned SQL migrations live in `db/migrations/`:
+## 4. Database Setup & Migrations (Supabase / PostgreSQL)
+1. Run `db/supabase_setup.sql` once in your **Supabase Dashboard -> SQL Editor -> New Query -> Run** to create all 23 backend tables with RLS and UTC triggers.
+2. Add your `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` (from Supabase Project Settings -> API Keys) to `.env.local`.
+3. Verify connectivity at `GET /api/health/supabase` or in `/admin/audit`, where you can also trigger **Sync Local Data to Supabase** (`POST /api/admin/supabase-sync`).
+
+Versioned relational SQL migrations also live in `db/migrations/`:
 1. `0001_extensions_and_utc.sql` — Extensions & UTC timestamp trigger.
 2. `0002_core_relational_schema.sql` — Users, Tutors, Students, Leads, Sessions, Idempotency, Email DLQ.
 3. `0003_indexes_views_and_rls.sql` — Partial/cursor indexes, `security_invoker` views, and RLS isolation policies.

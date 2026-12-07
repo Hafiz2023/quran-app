@@ -1,5 +1,6 @@
 import { promises as fs } from 'fs';
 import path from 'path';
+import { getSupabaseAdminClient } from '@/lib/supabase/admin';
 
 export interface GatewayConfig {
     enabled: boolean;
@@ -73,22 +74,77 @@ const DEFAULT_SETTINGS: PlatformSettings = {
 };
 
 const SETTINGS_FILE = path.join(process.cwd(), 'data', 'settings.json');
+const SETTINGS_KEY = 'platform_settings';
 
-export async function getPlatformSettings(): Promise<PlatformSettings> {
+function mergeSettings(parsed?: Partial<PlatformSettings> | null): PlatformSettings {
+    return {
+        ...DEFAULT_SETTINGS,
+        ...(parsed ?? {}),
+        gateways: {
+            ...DEFAULT_SETTINGS.gateways,
+            ...(parsed?.gateways ?? {}),
+        },
+    };
+}
+
+async function readLocalSettings(): Promise<PlatformSettings> {
     try {
         const raw = await fs.readFile(SETTINGS_FILE, 'utf8');
         const parsed = JSON.parse(raw) as Partial<PlatformSettings>;
-        return {
-            ...DEFAULT_SETTINGS,
-            ...parsed,
-            gateways: {
-                ...DEFAULT_SETTINGS.gateways,
-                ...(parsed.gateways ?? {}),
-            },
-        };
+        return mergeSettings(parsed);
     } catch {
+        return DEFAULT_SETTINGS;
+    }
+}
+
+async function writeLocalSettings(next: PlatformSettings, ignoreReadOnly = false): Promise<void> {
+    try {
         await fs.mkdir(path.dirname(SETTINGS_FILE), { recursive: true });
-        await fs.writeFile(SETTINGS_FILE, JSON.stringify(DEFAULT_SETTINGS, null, 2), 'utf8');
+        const tmp = `${SETTINGS_FILE}.tmp`;
+        await fs.writeFile(tmp, JSON.stringify(next, null, 2), 'utf8');
+        await fs.rename(tmp, SETTINGS_FILE);
+    } catch (error) {
+        if (!ignoreReadOnly) throw error;
+    }
+}
+
+export async function getPlatformSettings(): Promise<PlatformSettings> {
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+        try {
+            const { data, error } = await supabase
+                .from('platform_settings')
+                .select('value')
+                .eq('key', SETTINGS_KEY)
+                .maybeSingle();
+
+            if (!error && data?.value && typeof data.value === 'object') {
+                return mergeSettings(data.value as Partial<PlatformSettings>);
+            }
+
+            if (!error && !data) {
+                const seeded = await readLocalSettings();
+                await supabase.from('platform_settings').upsert(
+                    {
+                        key: SETTINGS_KEY,
+                        value: seeded,
+                        updated_by: 'system-auto-seed',
+                        updated_at: new Date().toISOString(),
+                    },
+                    { onConflict: 'key' }
+                );
+                return seeded;
+            }
+        } catch (error) {
+            console.warn('[SettingsService] Falling back to local settings.json:', error);
+        }
+    }
+
+    try {
+        const raw = await fs.readFile(SETTINGS_FILE, 'utf8');
+        return mergeSettings(JSON.parse(raw) as Partial<PlatformSettings>);
+    } catch {
+        await writeLocalSettings(DEFAULT_SETTINGS, true);
         return DEFAULT_SETTINGS;
     }
 }
@@ -104,12 +160,32 @@ export async function updatePlatformSettings(
             ...current.gateways,
             ...(updates.gateways ?? {}),
         },
-        id: 'platform_settings',
+        id: SETTINGS_KEY,
         updatedAt: new Date().toISOString(),
     };
-    await fs.mkdir(path.dirname(SETTINGS_FILE), { recursive: true });
-    const tmp = `${SETTINGS_FILE}.tmp`;
-    await fs.writeFile(tmp, JSON.stringify(next, null, 2), 'utf8');
-    await fs.rename(tmp, SETTINGS_FILE);
+
+    const supabase = getSupabaseAdminClient();
+    if (supabase) {
+        try {
+            const { error } = await supabase.from('platform_settings').upsert(
+                {
+                    key: SETTINGS_KEY,
+                    value: next,
+                    updated_by: 'admin',
+                    updated_at: next.updatedAt,
+                },
+                { onConflict: 'key' }
+            );
+            if (error) {
+                throw new Error(error.message);
+            }
+            await writeLocalSettings(next, true);
+            return next;
+        } catch (error) {
+            console.warn('[SettingsService] Failed to write Supabase settings, falling back to local:', error);
+        }
+    }
+
+    await writeLocalSettings(next, false);
     return next;
 }

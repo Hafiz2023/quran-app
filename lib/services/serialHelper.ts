@@ -1,6 +1,6 @@
 export function generateNextSerial(
     items: Array<{ serialNumber?: string }>,
-    prefix: 'ST' | 'TU' | 'BK' | 'LD' | 'RCP' | 'PAY'
+    prefix: 'ST' | 'TU' | 'BK' | 'LD' | 'RCP' | 'PAY' | 'VCH'
 ): string {
     const tag = `${prefix}-`;
     const maxSerial = items.reduce((max, item) => {

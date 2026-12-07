@@ -1,19 +1,37 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CheckCircle2, RefreshCw, Search } from "lucide-react";
+import { CalendarCheck, CheckCircle2, RefreshCw, UserX } from "lucide-react";
+import { SortableHeader } from "@/components/admin/SortableHeader";
 import { StatusChip } from "@/components/admin/StatusChip";
+import { TableSearchBar } from "@/components/admin/TableSearchBar";
+import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
 import type { BookingRecord } from "@/lib/services/communicationService";
 import type { ReplacementHistoryRecord } from "@/lib/services/replacementService";
 import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
+import { compareValues, toggleSortState, type SortState } from "@/lib/utils/tableSort";
+
+type BookingStatusTab =
+    | "All"
+    | "Confirmed"
+    | "Completed"
+    | "Student Absent"
+    | "Tutor Absent"
+    | "Needs Reschedule"
+    | "Cancelled";
+type BookingSortKey = "studentName" | "date" | "status" | "durationMinutes";
 
 export default function AdminBookingsPage() {
     const [bookings, setBookings] = useState<BookingRecord[]>([]);
     const [replacements, setReplacements] = useState<ReplacementHistoryRecord[]>([]);
     const [loading, setLoading] = useState(true);
-    const [statusFilter, setStatusFilter] = useState("All");
+    const [statusFilter, setStatusFilter] = useState<BookingStatusTab>("All");
     const [search, setSearch] = useState("");
+    const [sortState, setSortState] = useState<SortState<BookingSortKey>>({
+        key: "date",
+        direction: "desc",
+    });
     const [feedback, setFeedback] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
@@ -42,8 +60,45 @@ export default function AdminBookingsPage() {
         void loadAll();
     }, [loadAll]);
 
+    const bookingTabs = useMemo(
+        () => [
+            { id: "All" as const, label: "All Bookings", count: bookings.length },
+            {
+                id: "Confirmed" as const,
+                label: "Confirmed",
+                count: bookings.filter((b) => b.status === "Confirmed").length,
+            },
+            {
+                id: "Completed" as const,
+                label: "Completed",
+                count: bookings.filter((b) => b.status === "Completed").length,
+            },
+            {
+                id: "Student Absent" as const,
+                label: "Student Absent",
+                count: bookings.filter((b) => b.status === "Student Absent").length,
+            },
+            {
+                id: "Tutor Absent" as const,
+                label: "Tutor Absent",
+                count: bookings.filter((b) => b.status === "Tutor Absent").length,
+            },
+            {
+                id: "Needs Reschedule" as const,
+                label: "Needs Reschedule",
+                count: bookings.filter((b) => b.status === "Needs Reschedule").length,
+            },
+            {
+                id: "Cancelled" as const,
+                label: "Cancelled",
+                count: bookings.filter((b) => b.status === "Cancelled").length,
+            },
+        ],
+        [bookings]
+    );
+
     const visibleBookings = useMemo(() => {
-        return bookings.filter((b) => {
+        const filtered = bookings.filter((b) => {
             if (statusFilter !== "All" && b.status !== statusFilter) return false;
             if (search.trim()) {
                 const q = search.toLowerCase().trim();
@@ -57,7 +112,10 @@ export default function AdminBookingsPage() {
             }
             return true;
         });
-    }, [bookings, statusFilter, search]);
+        return [...filtered].sort((a, b) =>
+            compareValues(a[sortState.key], b[sortState.key], sortState.direction)
+        );
+    }, [bookings, statusFilter, search, sortState]);
 
     const handleMarkAttendance = async (
         bookingId: number,
@@ -140,98 +198,138 @@ export default function AdminBookingsPage() {
                 </div>
             )}
 
-            <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 p-4 flex flex-col sm:flex-row gap-3">
-                <div className="relative flex-1">
-                    <Search size={16} className="absolute left-3 top-3 text-slate-400" />
-                    <input
-                        type="text"
+            <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <TableSearchBar
                         value={search}
-                        onChange={(e) => setSearch(e.target.value)}
-                        placeholder="Search by booking ref, student, tutor, or course..."
-                        className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 text-sm"
+                        onChange={setSearch}
+                        placeholder="Search booking ref, student, tutor, or course..."
                     />
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                        Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{visibleBookings.length}</span> of{" "}
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{bookings.length}</span> bookings
+                    </div>
                 </div>
-                <select
-                    value={statusFilter}
-                    onChange={(e) => setStatusFilter(e.target.value)}
-                    className="px-3 py-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-800 text-sm"
-                >
-                    <option value="All">All Statuses ({bookings.length})</option>
-                    <option value="Confirmed">Confirmed</option>
-                    <option value="Completed">Completed</option>
-                    <option value="Student Absent">Student Absent</option>
-                    <option value="Tutor Absent">Tutor Absent</option>
-                    <option value="Needs Reschedule">Needs Reschedule</option>
-                    <option value="Cancelled">Cancelled</option>
-                </select>
+                <UnderlineTabs
+                    tabs={bookingTabs}
+                    activeTab={statusFilter}
+                    onChange={setStatusFilter}
+                />
             </div>
 
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200/80 dark:border-slate-800 overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-slate-100/80 dark:bg-slate-800 text-xs uppercase text-slate-600 dark:text-slate-300">
+                        <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border text-xs uppercase text-slate-600 dark:text-slate-300">
                             <tr>
-                                <th className="py-3.5 pl-6 pr-4">Booking</th>
-                                <th className="py-3.5 px-4">Student</th>
-                                <th className="py-3.5 px-4">Tutor</th>
-                                <th className="py-3.5 px-4">Date &amp; Time</th>
-                                <th className="py-3.5 px-4">Status</th>
-                                <th className="py-3.5 pl-4 pr-6 text-right">Controls</th>
+                                <th className="py-4 pl-6 pr-4">Booking</th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Student"
+                                        active={sortState.key === "studentName"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "studentName"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">Tutor</th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Date & Time"
+                                        active={sortState.key === "date"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "date"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4 text-right">
+                                    <SortableHeader
+                                        label="Duration"
+                                        align="right"
+                                        active={sortState.key === "durationMinutes"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "durationMinutes"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Status"
+                                        active={sortState.key === "status"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "status"))}
+                                    />
+                                </th>
+                                <th className="py-4 pl-4 pr-6 text-right">Controls</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {visibleBookings.map((b) => (
-                                <tr key={b.id}>
-                                    <td className="py-4 pl-6 pr-4">
-                                        <div className="font-mono font-bold text-xs">{b.bookingRef}</div>
-                                        <div className="text-xs text-slate-500">{b.course}</div>
-                                    </td>
-                                    <td className="py-4 px-4">
-                                        <div className="font-semibold">{b.studentName}</div>
-                                        <div className="text-xs text-slate-500">{b.email}</div>
-                                    </td>
-                                    <td className="py-4 px-4 text-xs">
-                                        <div className="font-semibold">{b.tutorName || "Unassigned"}</div>
-                                        {b.originalTutorName && (
-                                            <div className="text-amber-600">Replaced: {b.originalTutorName}</div>
-                                        )}
-                                    </td>
-                                    <td className="py-4 px-4 text-xs whitespace-nowrap">
-                                        {b.date} · {b.time} ({b.durationMinutes}m)
-                                    </td>
-                                    <td className="py-4 px-4">
-                                        <StatusChip status={b.status} />
-                                    </td>
-                                    <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
-                                        <div className="inline-flex flex-wrap gap-1.5 justify-end">
-                                            <button
-                                                type="button"
-                                                disabled={busyId === b.id}
-                                                onClick={() => void handleMarkAttendance(b.id, "Completed")}
-                                                className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
-                                            >
-                                                Complete
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={busyId === b.id}
-                                                onClick={() => void handleMarkAttendance(b.id, "Tutor Absent")}
-                                                className="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 cursor-pointer"
-                                            >
-                                                Tutor Absent
-                                            </button>
-                                            <button
-                                                type="button"
-                                                disabled={busyId === b.id}
-                                                onClick={() => void handleSmartReplace(b.id)}
-                                                className="px-2.5 py-1 rounded-lg border border-amber-300 text-amber-700 dark:text-amber-300 text-xs font-bold hover:bg-amber-50 cursor-pointer"
-                                            >
-                                                Auto-Replace
-                                            </button>
-                                        </div>
+                            {visibleBookings.length === 0 ? (
+                                <tr>
+                                    <td colSpan={7} className="py-10 text-center text-slate-500">
+                                        No bookings match the current filter.
                                     </td>
                                 </tr>
-                            ))}
+                            ) : (
+                                visibleBookings.map((b) => (
+                                    <tr key={b.id} className="hover:bg-emerald-50/35 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td className="py-5 pl-6 pr-4">
+                                            <div className="font-mono font-bold text-xs text-slate-900 dark:text-white">{b.bookingRef}</div>
+                                            <div className="text-xs text-slate-500">{b.course}</div>
+                                        </td>
+                                        <td className="py-5 px-4">
+                                            <div className="font-bold text-slate-900 dark:text-white">{b.studentName}</div>
+                                            <div className="text-xs text-slate-500">{b.email}</div>
+                                        </td>
+                                        <td className="py-5 px-4 text-xs">
+                                            <div className="font-semibold text-slate-800 dark:text-slate-200">{b.tutorName || "Unassigned"}</div>
+                                            {b.originalTutorName && (
+                                                <div className="text-amber-600">Replaced: {b.originalTutorName}</div>
+                                            )}
+                                        </td>
+                                        <td className="py-5 px-4 text-xs whitespace-nowrap text-slate-600 dark:text-slate-300">
+                                            {formatAbbreviatedDate(b.date)} · {b.time}
+                                        </td>
+                                        <td className="py-5 px-4 text-right font-semibold tabular-nums text-xs">
+                                            {b.durationMinutes}m
+                                        </td>
+                                        <td className="py-5 px-4">
+                                            <StatusChip status={b.status} />
+                                        </td>
+                                        <td className="py-5 pl-4 pr-6 text-right whitespace-nowrap">
+                                            <div className="inline-flex items-center gap-1 justify-end">
+                                                <button
+                                                    type="button"
+                                                    disabled={busyId === b.id}
+                                                    onClick={() => void handleMarkAttendance(b.id, "Completed")}
+                                                    title="Mark Completed"
+                                                    aria-label={`Mark ${b.bookingRef} completed`}
+                                                    className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <CheckCircle2 size={17} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={busyId === b.id}
+                                                    onClick={() => void handleMarkAttendance(b.id, "Tutor Absent")}
+                                                    title="Mark Tutor Absent"
+                                                    aria-label={`Mark tutor absent for ${b.bookingRef}`}
+                                                    className="p-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <UserX size={17} />
+                                                </button>
+                                                <button
+                                                    type="button"
+                                                    disabled={busyId === b.id}
+                                                    onClick={() => void handleSmartReplace(b.id)}
+                                                    title="Auto-Replace Tutor"
+                                                    aria-label={`Auto-replace tutor for ${b.bookingRef}`}
+                                                    className="p-2 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <RefreshCw size={17} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))
+                            )}
                         </tbody>
                     </table>
                 </div>

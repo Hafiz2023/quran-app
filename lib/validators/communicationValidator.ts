@@ -23,6 +23,7 @@ export interface CreateBookingInput {
     phone: string;
     course: string;
     plan: string;
+    planId?: string;
     date: string;
     time: string;
     tutorId?: string;
@@ -74,6 +75,7 @@ export function validateCreateBooking(payload: Record<string, unknown>): CreateB
         phone: requireTrimmedString(payload.phone, 'phone', { min: 5, max: 30 }),
         course: optionalTrimmedString(payload.course, 'course', 80) ?? 'Quran Reading',
         plan: optionalTrimmedString(payload.plan, 'plan', 80) ?? 'Free Trial',
+        planId: optionalTrimmedString(payload.planId, 'planId', 80),
         date: requireTrimmedString(payload.date, 'date', { min: 4, max: 40 }),
         time: requireTrimmedString(payload.time, 'time', { min: 2, max: 40 }),
         tutorId: optionalTrimmedString(payload.tutorId, 'tutorId', 60),

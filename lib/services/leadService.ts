@@ -21,6 +21,7 @@ export interface LeadRecord {
     submittedRole: LeadRole;
     roleConfirmed: true;
     course?: string;
+    plan?: string;
     selectedTutorId?: string;
     selectedTutorName?: string;
     preferredDate?: string;
@@ -93,6 +94,7 @@ export async function createLead(
         submittedRole: input.submittedRole,
         roleConfirmed: true,
         ...(input.course ? { course: input.course } : {}),
+        ...(input.plan ? { plan: input.plan } : {}),
         ...(input.selectedTutorId ? { selectedTutorId: input.selectedTutorId } : {}),
         ...(input.selectedTutorName ? { selectedTutorName: input.selectedTutorName } : {}),
         ...(input.preferredDate ? { preferredDate: input.preferredDate } : {}),

@@ -31,6 +31,12 @@ import {
 } from '../lib/services/bookService';
 import { validatePdfUpload } from '../lib/services/uploadService';
 import { listTutors } from '../lib/services/tutorService';
+import {
+    buildFeeVoucherPreview,
+    issueFeeVoucher,
+    updateFeeVoucher,
+} from '../lib/services/feeVoucherService';
+import { findStudentByEmail } from '../lib/services/studentService';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const FILES_TO_BACKUP = [
@@ -40,6 +46,7 @@ const FILES_TO_BACKUP = [
     'tutors.json',
     'subscriptions.json',
     'payments.json',
+    'fee_vouchers.json',
     'replacement_history.json',
     'salary_deductions.json',
     'salary_disputes.json',
@@ -47,6 +54,7 @@ const FILES_TO_BACKUP = [
     'audit_logs.json',
     'books.json',
     'book_activity.json',
+    'idempotency.json',
 ];
 
 const snapshots = new Map<string, string | null>();
@@ -298,5 +306,61 @@ describe('Online Quran Academy Core System', () => {
             userRole: 'student',
         });
         assert.equal(paidCheckSubscribed.allowed, true);
+    });
+
+    it('syncs plan, normalized course, and tutor serial/auto assignment when creating a booking', async () => {
+        const email = `sync.student.${Date.now()}@qutor.com`;
+        const { booking, lead } = await createBooking({
+            studentName: 'Synced Student',
+            email,
+            phone: '+923004445566',
+            course: 'Noorani Qaida (Beginner)',
+            plan: 'standard',
+            planId: 'plan_monthly_standard',
+            date: '28 Dec 2026',
+            time: '06:00 PM',
+            tutorId: 'TU-0002',
+            durationMinutes: 45,
+            submittedRole: 'student',
+            roleConfirmed: true,
+        });
+
+        assert.equal(booking.course, 'Noorani Qaida');
+        assert.equal(booking.planId, 'plan_monthly_standard');
+        assert.equal(booking.plan, 'Monthly Standard (Monthly)');
+        assert.equal(booking.tutorId, '2');
+        assert.equal(booking.tutorName, 'Ustadha Maryam');
+        assert.equal(lead.course, 'Noorani Qaida');
+        assert.equal(lead.plan, 'Monthly Standard (Monthly)');
+    });
+
+    it('auto-calculates monthly tutor hours and fee voucher balances for a selected student', async () => {
+        const student = await findStudentByEmail('student@qutor.com');
+        assert.ok(student);
+
+        const preview = await buildFeeVoucherPreview(String(student.id), '2026-12');
+        assert.equal(preview.studentName, student.name);
+        assert.ok(preview.tutorBreakdown.length >= 1);
+        assert.ok(preview.totalHours > 0);
+        assert.ok(preview.recommendedTotalFee > 0);
+
+        const issued = await issueFeeVoucher(
+            {
+                studentId: String(student.id),
+                billingMonth: '2026-12',
+                totalFee: 100,
+                submittedFee: 40,
+                signatureName: 'Principal Admin',
+            },
+            { email: 'admin@qutor.com', name: 'Master Admin' }
+        );
+        assert.equal(issued.pendingFee, 60);
+        assert.equal(issued.status, 'Partial');
+        assert.equal(issued.signatureName, 'Principal Admin');
+
+        const paid = await updateFeeVoucher(issued.id, { action: 'mark_paid' }, 'admin@qutor.com');
+        assert.equal(paid.pendingFee, 0);
+        assert.equal(paid.submittedFee, 100);
+        assert.equal(paid.status, 'Paid');
     });
 });

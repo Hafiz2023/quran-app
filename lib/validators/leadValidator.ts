@@ -23,6 +23,7 @@ export interface CreateLeadInput {
     submittedRole: LeadRole;
     roleConfirmed: true;
     course?: string;
+    plan?: string;
     selectedTutorId?: string;
     selectedTutorName?: string;
     preferredDate?: string;
@@ -63,6 +64,7 @@ export function validateCreateLead(payload: Record<string, unknown>): CreateLead
         submittedRole: rawRole,
         roleConfirmed: true,
         course: optionalTrimmedString(payload.course, 'course', 80),
+        plan: optionalTrimmedString(payload.plan, 'plan', 80),
         selectedTutorId: optionalTrimmedString(payload.selectedTutorId ?? payload.tutorId, 'selectedTutorId', 60),
         selectedTutorName: optionalTrimmedString(payload.selectedTutorName ?? payload.tutorName, 'selectedTutorName', 120),
         preferredDate: optionalTrimmedString(payload.preferredDate ?? payload.date, 'preferredDate', 40),

@@ -225,12 +225,12 @@ export default function AdminPlansPage() {
                     <table className="w-full text-left border-collapse text-sm">
                         <thead className="bg-slate-100/80 dark:bg-slate-800 text-xs uppercase text-slate-600 dark:text-slate-300">
                             <tr>
-                                <th className="py-3.5 pl-6 pr-4">Student</th>
-                                <th className="py-3.5 px-4">Course &amp; Level</th>
-                                <th className="py-3.5 px-4">Weekly Classes</th>
-                                <th className="py-3.5 px-4">Remaining Credits</th>
-                                <th className="py-3.5 px-4">Progress</th>
-                                <th className="py-3.5 pl-4 pr-6">Active Subscription</th>
+                                <th className="py-4 pl-6 pr-4">Student</th>
+                                <th className="py-4 px-4">Course &amp; Level</th>
+                                <th className="py-4 px-4 text-right">Weekly Classes</th>
+                                <th className="py-4 px-4 text-right">Remaining Credits</th>
+                                <th className="py-4 px-4">Progress</th>
+                                <th className="py-4 pl-4 pr-6">Active Subscription</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
@@ -239,17 +239,17 @@ export default function AdminPlansPage() {
                                     (s) => s.studentEmail.toLowerCase() === st.email.toLowerCase() && s.status === "Active"
                                 );
                                 return (
-                                    <tr key={st.id}>
-                                        <td className="py-3.5 pl-6 pr-4">
-                                            <div className="font-bold">{st.name}</div>
+                                    <tr key={st.id} className="hover:bg-emerald-50/35 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td className="py-4 pl-6 pr-4">
+                                            <div className="font-bold text-slate-900 dark:text-white">{st.name}</div>
                                             <div className="text-xs text-slate-500">{st.email}</div>
                                         </td>
-                                        <td className="py-3.5 px-4 text-xs">
+                                        <td className="py-4 px-4 text-xs">
                                             <div className="font-semibold">{st.course}</div>
                                             <div className="text-slate-500">{st.learningLevel ?? "Beginner"}</div>
                                         </td>
-                                        <td className="py-3.5 px-4 font-bold tabular-nums">{st.weeklyClassCount}/wk</td>
-                                        <td className="py-3.5 px-4 font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
+                                        <td className="py-4 px-4 text-right font-bold tabular-nums">{st.weeklyClassCount}/wk</td>
+                                        <td className="py-4 px-4 text-right font-bold text-emerald-700 dark:text-emerald-400 tabular-nums">
                                             {sub ? sub.remainingCredits : st.remainingCredits}
                                         </td>
                                         <td className="py-3.5 px-4 text-xs">

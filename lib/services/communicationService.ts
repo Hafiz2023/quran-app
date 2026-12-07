@@ -1,3 +1,4 @@
+import { normalizeCourseName } from '@/lib/constants/academy';
 import { ConflictError, ForbiddenError, NotFoundError, ValidationError } from '@/lib/errors';
 import { JsonRepository } from '@/lib/repositories/jsonRepository';
 import { getCurrentAbbreviatedDate } from '@/lib/utils/formatDate';
@@ -13,7 +14,12 @@ import {
     findStudentByEmail,
     upsertStudentAssignmentByEmail,
 } from './studentService';
-import { adjustSubscriptionCredits, getActiveSubscriptionForStudent } from './subscriptionService';
+import {
+    adjustSubscriptionCredits,
+    getActiveSubscriptionForStudent,
+    listPlans,
+    type SubscriptionPlanRecord,
+} from './subscriptionService';
 import { logTutorHours, listTutors, type TutorRecord } from './tutorService';
 
 export interface MessageRecord {
@@ -39,6 +45,7 @@ export interface BookingRecord {
     phone: string;
     course: string;
     plan: string;
+    planId?: string;
     date: string;
     time: string;
     durationMinutes: number;
@@ -138,12 +145,87 @@ export async function listBookingsForTutor(tutorId: string, tutorName: string): 
     );
 }
 
+function resolveMatchingPlan(
+    plans: SubscriptionPlanRecord[],
+    planId?: string,
+    planLabel?: string
+): SubscriptionPlanRecord | null {
+    const candidates = [planId, planLabel]
+        .map((v) => v?.trim().toLowerCase())
+        .filter((v): v is string => Boolean(v));
+
+    for (const raw of candidates) {
+        if (raw.includes('trial')) return null;
+
+        const exact = plans.find(
+            (p) =>
+                p.id.toLowerCase() === raw ||
+                p.code.toLowerCase() === raw ||
+                p.name.toLowerCase() === raw ||
+                `${p.name} (${p.cadence})`.toLowerCase() === raw
+        );
+        if (exact) return exact;
+
+        if (raw === 'basic' || raw === 'weekly') {
+            return plans.find((p) => p.cadence === 'Weekly') ?? plans[0] ?? null;
+        }
+        if (raw === 'standard' || raw === 'monthly') {
+            return (
+                plans.find((p) => p.id === 'plan_monthly_standard') ??
+                plans.find((p) => p.cadence === 'Monthly') ??
+                null
+            );
+        }
+        if (raw === 'premium' || raw === 'hifz') {
+            return (
+                plans.find((p) => p.id === 'plan_monthly_hifz') ??
+                plans.find((p) => p.name.toLowerCase().includes('hifz')) ??
+                null
+            );
+        }
+        if (raw === 'yearly' || raw === 'scholar') {
+            return plans.find((p) => p.cadence === 'Yearly') ?? null;
+        }
+
+        const partial = plans.find(
+            (p) =>
+                p.name.toLowerCase().includes(raw) ||
+                raw.includes(p.name.toLowerCase())
+        );
+        if (partial) return partial;
+    }
+
+    return null;
+}
+
+export async function listBusySlotSummaries(): Promise<
+    Array<{ tutorId: string | null; date: string; time: string }>
+> {
+    const bookings = await bookingRepo.readAll();
+    return bookings
+        .filter((b) => isOccupyingSlot(b.status))
+        .map((b) => ({
+            tutorId: b.tutorId ? String(b.tutorId) : null,
+            date: b.date,
+            time: b.time,
+        }));
+}
+
 export async function createBooking(
     input: CreateBookingInput & { preferredLanguage?: string; studentLevel?: string },
     idempotencyKey?: string
 ): Promise<{ booking: BookingRecord; lead: LeadRecord }> {
-    const bookings = await bookingRepo.readAll();
+    const [bookings, allPlans, allTutors] = await Promise.all([
+        bookingRepo.readAll(),
+        listPlans(true),
+        listTutors(),
+    ]);
     const normalizedEmail = input.email.toLowerCase().trim();
+    const normalizedCourse = normalizeCourseName(input.course);
+    const matchedPlan = resolveMatchingPlan(allPlans, input.planId, input.plan);
+    const resolvedPlanName = matchedPlan
+        ? `${matchedPlan.name} (${matchedPlan.cadence})`
+        : input.plan;
 
     // Prevent student double-booking on same date & time
     const studentConflict = bookings.find(
@@ -164,9 +246,15 @@ export async function createBooking(
     const preferredLanguage = input.preferredLanguage ?? studentProfile?.preferredLanguage ?? 'English';
 
     let resolvedTutor: TutorRecord | null = null;
-    if (input.tutorId && input.tutorId !== 'auto') {
-        const allTutors = await listTutors();
-        const match = allTutors.find((t) => String(t.id) === String(input.tutorId));
+    const requestedTutorId = input.tutorId?.trim();
+
+    if (requestedTutorId && requestedTutorId.toLowerCase() !== 'auto') {
+        const match = allTutors.find(
+            (t) =>
+                String(t.id) === requestedTutorId ||
+                t.serialNumber?.toLowerCase() === requestedTutorId.toLowerCase() ||
+                t.name.toLowerCase() === requestedTutorId.toLowerCase()
+        );
         if (!match || match.status !== 'Active') {
             throw new ValidationError('Selected tutor is not active or available.');
         }
@@ -184,23 +272,46 @@ export async function createBooking(
         }
         resolvedTutor = match;
     } else {
-        resolvedTutor = await findBestMatchingTutor({
-            course: input.course,
-            studentLevel,
-            preferredLanguage,
-            date: input.date,
-            time: input.time,
-        });
-        if (!resolvedTutor && input.tutorId === 'auto') {
+        if (!requestedTutorId && input.tutorName?.trim()) {
+            const byName = allTutors.find(
+                (t) =>
+                    t.status === 'Active' &&
+                    t.name.toLowerCase() === input.tutorName!.trim().toLowerCase()
+            );
+            const hasConflict =
+                byName &&
+                bookings.some(
+                    (b) =>
+                        isOccupyingSlot(b.status) &&
+                        String(b.tutorId) === String(byName.id) &&
+                        b.date === input.date &&
+                        b.time === input.time
+                );
+            if (byName && !hasConflict) {
+                resolvedTutor = byName;
+            }
+        }
+
+        if (!resolvedTutor) {
+            resolvedTutor = await findBestMatchingTutor({
+                course: normalizedCourse,
+                studentLevel,
+                preferredLanguage,
+                date: input.date,
+                time: input.time,
+            });
+        }
+
+        if (!resolvedTutor && requestedTutorId === 'auto') {
             throw new ConflictError(
-                `No verified tutor is available for ${input.course} on ${input.date} at ${input.time}. Please try a different slot.`
+                `No verified tutor is available for ${normalizedCourse} on ${input.date} at ${input.time}. Please try a different slot.`
             );
         }
     }
 
     // Handle subscription credits when booking a paid plan class
     let creditConsumed = false;
-    const isTrial = input.plan.toLowerCase().includes('trial');
+    const isTrial = resolvedPlanName.toLowerCase().includes('trial');
     if (!isTrial && input.submittedRole === 'student') {
         const activeSub = await getActiveSubscriptionForStudent(normalizedEmail);
         if (activeSub) {
@@ -224,12 +335,17 @@ export async function createBooking(
         studentName: input.studentName,
         email: normalizedEmail,
         phone: input.phone,
-        course: input.course,
-        plan: input.plan,
+        course: normalizedCourse,
+        plan: resolvedPlanName,
+        ...(matchedPlan ? { planId: matchedPlan.id } : {}),
         date: input.date,
         time: input.time,
         durationMinutes: input.durationMinutes,
-        ...(resolvedTutor ? { tutorId: String(resolvedTutor.id), tutorName: resolvedTutor.name } : input.tutorName ? { tutorName: input.tutorName } : {}),
+        ...(resolvedTutor
+            ? { tutorId: String(resolvedTutor.id), tutorName: resolvedTutor.name }
+            : input.tutorName
+              ? { tutorName: input.tutorName }
+              : {}),
         studentLevel,
         preferredLanguage,
         submittedRole: input.submittedRole,
@@ -249,7 +365,8 @@ export async function createBooking(
             phoneNumber: input.phone,
             submittedRole: input.submittedRole,
             roleConfirmed: true,
-            course: input.course,
+            course: normalizedCourse,
+            plan: resolvedPlanName,
             selectedTutorId: record.tutorId,
             selectedTutorName: record.tutorName,
             preferredDate: input.date,
@@ -263,12 +380,18 @@ export async function createBooking(
     if (input.submittedRole === 'student') {
         await upsertStudentAssignmentByEmail(normalizedEmail, {
             name: input.studentName,
-            course: input.course,
+            course: normalizedCourse,
             phoneNumber: input.phone,
             assignedTutorId: record.tutorId,
             assignedTutorName: record.tutorName,
             preferredTimeSlot: `${input.date} · ${input.time}`,
             durationMinutes: input.durationMinutes,
+            ...(matchedPlan
+                ? {
+                      feeAmount: matchedPlan.price,
+                      weeklyClassCount: matchedPlan.classesPerWeek,
+                  }
+                : {}),
         });
     }
 

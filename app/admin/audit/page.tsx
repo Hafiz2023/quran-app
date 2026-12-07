@@ -1,23 +1,40 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, Download, ShieldCheck, Upload } from "lucide-react";
+import { CheckCircle2, Database, Download, RefreshCw, ShieldCheck, Upload } from "lucide-react";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
 import type { AuditLogRecord, ErrorLogRecord } from "@/lib/services/auditService";
 import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
 
+interface SupabaseHealthState {
+    connected: boolean;
+    tablesReady: boolean;
+    storageMode: "supabase" | "json-fallback";
+    message: string;
+    counts?: Record<string, number>;
+}
+
 export default function AdminAuditPage() {
     const [auditLogs, setAuditLogs] = useState<AuditLogRecord[]>([]);
     const [errorLogs, setErrorLogs] = useState<ErrorLogRecord[]>([]);
+    const [supabaseHealth, setSupabaseHealth] = useState<SupabaseHealthState | null>(null);
+    const [syncing, setSyncing] = useState(false);
     const [feedback, setFeedback] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
 
     const loadLogs = useCallback(async () => {
-        const res = await fetchWithTimeout("/api/admin/audit");
-        if (res.ok) {
-            const json = await res.json();
+        const [auditRes, healthRes] = await Promise.all([
+            fetchWithTimeout("/api/admin/audit"),
+            fetchWithTimeout("/api/health/supabase"),
+        ]);
+        if (auditRes.ok) {
+            const json = await auditRes.json();
             setAuditLogs(json.auditLogs ?? []);
             setErrorLogs(json.errorLogs ?? []);
+        }
+        if (healthRes.ok) {
+            const healthJson = (await healthRes.json()) as SupabaseHealthState;
+            setSupabaseHealth(healthJson);
         }
     }, []);
 
@@ -53,6 +70,28 @@ export default function AdminAuditPage() {
         }
     };
 
+    const handleSyncToSupabase = async () => {
+        setError(null);
+        setFeedback(null);
+        setSyncing(true);
+        try {
+            const res = await fetchWithTimeout("/api/admin/supabase-sync", {
+                method: "POST",
+            });
+            const json = await res.json().catch(() => null);
+            if (!res.ok) {
+                setError(json?.error ?? "Failed to sync data to Supabase.");
+                return;
+            }
+            setFeedback(`Synced ${json.synced?.length ?? 0} collection(s) to Supabase.`);
+            await loadLogs();
+        } catch {
+            setError("Network error while syncing to Supabase.");
+        } finally {
+            setSyncing(false);
+        }
+    };
+
     return (
         <div className="space-y-8">
             <div className="flex flex-wrap justify-between items-center gap-4">
@@ -82,6 +121,36 @@ export default function AdminAuditPage() {
             {feedback && (
                 <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800 flex items-center gap-2">
                     <CheckCircle2 size={16} /> {feedback}
+                </div>
+            )}
+
+            {supabaseHealth && (
+                <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-5 flex flex-wrap items-center justify-between gap-4">
+                    <div className="space-y-1">
+                        <div className="flex items-center gap-2 font-bold text-sm">
+                            <Database size={16} className={supabaseHealth.tablesReady ? "text-emerald-600" : "text-amber-500"} />
+                            Supabase Backend Storage:
+                            <span
+                                className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                                    supabaseHealth.storageMode === "supabase"
+                                        ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
+                                        : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
+                                }`}
+                            >
+                                {supabaseHealth.storageMode === "supabase" ? "Active (Supabase)" : "JSON Fallback"}
+                            </span>
+                        </div>
+                        <p className="text-xs text-slate-500">{supabaseHealth.message}</p>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleSyncToSupabase}
+                        disabled={syncing || !supabaseHealth.tablesReady}
+                        className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 px-4 py-2 text-xs font-bold"
+                    >
+                        <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
+                        {syncing ? "Syncing..." : "Sync Local Data to Supabase"}
+                    </button>
                 </div>
             )}
 

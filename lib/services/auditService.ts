@@ -1,6 +1,5 @@
-import { promises as fs } from 'fs';
-import path from 'path';
 import { JsonRepository } from '@/lib/repositories/jsonRepository';
+import { getPlatformSettings, updatePlatformSettings, type PlatformSettings } from './settingsService';
 
 export interface AuditLogRecord {
     id: string;
@@ -80,16 +79,18 @@ export async function listErrorLogs(limit = 100): Promise<ErrorLogRecord[]> {
     return items.slice(0, limit);
 }
 
-const BACKUP_DATA_FILES = [
+export const BACKUP_DATA_FILES = [
     'users.json',
     'students.json',
     'tutors.json',
     'bookings.json',
     'leads.json',
     'messages.json',
+    'newsletter.json',
     'subscription_plans.json',
     'subscriptions.json',
     'payments.json',
+    'fee_vouchers.json',
     'replacement_history.json',
     'tutor_leaves.json',
     'salary_deductions.json',
@@ -100,6 +101,9 @@ const BACKUP_DATA_FILES = [
     'notifications.json',
     'settings.json',
     'audit_logs.json',
+    'error_logs.json',
+    'idempotency.json',
+    'email_dlq.json',
 ] as const;
 
 export async function createFullBackupSnapshot(): Promise<{
@@ -107,17 +111,15 @@ export async function createFullBackupSnapshot(): Promise<{
     version: string;
     collections: Record<string, unknown>;
 }> {
-    const dataDir = path.join(process.cwd(), 'data');
     const collections: Record<string, unknown> = {};
 
     for (const fileName of BACKUP_DATA_FILES) {
-        const filePath = path.join(dataDir, fileName);
-        try {
-            const raw = await fs.readFile(filePath, 'utf8');
-            collections[fileName] = JSON.parse(raw);
-        } catch {
-            collections[fileName] = fileName === 'settings.json' ? {} : [];
+        if (fileName === 'settings.json') {
+            collections[fileName] = await getPlatformSettings();
+            continue;
         }
+        const repo = new JsonRepository<{ id: string | number }>(fileName);
+        collections[fileName] = await repo.readAll();
     }
 
     return {
@@ -131,8 +133,6 @@ export async function restoreBackupSnapshot(
     collections: Record<string, unknown>,
     actorEmail: string
 ): Promise<{ restoredFiles: string[] }> {
-    const dataDir = path.join(process.cwd(), 'data');
-    await fs.mkdir(dataDir, { recursive: true });
     const restoredFiles: string[] = [];
 
     for (const fileName of BACKUP_DATA_FILES) {
@@ -140,14 +140,14 @@ export async function restoreBackupSnapshot(
         const payload = collections[fileName];
         if (fileName === 'settings.json') {
             if (typeof payload !== 'object' || payload === null || Array.isArray(payload)) continue;
-        } else if (!Array.isArray(payload)) {
+            await updatePlatformSettings(payload as Partial<PlatformSettings>);
+            restoredFiles.push(fileName);
             continue;
         }
+        if (!Array.isArray(payload)) continue;
 
-        const filePath = path.join(dataDir, fileName);
-        const tempPath = `${filePath}.tmp`;
-        await fs.writeFile(tempPath, JSON.stringify(payload, null, 2), 'utf8');
-        await fs.rename(tempPath, filePath);
+        const repo = new JsonRepository<{ id: string | number }>(fileName);
+        await repo.writeAll(payload as Array<{ id: string | number }>);
         restoredFiles.push(fileName);
     }
 

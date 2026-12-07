@@ -13,8 +13,12 @@
     "currency": "USD",
     "transactionRef": "2556635788526",
     "senderAccount": "03204338215",
-    "status": "Pending",
-    "createdAt": "2026-12-03T06:56:14.693Z"
+    "status": "Refunded",
+    "createdAt": "2026-12-03T06:56:14.693Z",
+    "verifiedBy": "admin@qutor.com",
+    "verifiedAt": "2026-12-07T10:09:29.199Z",
+    "refundedAt": "2026-12-07T10:09:32.318Z",
+    "refundReason": "Admin processed refund"
   },
   {
     "id": "pay_seed_1",
@@ -29,10 +33,12 @@
     "amount": 65,
     "currency": "USD",
     "transactionRef": "CARD-SEED-9012",
-    "status": "Confirmed",
+    "status": "Refunded",
     "verifiedBy": "admin@qutor.com",
     "verifiedAt": "2026-12-01T09:05:00.000Z",
-    "createdAt": "2026-12-01T09:00:00.000Z"
+    "createdAt": "2026-12-01T09:00:00.000Z",
+    "refundedAt": "2026-12-07T10:09:37.322Z",
+    "refundReason": "Admin processed refund"
   },
   {
     "id": "pay_seed_2",
@@ -47,9 +53,11 @@
     "currency": "USD",
     "transactionRef": "TID-8842190441",
     "senderAccount": "0300-8842190",
-    "status": "Confirmed",
+    "status": "Refunded",
     "createdAt": "2026-12-02T14:00:00.000Z",
     "verifiedBy": "admin@qutor.com",
-    "verifiedAt": "2026-12-03T05:13:19.511Z"
+    "verifiedAt": "2026-12-03T05:13:19.511Z",
+    "refundedAt": "2026-12-07T10:09:35.616Z",
+    "refundReason": "Admin processed refund"
   }
 ]

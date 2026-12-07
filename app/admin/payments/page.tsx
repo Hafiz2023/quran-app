@@ -1,11 +1,18 @@
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
-import { CheckCircle2, CreditCard, RefreshCw } from "lucide-react";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { CheckCircle2, CreditCard, RefreshCw, RotateCcw, XCircle } from "lucide-react";
+import { SortableHeader } from "@/components/admin/SortableHeader";
 import { StatusChip } from "@/components/admin/StatusChip";
+import { TableSearchBar } from "@/components/admin/TableSearchBar";
+import { UnderlineTabs } from "@/components/admin/UnderlineTabs";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
 import type { PaymentRecord } from "@/lib/services/paymentService";
 import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
+import { compareValues, toggleSortState, type SortState } from "@/lib/utils/tableSort";
+
+type PaymentStatusTab = "All" | "Pending" | "Confirmed" | "Rejected" | "Refunded";
+type PaymentSortKey = "createdAt" | "studentName" | "amount" | "status";
 
 export default function AdminPaymentsPage() {
     const [payments, setPayments] = useState<PaymentRecord[]>([]);
@@ -13,6 +20,12 @@ export default function AdminPaymentsPage() {
     const [feedback, setFeedback] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<string | null>(null);
+    const [statusTab, setStatusTab] = useState<PaymentStatusTab>("All");
+    const [searchQuery, setSearchQuery] = useState("");
+    const [sortState, setSortState] = useState<SortState<PaymentSortKey>>({
+        key: "createdAt",
+        direction: "desc",
+    });
 
     const loadPayments = useCallback(async () => {
         setLoading(true);
@@ -72,6 +85,52 @@ export default function AdminPaymentsPage() {
         .filter((p) => p.status === "Pending")
         .reduce((sum, p) => sum + p.amount, 0);
 
+    const statusTabs = useMemo(
+        () => [
+            { id: "All" as const, label: "All Payments", count: payments.length },
+            {
+                id: "Pending" as const,
+                label: "Pending",
+                count: payments.filter((p) => p.status === "Pending").length,
+            },
+            {
+                id: "Confirmed" as const,
+                label: "Confirmed",
+                count: payments.filter((p) => p.status === "Confirmed").length,
+            },
+            {
+                id: "Rejected" as const,
+                label: "Rejected",
+                count: payments.filter((p) => p.status === "Rejected").length,
+            },
+            {
+                id: "Refunded" as const,
+                label: "Refunded",
+                count: payments.filter((p) => p.status === "Refunded").length,
+            },
+        ],
+        [payments]
+    );
+
+    const visiblePayments = useMemo(() => {
+        const q = searchQuery.trim().toLowerCase();
+        const filtered = payments.filter((p) => {
+            if (statusTab !== "All" && p.status !== statusTab) return false;
+            if (!q) return true;
+            return (
+                p.receiptNumber.toLowerCase().includes(q) ||
+                p.studentName.toLowerCase().includes(q) ||
+                p.studentEmail.toLowerCase().includes(q) ||
+                p.planName.toLowerCase().includes(q) ||
+                p.gateway.toLowerCase().includes(q) ||
+                p.transactionRef.toLowerCase().includes(q)
+            );
+        });
+        return [...filtered].sort((a, b) =>
+            compareValues(a[sortState.key], b[sortState.key], sortState.direction)
+        );
+    }, [payments, statusTab, searchQuery, sortState]);
+
     return (
         <div className="space-y-6">
             <div className="flex flex-wrap justify-between items-center gap-4">
@@ -118,69 +177,121 @@ export default function AdminPaymentsPage() {
                 </div>
             )}
 
+            <div className="space-y-4">
+                <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                    <TableSearchBar
+                        value={searchQuery}
+                        onChange={setSearchQuery}
+                        placeholder="Search receipt, student, plan, gateway, or transaction ref..."
+                    />
+                    <div className="text-xs font-medium text-slate-500 dark:text-slate-400 tabular-nums">
+                        Showing <span className="font-semibold text-slate-800 dark:text-slate-200">{visiblePayments.length}</span> of{" "}
+                        <span className="font-semibold text-slate-800 dark:text-slate-200">{payments.length}</span> transactions
+                    </div>
+                </div>
+                <UnderlineTabs tabs={statusTabs} activeTab={statusTab} onChange={setStatusTab} />
+            </div>
+
             <div className="bg-white dark:bg-slate-900 rounded-2xl border border-slate-200 dark:border-slate-800 overflow-hidden shadow-xs">
                 <div className="overflow-x-auto">
                     <table className="w-full text-left border-collapse text-sm">
-                        <thead className="bg-slate-100/80 dark:bg-slate-800 text-xs uppercase text-slate-600 dark:text-slate-300">
+                        <thead className="bg-slate-100/80 dark:bg-slate-800/80 border-b border-border text-xs uppercase text-slate-600 dark:text-slate-300">
                             <tr>
-                                <th className="py-3.5 pl-6 pr-4">Receipt &amp; Date</th>
-                                <th className="py-3.5 px-4">Student</th>
-                                <th className="py-3.5 px-4">Plan &amp; Course</th>
-                                <th className="py-3.5 px-4">Gateway &amp; Tx Ref</th>
-                                <th className="py-3.5 px-4">Amount</th>
-                                <th className="py-3.5 px-4">Status</th>
-                                <th className="py-3.5 pl-4 pr-6 text-right">Actions</th>
+                                <th className="py-4 pl-6 pr-4">
+                                    <SortableHeader
+                                        label="Receipt & Date"
+                                        active={sortState.key === "createdAt"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "createdAt"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Student"
+                                        active={sortState.key === "studentName"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "studentName"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">Plan &amp; Course</th>
+                                <th className="py-4 px-4">Gateway &amp; Tx Ref</th>
+                                <th className="py-4 px-4 text-right">
+                                    <SortableHeader
+                                        label="Amount"
+                                        align="right"
+                                        active={sortState.key === "amount"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "amount"))}
+                                    />
+                                </th>
+                                <th className="py-4 px-4">
+                                    <SortableHeader
+                                        label="Status"
+                                        active={sortState.key === "status"}
+                                        direction={sortState.direction}
+                                        onClick={() => setSortState((s) => toggleSortState(s, "status"))}
+                                    />
+                                </th>
+                                <th className="py-4 pl-4 pr-6 text-right">Actions</th>
                             </tr>
                         </thead>
                         <tbody className="divide-y divide-slate-100 dark:divide-slate-800">
-                            {payments.length === 0 ? (
+                            {visiblePayments.length === 0 ? (
                                 <tr>
                                     <td colSpan={7} className="py-10 text-center text-slate-500">
-                                        No payment transactions yet.
+                                        {payments.length === 0
+                                            ? "No payment transactions yet."
+                                            : "No payment transactions match your current filter."}
                                     </td>
                                 </tr>
                             ) : (
-                                payments.map((p) => (
-                                    <tr key={p.id}>
-                                        <td className="py-4 pl-6 pr-4 text-xs">
-                                            <div className="font-mono font-bold">{p.receiptNumber}</div>
+                                visiblePayments.map((p) => (
+                                    <tr key={p.id} className="hover:bg-emerald-50/35 dark:hover:bg-slate-800/40 transition-colors">
+                                        <td className="py-5 pl-6 pr-4 text-xs">
+                                            <div className="font-mono font-bold text-slate-900 dark:text-white">{p.receiptNumber}</div>
                                             <div className="text-slate-500">{formatAbbreviatedDate(p.createdAt)}</div>
                                         </td>
-                                        <td className="py-4 px-4">
-                                            <div className="font-semibold">{p.studentName}</div>
+                                        <td className="py-5 px-4">
+                                            <div className="font-bold text-slate-900 dark:text-white">{p.studentName}</div>
                                             <div className="text-xs text-slate-500">{p.studentEmail}</div>
                                         </td>
-                                        <td className="py-4 px-4 text-xs">
+                                        <td className="py-5 px-4 text-xs">
                                             <div className="font-semibold">{p.planName}</div>
                                             <div className="text-slate-500">{p.course}</div>
                                         </td>
-                                        <td className="py-4 px-4 text-xs">
+                                        <td className="py-5 px-4 text-xs">
                                             <div className="font-semibold">{p.gateway}</div>
                                             <div className="font-mono text-slate-500">{p.transactionRef}</div>
                                         </td>
-                                        <td className="py-4 px-4 font-bold tabular-nums">${p.amount}</td>
-                                        <td className="py-4 px-4">
+                                        <td className="py-5 px-4 text-right font-bold tabular-nums text-slate-900 dark:text-white">
+                                            ${p.amount.toLocaleString()}
+                                        </td>
+                                        <td className="py-5 px-4">
                                             <StatusChip status={p.status} />
                                         </td>
-                                        <td className="py-4 pl-4 pr-6 text-right whitespace-nowrap">
-                                            <div className="inline-flex gap-1.5">
+                                        <td className="py-5 pl-4 pr-6 text-right whitespace-nowrap">
+                                            <div className="inline-flex items-center gap-1.5">
                                                 {p.status === "Pending" && (
                                                     <>
                                                         <button
                                                             type="button"
                                                             disabled={busyId === p.id}
                                                             onClick={() => void handleAction(p.id, "confirm")}
-                                                            className="px-2.5 py-1 rounded-lg bg-emerald-600 text-white text-xs font-bold hover:bg-emerald-700 cursor-pointer"
+                                                            title="Confirm payment & activate subscription"
+                                                            aria-label={`Confirm payment ${p.receiptNumber}`}
+                                                            className="p-2 rounded-lg text-emerald-700 dark:text-emerald-400 hover:bg-emerald-50 dark:hover:bg-emerald-950/50 transition-colors cursor-pointer disabled:opacity-50"
                                                         >
-                                                            Confirm &amp; Activate
+                                                            <CheckCircle2 size={17} />
                                                         </button>
                                                         <button
                                                             type="button"
                                                             disabled={busyId === p.id}
                                                             onClick={() => void handleAction(p.id, "reject")}
-                                                            className="px-2.5 py-1 rounded-lg border border-rose-200 text-rose-600 text-xs font-bold hover:bg-rose-50 cursor-pointer"
+                                                            title="Reject payment"
+                                                            aria-label={`Reject payment ${p.receiptNumber}`}
+                                                            className="p-2 rounded-lg text-rose-600 dark:text-rose-400 hover:bg-rose-50 dark:hover:bg-rose-950/50 transition-colors cursor-pointer disabled:opacity-50"
                                                         >
-                                                            Reject
+                                                            <XCircle size={17} />
                                                         </button>
                                                     </>
                                                 )}
@@ -189,9 +300,11 @@ export default function AdminPaymentsPage() {
                                                         type="button"
                                                         disabled={busyId === p.id}
                                                         onClick={() => void handleAction(p.id, "refund")}
-                                                        className="px-2.5 py-1 rounded-lg border border-amber-300 text-amber-700 text-xs font-bold hover:bg-amber-50 cursor-pointer"
+                                                        title="Issue refund"
+                                                        aria-label={`Refund payment ${p.receiptNumber}`}
+                                                        className="p-2 rounded-lg text-amber-600 dark:text-amber-400 hover:bg-amber-50 dark:hover:bg-amber-950/50 transition-colors cursor-pointer disabled:opacity-50"
                                                     >
-                                                        Issue Refund
+                                                        <RotateCcw size={17} />
                                                     </button>
                                                 )}
                                             </div>
