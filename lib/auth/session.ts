@@ -1,7 +1,7 @@
 import crypto from 'crypto';
-import os from 'os';
 import { cookies } from 'next/headers';
 import type { NextResponse } from 'next/server';
+import { AppError } from '@/lib/errors';
 
 export type UserRole = 'student' | 'tutor' | 'admin';
 
@@ -16,15 +16,21 @@ export interface SessionPayload {
 export const SESSION_COOKIE_NAME = 'qutor_session';
 const SESSION_TTL_SECONDS = 60 * 60 * 24 * 7; // 7 days
 
-// Deterministic process-consistent fallback when AUTH_SECRET is not set in env,
-// so all Next.js server/route bundles derive the identical signing key.
 function getAuthSecret(): string {
     const envSecret = process.env.AUTH_SECRET?.trim();
     if (envSecret) return envSecret;
 
+    if (process.env.NODE_ENV === 'production') {
+        throw new AppError(
+            'Authentication is not configured on the server.',
+            503,
+            'AUTH_CONFIGURATION_ERROR'
+        );
+    }
+
     return crypto
         .createHash('sha256')
-        .update(`qutor-local-dev:${process.cwd()}:${os.hostname()}`)
+        .update(`qutor-local-dev:${process.cwd()}`)
         .digest('hex');
 }
 

@@ -31,6 +31,14 @@ You can check out [the Next.js GitHub repository](https://github.com/vercel/next
 
 ## Deploy on Vercel
 
+For sign-in sessions, set `AUTH_SECRET` in Vercel **Settings → Environment Variables** for each deployment environment. Use the same strong, randomly generated value for every server function in that environment; local `.env` files are not deployed. After adding or changing it, redeploy the app. Existing sessions must sign in again after the secret changes.
+
+Generate a value locally with:
+
+```bash
+node -e "console.log(require('crypto').randomBytes(32).toString('base64'))"
+```
+
 The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
 
 Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.

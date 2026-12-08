@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+ import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
 import { promises as fs } from 'node:fs';
 import path from 'node:path';
@@ -38,6 +38,7 @@ import {
 } from '../lib/services/feeVoucherService';
 import { findStudentByEmail } from '../lib/services/studentService';
 import { authenticateUser, registerUser } from '../lib/services/authService';
+import { signSessionToken, verifySessionToken } from '../lib/auth/session';
 import {
     validateCreateExamInput,
     validateUpdateExamInput,
@@ -105,6 +106,45 @@ describe('Online Quran Academy Core System', () => {
         for (const account of accounts) {
             const user = await authenticateUser(account);
             assert.equal(user.role, account.role);
+        }
+    });
+
+    it('requires a configured shared auth secret in production', () => {
+        const originalAuthSecret = process.env.AUTH_SECRET;
+        const originalNodeEnv = process.env.NODE_ENV;
+
+        try {
+            Reflect.set(process.env, 'NODE_ENV', 'production');
+            delete process.env.AUTH_SECRET;
+            assert.throws(
+                () => signSessionToken({
+                    userId: 'session-config-test',
+                    email: 'session-config-test@qutor.com',
+                    name: 'Session Config Test',
+                    role: 'admin',
+                }),
+                /Authentication is not configured on the server/
+            );
+
+            process.env.AUTH_SECRET = 'test-secret-shared-between-production-functions';
+            const token = signSessionToken({
+                userId: 'session-config-test',
+                email: 'session-config-test@qutor.com',
+                name: 'Session Config Test',
+                role: 'admin',
+            });
+            assert.equal(verifySessionToken(token)?.userId, 'session-config-test');
+        } finally {
+            if (originalAuthSecret === undefined) {
+                delete process.env.AUTH_SECRET;
+            } else {
+                process.env.AUTH_SECRET = originalAuthSecret;
+            }
+            if (originalNodeEnv === undefined) {
+                Reflect.deleteProperty(process.env, 'NODE_ENV');
+            } else {
+                Reflect.set(process.env, 'NODE_ENV', originalNodeEnv);
+            }
         }
     });
 
