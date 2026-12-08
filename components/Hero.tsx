@@ -30,11 +30,11 @@ export default function Hero() {
                                 <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
                                 <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
                             </span>
-                            Over 50,000 Active Students Worldwide
+                            Over 10,09 Active Students Worldwide
                         </div>
 
                         <h1 className="text-3xl sm:text-5xl lg:text-6xl font-extrabold text-slate-900 dark:text-white leading-[1.12] tracking-tight mb-5 sm:mb-6">
-                            Master the Quran <br />
+                            Noor ul Quran <br />
                             <span className="text-emerald-600 dark:text-emerald-400">from Anywhere</span>
                         </h1>
 

@@ -25,6 +25,7 @@ type Tone = keyof typeof TONE_MAP;
 
 const STATUS_TONE: Record<string, Tone> = {
     Active: 'emerald',
+    Published: 'emerald',
     Paid: 'emerald',
     Confirmed: 'emerald',
     Completed: 'emerald',
@@ -64,6 +65,7 @@ const STATUS_TONE: Record<string, Tone> = {
     'Tutor Absent': 'rose',
     Applied: 'rose',
     Expired: 'slate',
+    Draft: 'slate',
     'Not Invited': 'slate',
 };
 

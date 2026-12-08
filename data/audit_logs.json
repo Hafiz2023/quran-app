@@ -1,594 +1,658 @@
 [
   {
-    "id": "aud_1796638811831_el8x",
+    "id": "aud_1796711023863_rlmg",
     "actorEmail": "admin@qutor.com",
     "actorRole": "admin",
-    "action": "fee_voucher_issued",
-    "entityType": "fee_voucher",
-    "entityId": "VCH-0001",
+    "action": "booking_attendance_marked",
+    "entityType": "booking",
+    "entityId": "BK-0006",
     "details": {
+      "status": "Completed"
+    },
+    "createdAt": "2026-12-08T06:23:43.863Z"
+  },
+  {
+    "id": "aud_1796711000236_pbrj",
+    "action": "booking_attendance_marked",
+    "details": {
+      "status": "Tutor Absent"
+    },
+    "entityId": "BK-0006",
+    "actorRole": "admin",
+    "createdAt": "2026-12-08T06:23:20.236Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
+  },
+  {
+    "id": "aud_1796710990836_gkrw",
+    "action": "booking_attendance_marked",
+    "details": {
+      "status": "Tutor Absent"
+    },
+    "entityId": "BK-0006",
+    "actorRole": "admin",
+    "createdAt": "2026-12-08T06:23:10.836Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
+  },
+  {
+    "id": "aud_1796710975610_3qug",
+    "action": "booking_attendance_marked",
+    "details": {
+      "status": "Completed"
+    },
+    "entityId": "BK-0006",
+    "actorRole": "admin",
+    "createdAt": "2026-12-08T06:22:55.610Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
+  },
+  {
+    "id": "aud_1796710912608_10tx",
+    "action": "booking_created",
+    "details": {
+      "date": "09 Dec 2026",
+      "time": "08:00 AM",
+      "course": "Tajweed",
+      "tutorName": "Sheikh Ahmed",
+      "creditConsumed": true
+    },
+    "entityId": "BK-0006",
+    "actorRole": "student",
+    "createdAt": "2026-12-08T06:21:52.608Z",
+    "actorEmail": "student@qutor.com",
+    "entityType": "booking"
+  },
+  {
+    "id": "aud_1796638811831_el8x",
+    "action": "fee_voucher_issued",
+    "details": {
+      "totalFee": 65,
+      "pendingFee": 0,
+      "totalHours": 0.75,
       "studentName": "Zaid Bilal",
       "billingMonth": "2026-12",
-      "totalHours": 0.75,
-      "totalFee": 65,
-      "submittedFee": 65,
-      "pendingFee": 0
+      "submittedFee": 65
     },
-    "createdAt": "2026-12-07T10:20:11.831Z"
+    "entityId": "VCH-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:20:11.831Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "fee_voucher"
   },
   {
     "id": "aud_1796638177336_a0vy",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "payment_refunded",
-    "entityType": "payment",
-    "entityId": "pay_seed_1",
     "details": {
       "amount": 65,
       "reason": "Admin processed refund"
     },
-    "createdAt": "2026-12-07T10:09:37.336Z"
+    "entityId": "pay_seed_1",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:37.336Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "payment"
   },
   {
     "id": "aud_1796638175627_fti7",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "payment_refunded",
-    "entityType": "payment",
-    "entityId": "pay_seed_2",
     "details": {
       "amount": 115,
       "reason": "Admin processed refund"
     },
-    "createdAt": "2026-12-07T10:09:35.627Z"
+    "entityId": "pay_seed_2",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:35.627Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "payment"
   },
   {
     "id": "aud_1796638172328_iqn1",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "payment_refunded",
-    "entityType": "payment",
-    "entityId": "pay_1796280974693_d8o9",
     "details": {
       "amount": 65,
       "reason": "Admin processed refund"
     },
-    "createdAt": "2026-12-07T10:09:32.328Z"
+    "entityId": "pay_1796280974693_d8o9",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:32.328Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "payment"
   },
   {
     "id": "aud_1796638169231_vnzc",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "payment_confirmed",
-    "entityType": "payment",
-    "entityId": "pay_1796280974693_d8o9",
     "details": {
-      "receiptNumber": "RCP-0003",
-      "studentEmail": "student@qutor.com"
+      "studentEmail": "student@qutor.com",
+      "receiptNumber": "RCP-0003"
     },
-    "createdAt": "2026-12-07T10:09:29.231Z"
+    "entityId": "pay_1796280974693_d8o9",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:29.231Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "payment"
   },
   {
     "id": "aud_1796638156497_q338",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T10:09:16.497Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:16.497Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638155343_xk1d",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0004",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T10:09:15.343Z"
+    "entityId": "BK-0004",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:15.343Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638153557_89o9",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0004",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T10:09:13.557Z"
+    "entityId": "BK-0004",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T10:09:13.557Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638151665_3f00",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "system",
     "action": "tutor_auto_replaced",
-    "entityType": "booking",
-    "entityId": "BK-0004",
     "details": {
-      "originalTutorName": "Ustadha Maryam",
-      "replacementTutorName": "Qari Ibrahim",
       "reason": "Admin triggered smart tutor replacement",
-      "creditsPreserved": true
+      "creditsPreserved": true,
+      "originalTutorName": "Ustadha Maryam",
+      "replacementTutorName": "Qari Ibrahim"
     },
-    "createdAt": "2026-12-07T10:09:11.665Z"
+    "entityId": "BK-0004",
+    "actorRole": "system",
+    "createdAt": "2026-12-07T10:09:11.665Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638147842_5mz1",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "system",
     "action": "tutor_auto_replaced",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
-      "originalTutorName": "Qari Ibrahim",
-      "replacementTutorName": "Ustadha Maryam",
       "reason": "Admin triggered smart tutor replacement",
-      "creditsPreserved": true
+      "creditsPreserved": true,
+      "originalTutorName": "Qari Ibrahim",
+      "replacementTutorName": "Ustadha Maryam"
     },
-    "createdAt": "2026-12-07T10:09:07.842Z"
+    "entityId": "BK-0005",
+    "actorRole": "system",
+    "createdAt": "2026-12-07T10:09:07.842Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638135869_grie",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "system",
     "action": "tutor_auto_replaced",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
-      "originalTutorName": "Ustadha Maryam",
-      "replacementTutorName": "Adil Adil",
       "reason": "Admin triggered smart tutor replacement",
-      "creditsPreserved": true
+      "creditsPreserved": true,
+      "originalTutorName": "Ustadha Maryam",
+      "replacementTutorName": "Adil Adil"
     },
-    "createdAt": "2026-12-07T10:08:55.869Z"
+    "entityId": "BK-0001",
+    "actorRole": "system",
+    "createdAt": "2026-12-07T10:08:55.869Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796638128237_y8ab",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "system",
     "action": "tutor_auto_replaced",
-    "entityType": "booking",
-    "entityId": "BK-0002",
     "details": {
-      "originalTutorName": "Sheikh Ahmed",
-      "replacementTutorName": "Qari Ibrahim",
       "reason": "Admin triggered smart tutor replacement",
-      "creditsPreserved": true
+      "creditsPreserved": true,
+      "originalTutorName": "Sheikh Ahmed",
+      "replacementTutorName": "Qari Ibrahim"
     },
-    "createdAt": "2026-12-07T10:08:48.237Z"
+    "entityId": "BK-0002",
+    "actorRole": "system",
+    "createdAt": "2026-12-07T10:08:48.237Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796620944443_9f48",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Tutor Absent"
     },
-    "createdAt": "2026-12-07T05:22:24.443Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:22:24.443Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619678426_9f8a",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:01:18.427Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:01:18.427Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619675357_veju",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Tutor Absent"
     },
-    "createdAt": "2026-12-07T05:01:15.357Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:01:15.357Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619661041_68fn",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:01:01.041Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:01:01.041Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619659250_6uw2",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:59.250Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:59.250Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619657131_hz19",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:57.131Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:57.131Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619656156_ze0z",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0004",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:56.156Z"
+    "entityId": "BK-0004",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:56.156Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619654671_46ns",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0003",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:54.671Z"
+    "entityId": "BK-0003",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:54.671Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619653826_iain",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0002",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:53.826Z"
+    "entityId": "BK-0002",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:53.826Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619652944_5aw5",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:52.944Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:52.944Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619646210_e93c",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0002",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:46.210Z"
+    "entityId": "BK-0002",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:46.210Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619642962_nl9i",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:42.962Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:42.962Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619642226_6ak1",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:42.226Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:42.226Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619641338_xq7y",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:41.338Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:41.338Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619640447_3btw",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:40.447Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:40.447Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619639694_plgw",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:39.694Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:39.694Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619638850_5i0n",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0001",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:38.850Z"
+    "entityId": "BK-0001",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:38.850Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619636535_04io",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:36.535Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:36.535Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619635602_v2nz",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:35.602Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:35.602Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619634386_zpgy",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:34.386Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:34.386Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619633463_q7sz",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:33.463Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:33.463Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619631802_270m",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:31.802Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:31.802Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619630552_z1td",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:30.552Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:30.552Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619629428_rpch",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:29.428Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:29.428Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619628269_ucyk",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T05:00:28.269Z"
+    "entityId": "BK-0005",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T05:00:28.269Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796619535526_y7d3",
-    "actorEmail": "student@qutor.com",
-    "actorRole": "student",
     "action": "booking_created",
-    "entityType": "booking",
-    "entityId": "BK-0005",
     "details": {
-      "course": "Noorani Qaida",
-      "tutorName": "Qari Ibrahim",
       "date": "08 Dec 2026",
       "time": "08:00 AM",
+      "course": "Noorani Qaida",
+      "tutorName": "Qari Ibrahim",
       "creditConsumed": true
     },
-    "createdAt": "2026-12-07T04:58:55.526Z"
+    "entityId": "BK-0005",
+    "actorRole": "student",
+    "createdAt": "2026-12-07T04:58:55.526Z",
+    "actorEmail": "student@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796618481772_8l0a",
-    "actorEmail": "student@qutor.com",
-    "actorRole": "student",
     "action": "booking_created",
-    "entityType": "booking",
-    "entityId": "BK-0004",
     "details": {
-      "course": "Tajweed",
-      "tutorName": "Ustadha Maryam",
       "date": "08 Dec 2026",
       "time": "04:00 PM",
+      "course": "Tajweed",
+      "tutorName": "Ustadha Maryam",
       "creditConsumed": true
     },
-    "createdAt": "2026-12-07T04:41:21.772Z"
+    "entityId": "BK-0004",
+    "actorRole": "student",
+    "createdAt": "2026-12-07T04:41:21.772Z",
+    "actorEmail": "student@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796618436507_b92g",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0003",
     "details": {
       "status": "Completed"
     },
-    "createdAt": "2026-12-07T04:40:36.507Z"
+    "entityId": "BK-0003",
+    "actorRole": "admin",
+    "createdAt": "2026-12-07T04:40:36.507Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796281121522_m0n7",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "system",
     "action": "tutor_auto_replaced",
-    "entityType": "booking",
-    "entityId": "BK-0003",
     "details": {
-      "originalTutorName": "Sheikh Ahmed",
-      "replacementTutorName": "Qari Ibrahim",
       "reason": "Admin triggered smart tutor replacement",
-      "creditsPreserved": true
+      "creditsPreserved": true,
+      "originalTutorName": "Sheikh Ahmed",
+      "replacementTutorName": "Qari Ibrahim"
     },
-    "createdAt": "2026-12-03T06:58:41.522Z"
+    "entityId": "BK-0003",
+    "actorRole": "system",
+    "createdAt": "2026-12-03T06:58:41.522Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796281058995_3ukq",
-    "actorEmail": "ahmed@qutor.com",
-    "actorRole": "tutor",
     "action": "tutor_leave_submitted",
-    "entityType": "tutor",
-    "entityId": "1",
     "details": {
       "date": "16 Dec 2026",
       "timeSlot": "11:00 AM",
       "replacementsTriggered": 0
     },
-    "createdAt": "2026-12-03T06:57:38.995Z"
+    "entityId": "1",
+    "actorRole": "tutor",
+    "createdAt": "2026-12-03T06:57:38.995Z",
+    "actorEmail": "ahmed@qutor.com",
+    "entityType": "tutor"
   },
   {
     "id": "aud_1796281019980_c7jf",
-    "actorEmail": "ahmed@qutor.com",
-    "actorRole": "tutor",
     "action": "booking_attendance_marked",
-    "entityType": "booking",
-    "entityId": "BK-0003",
     "details": {
       "status": "Student Absent"
     },
-    "createdAt": "2026-12-03T06:56:59.980Z"
+    "entityId": "BK-0003",
+    "actorRole": "tutor",
+    "createdAt": "2026-12-03T06:56:59.980Z",
+    "actorEmail": "ahmed@qutor.com",
+    "entityType": "booking"
   },
   {
     "id": "aud_1796280974706_ftm0",
-    "actorEmail": "student@qutor.com",
-    "actorRole": "student",
     "action": "payment_submitted",
-    "entityType": "payment",
-    "entityId": "pay_1796280974693_d8o9",
     "details": {
-      "receiptNumber": "RCP-0003",
-      "gateway": "JazzCash",
+      "plan": "Monthly Standard (Monthly)",
       "amount": 65,
-      "plan": "Monthly Standard (Monthly)"
+      "gateway": "JazzCash",
+      "receiptNumber": "RCP-0003"
     },
-    "createdAt": "2026-12-03T06:56:14.706Z"
+    "entityId": "pay_1796280974693_d8o9",
+    "actorRole": "student",
+    "createdAt": "2026-12-03T06:56:14.706Z",
+    "actorEmail": "student@qutor.com",
+    "entityType": "payment"
   },
   {
     "id": "aud_1796274807595_9xl2",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "tutor_discipline_warn",
-    "entityType": "tutor",
-    "entityId": "2",
     "details": {
-      "tutorName": "Ustadha Maryam",
       "note": "Administrative warn applied via Payroll & Discipline Console",
+      "tutorName": "Ustadha Maryam",
       "replacementsTriggered": 0
     },
-    "createdAt": "2026-12-03T05:13:27.595Z"
+    "entityId": "2",
+    "actorRole": "admin",
+    "createdAt": "2026-12-03T05:13:27.595Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "tutor"
   },
   {
     "id": "aud_1796274799530_7l6m",
-    "actorEmail": "admin@qutor.com",
-    "actorRole": "admin",
     "action": "payment_confirmed",
-    "entityType": "payment",
-    "entityId": "pay_seed_2",
     "details": {
-      "receiptNumber": "RCP-0002",
-      "studentEmail": "yusuf@qutor.com"
+      "studentEmail": "yusuf@qutor.com",
+      "receiptNumber": "RCP-0002"
     },
-    "createdAt": "2026-12-03T05:13:19.530Z"
+    "entityId": "pay_seed_2",
+    "actorRole": "admin",
+    "createdAt": "2026-12-03T05:13:19.530Z",
+    "actorEmail": "admin@qutor.com",
+    "entityType": "payment"
   }
 ]

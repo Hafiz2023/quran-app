@@ -102,7 +102,7 @@ export default function Footer() {
                             <div className="bg-emerald-600 p-2 rounded-xl text-white shadow-xs group-hover:scale-105 transition-transform">
                                 <BookOpen size={22} />
                             </div>
-                            <span className="text-2xl font-bold tracking-tight">Qutor</span>
+                            <span className="text-2xl font-bold tracking-tight">Noor ul Quran</span>
                         </Link>
                         <p className="text-slate-500 text-sm leading-relaxed mb-6">
                             Connecting hearts to the Quran through structured 1-on-1 online classes with certified male and female tutors.

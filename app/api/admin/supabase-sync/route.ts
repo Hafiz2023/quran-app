@@ -4,15 +4,14 @@ import { handleApiError, ValidationError } from '@/lib/errors';
 import { JsonRepository } from '@/lib/repositories/jsonRepository';
 import { BACKUP_DATA_FILES, logAuditEvent } from '@/lib/services/auditService';
 import { getPlatformSettings, updatePlatformSettings } from '@/lib/services/settingsService';
-import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { getDatabase } from '@/lib/db/client';
 
 export async function POST() {
     try {
         const session = await requireRole(['admin']);
-        const supabase = getSupabaseAdminClient();
-        if (!supabase) {
+        if (!getDatabase()) {
             throw new ValidationError(
-                'SUPABASE_SECRET_KEY is not configured in .env.local. Add it first and run db/supabase_setup.sql.'
+                'DATABASE_URL is not configured in .env.local for Drizzle.'
             );
         }
 
@@ -27,7 +26,7 @@ export async function POST() {
             }
 
             const repo = new JsonRepository<{ id: string | number }>(fileName);
-            const result = await repo.syncLocalFileToSupabase();
+            const result = await repo.syncLocalFileToDatabase();
             synced.push(result);
         }
 
@@ -36,7 +35,7 @@ export async function POST() {
             actorRole: 'admin',
             action: 'supabase_sync',
             entityType: 'system',
-            details: { tablesSynced: synced.length },
+            details: { tablesSynced: synced.length, storage: 'postgres' },
         });
 
         return NextResponse.json({

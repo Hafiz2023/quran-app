@@ -25,7 +25,7 @@ export default function Navbar() {
                         <div className="bg-emerald-600 group-hover:bg-emerald-700 p-2 rounded-lg text-white group-hover:scale-105 transition-all duration-200">
                             <BookOpen size={22} className="sm:w-6 sm:h-6" />
                         </div>
-                        <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Qutor</span>
+                        <span className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white tracking-tight">Noor ul Quran</span>
                     </Link>
 
                     {/* Desktop Navigation */}

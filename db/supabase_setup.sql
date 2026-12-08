@@ -16,29 +16,30 @@ DO $$
 DECLARE
     tbl TEXT;
     tables TEXT[] := ARRAY[
-        'users',
-        'students',
-        'tutors',
-        'leads',
-        'bookings',
-        'messages',
-        'newsletter',
-        'subscription_plans',
-        'subscriptions',
-        'payments',
-        'fee_vouchers',
-        'replacement_history',
-        'tutor_leaves',
-        'salary_deductions',
-        'salary_payouts',
-        'salary_disputes',
-        'books',
-        'book_activity',
-        'notifications',
-        'audit_logs',
-        'error_logs',
-        'idempotency',
-        'email_dlq'
+        'qutor_data_users',
+        'qutor_data_students',
+        'qutor_data_tutors',
+        'qutor_data_leads',
+        'qutor_data_bookings',
+        'qutor_data_messages',
+        'qutor_data_newsletter',
+        'qutor_data_subscription_plans',
+        'qutor_data_subscriptions',
+        'qutor_data_payments',
+        'qutor_data_fee_vouchers',
+        'qutor_data_replacement_history',
+        'qutor_data_tutor_leaves',
+        'qutor_data_salary_deductions',
+        'qutor_data_salary_payouts',
+        'qutor_data_salary_disputes',
+        'qutor_data_books',
+        'qutor_data_book_activity',
+        'qutor_data_exams',
+        'qutor_data_notifications',
+        'qutor_data_audit_logs',
+        'qutor_data_error_logs',
+        'qutor_data_idempotency',
+        'qutor_data_email_dlq'
     ];
 BEGIN
     FOREACH tbl IN ARRAY tables
@@ -83,7 +84,7 @@ BEGIN
         );
 
         -- Defense-in-depth: enable RLS so public anon keys cannot read private records directly.
-        -- Server-side API routes use SUPABASE_SECRET_KEY to read and write safely.
+        -- Server-side Drizzle connections use the DATABASE_URL credentials.
         EXECUTE format('ALTER TABLE public.%I ENABLE ROW LEVEL SECURITY;', tbl);
     END LOOP;
 END

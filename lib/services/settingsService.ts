@@ -1,6 +1,8 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { eq } from 'drizzle-orm';
+import { getDatabase } from '@/lib/db/client';
+import { platformSettings } from '@/lib/db/schema';
 
 export interface GatewayConfig {
     enabled: boolean;
@@ -109,30 +111,37 @@ async function writeLocalSettings(next: PlatformSettings, ignoreReadOnly = false
 }
 
 export async function getPlatformSettings(): Promise<PlatformSettings> {
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const database = getDatabase();
+    if (database) {
         try {
-            const { data, error } = await supabase
-                .from('platform_settings')
-                .select('value')
-                .eq('key', SETTINGS_KEY)
-                .maybeSingle();
+            const [row] = await database
+                .select({ value: platformSettings.value })
+                .from(platformSettings)
+                .where(eq(platformSettings.key, SETTINGS_KEY))
+                .limit(1);
 
-            if (!error && data?.value && typeof data.value === 'object') {
-                return mergeSettings(data.value as Partial<PlatformSettings>);
+            if (row?.value && typeof row.value === 'object') {
+                return mergeSettings(row.value as Partial<PlatformSettings>);
             }
 
-            if (!error && !data) {
+            if (!row) {
                 const seeded = await readLocalSettings();
-                await supabase.from('platform_settings').upsert(
-                    {
+                await database
+                    .insert(platformSettings)
+                    .values({
                         key: SETTINGS_KEY,
                         value: seeded,
-                        updated_by: 'system-auto-seed',
-                        updated_at: new Date().toISOString(),
-                    },
-                    { onConflict: 'key' }
-                );
+                        updatedBy: 'system-auto-seed',
+                        updatedAt: new Date().toISOString(),
+                    })
+                    .onConflictDoUpdate({
+                        target: platformSettings.key,
+                        set: {
+                            value: seeded,
+                            updatedBy: 'system-auto-seed',
+                            updatedAt: new Date().toISOString(),
+                        },
+                    });
                 return seeded;
             }
         } catch (error) {
@@ -164,21 +173,25 @@ export async function updatePlatformSettings(
         updatedAt: new Date().toISOString(),
     };
 
-    const supabase = getSupabaseAdminClient();
-    if (supabase) {
+    const database = getDatabase();
+    if (database) {
         try {
-            const { error } = await supabase.from('platform_settings').upsert(
-                {
+            await database
+                .insert(platformSettings)
+                .values({
                     key: SETTINGS_KEY,
                     value: next,
-                    updated_by: 'admin',
-                    updated_at: next.updatedAt,
-                },
-                { onConflict: 'key' }
-            );
-            if (error) {
-                throw new Error(error.message);
-            }
+                    updatedBy: 'admin',
+                    updatedAt: next.updatedAt,
+                })
+                .onConflictDoUpdate({
+                    target: platformSettings.key,
+                    set: {
+                        value: next,
+                        updatedBy: 'admin',
+                        updatedAt: next.updatedAt,
+                    },
+                });
             await writeLocalSettings(next, true);
             return next;
         } catch (error) {

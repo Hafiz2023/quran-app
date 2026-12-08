@@ -6,6 +6,7 @@ import {
     BookMarked,
     BookOpen,
     CalendarCheck,
+    ClipboardCheck,
     CreditCard,
     DollarSign,
     GraduationCap,
@@ -49,6 +50,7 @@ export function AdminShell({ adminName, adminEmail, children }: AdminShellProps)
     const navItems = [
         { href: "/admin", label: "Dashboard & Analytics", icon: <LayoutDashboard size={19} /> },
         { href: "/admin/bookings", label: "Bookings & Replacements", icon: <CalendarCheck size={19} /> },
+        { href: "/admin/exams", label: "Exams", icon: <ClipboardCheck size={19} /> },
         { href: "/admin/plans", label: "Plans & Subscriptions", icon: <Layers size={19} /> },
         { href: "/admin/payments", label: "Payments & Receipts", icon: <CreditCard size={19} /> },
         { href: "/admin/fee-vouchers", label: "Fee Vouchers", icon: <Receipt size={19} /> },

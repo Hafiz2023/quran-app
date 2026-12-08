@@ -37,6 +37,16 @@ import {
     updateFeeVoucher,
 } from '../lib/services/feeVoucherService';
 import { findStudentByEmail } from '../lib/services/studentService';
+import {
+    validateCreateExamInput,
+    validateUpdateExamInput,
+} from '../features/examinations/validators';
+import {
+    createExam,
+    deleteExam,
+    listExams,
+    updateExam,
+} from '../lib/services/examinationService';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const FILES_TO_BACKUP = [
@@ -54,6 +64,7 @@ const FILES_TO_BACKUP = [
     'audit_logs.json',
     'books.json',
     'book_activity.json',
+    'exams.json',
     'idempotency.json',
 ];
 
@@ -82,6 +93,55 @@ after(async () => {
 });
 
 describe('Online Quran Academy Core System', () => {
+    it('creates, lists, updates, and deletes an exam', async () => {
+        const created = await createExam({
+            title: 'Service CRUD Test',
+            course: 'Tajweed',
+            description: '',
+            scheduledAt: '2027-01-15T05:00:00.000Z',
+            durationMinutes: 45,
+            totalMarks: 100,
+            status: 'Draft',
+        });
+
+        assert.ok(created.id.startsWith('exam_'));
+        assert.ok((await listExams()).some((exam) => exam.id === created.id));
+
+        const updated = await updateExam(created.id, { status: 'Published' });
+        assert.equal(updated.status, 'Published');
+
+        await deleteExam(created.id);
+        assert.ok(!(await listExams()).some((exam) => exam.id === created.id));
+        await assert.rejects(() => deleteExam(created.id), /Exam not found/);
+    });
+
+    it('validates exam creation and partial updates', () => {
+        const exam = validateCreateExamInput({
+            title: 'Tajweed Assessment',
+            course: 'Tajweed',
+            scheduledAt: '2027-01-15T10:00:00+05:00',
+            durationMinutes: 45,
+            totalMarks: 100,
+        });
+
+        assert.equal(exam.scheduledAt, '2027-01-15T05:00:00.000Z');
+        assert.equal(exam.status, 'Draft');
+        assert.equal(exam.description, '');
+        assert.deepEqual(validateUpdateExamInput({ status: 'Published' }), { status: 'Published' });
+        assert.throws(
+            () => validateCreateExamInput({
+                title: 'Bad Exam',
+                course: 'Unknown Course',
+                scheduledAt: 'not-a-date',
+                durationMinutes: 45,
+                totalMarks: 100,
+            }),
+            /course must be one of/
+        );
+        assert.throws(() => validateUpdateExamInput({}), /at least one exam field/);
+        assert.throws(() => validateUpdateExamInput({ durationMinutes: 4 }), /at least 5/);
+    });
+
     it('prevents double booking and auto-assigns best matching verified tutor', async () => {
         const uniqueDate = '29 Dec 2026';
         const uniqueTime = '10:00 AM';

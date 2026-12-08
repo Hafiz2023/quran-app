@@ -1,29 +1,36 @@
 import { promises as fs } from 'fs';
 import path from 'path';
-import type { SupabaseClient } from '@supabase/supabase-js';
-import { getSupabaseAdminClient } from '@/lib/supabase/admin';
+import { asc, desc, eq, notInArray, sql } from 'drizzle-orm';
+import { getDatabase } from '@/lib/db/client';
+import {
+    DATA_TABLE_NAMES,
+    platformSettings,
+    storageTables,
+    type DataTableName,
+} from '@/lib/db/schema';
 
-// Per-resource write queue to avoid concurrent write corruption.
 const writeQueues = new Map<string, Promise<void>>();
 const seededTablesCache = new Set<string>();
 const warnedTables = new Set<string>();
 
-interface SupabaseRowPayload {
+interface StorageRowPayload {
     id: string;
     label: string | null;
-    owner_email: string | null;
+    ownerEmail: string | null;
     status: string | null;
-    sort_order: number;
+    sortOrder: number;
     data: unknown;
-    created_at: string;
-    updated_at: string;
+    createdAt: string;
+    updatedAt: string;
 }
+
+type Database = NonNullable<ReturnType<typeof getDatabase>>;
 
 function warnOnce(key: string, message: string, error?: unknown): void {
     if (warnedTables.has(key)) return;
     warnedTables.add(key);
     const detail = error instanceof Error ? error.message : String(error ?? '');
-    console.warn(`[SupabaseRepository:${key}] ${message}${detail ? ` (${detail})` : ''}`);
+    console.warn(`[DrizzleRepository:${key}] ${message}${detail ? ` (${detail})` : ''}`);
 }
 
 function asRecord(value: unknown): Record<string, unknown> {
@@ -48,7 +55,18 @@ function extractCreatedAt(obj: Record<string, unknown>, fallbackIso: string): st
     return fallbackIso;
 }
 
-function toSupabaseRow<T extends { id: number | string }>(item: T, index: number, nowIso: string): SupabaseRowPayload {
+function getStorageTable(tableName: string) {
+    if (!(DATA_TABLE_NAMES as readonly string[]).includes(tableName)) {
+        throw new Error(`Unsupported database collection: ${tableName}`);
+    }
+    return storageTables[tableName as DataTableName];
+}
+
+function toStorageRow<T extends { id: number | string }>(
+    item: T,
+    index: number,
+    nowIso: string
+): StorageRowPayload {
     const obj = asRecord(item);
     const rawEmail = firstString(obj, [
         'email',
@@ -74,12 +92,12 @@ function toSupabaseRow<T extends { id: number | string }>(item: T, index: number
             'payoutRef',
             'action',
         ]),
-        owner_email: rawEmail ? rawEmail.toLowerCase() : null,
+        ownerEmail: rawEmail ? rawEmail.toLowerCase() : null,
         status: firstString(obj, ['status', 'feeStatus', 'outcome', 'disputeType']),
-        sort_order: index,
+        sortOrder: index,
         data: item,
-        created_at: extractCreatedAt(obj, nowIso),
-        updated_at: nowIso,
+        createdAt: extractCreatedAt(obj, nowIso),
+        updatedAt: nowIso,
     };
 }
 
@@ -109,120 +127,92 @@ async function atomicWriteWithRetry(filePath: string, payload: string): Promise<
     }
 }
 
-async function isTableSeeded(supabase: SupabaseClient, tableName: string): Promise<boolean> {
+async function isTableSeeded(database: Database, tableName: string): Promise<boolean> {
     if (seededTablesCache.has(tableName)) return true;
-    const { data, error } = await supabase
-        .from('platform_settings')
-        .select('value')
-        .eq('key', `seed_table:${tableName}`)
-        .maybeSingle();
+    const [row] = await database
+        .select({ value: platformSettings.value })
+        .from(platformSettings)
+        .where(eq(platformSettings.key, `seed_table:${tableName}`))
+        .limit(1);
 
-    if (!error && data?.value === true) {
+    if (row?.value === true) {
         seededTablesCache.add(tableName);
         return true;
     }
     return false;
 }
 
-async function markTableSeeded(supabase: SupabaseClient, tableName: string): Promise<void> {
-    seededTablesCache.add(tableName);
-    await supabase
-        .from('platform_settings')
-        .upsert(
-            {
-                key: `seed_table:${tableName}`,
-                value: true,
-                updated_by: 'system-auto-seed',
-                updated_at: new Date().toISOString(),
-            },
-            { onConflict: 'key' }
-        );
-}
-
-async function fetchAllRowsFromSupabase<T>(
-    supabase: SupabaseClient,
+async function fetchAllRowsFromDatabase<T>(
+    database: Database,
     tableName: string
 ): Promise<T[]> {
-    const pageSize = 1000;
-    const results: T[] = [];
-    let offset = 0;
+    const table = getStorageTable(tableName);
+    const rows = await database
+        .select({ data: table.data })
+        .from(table)
+        .orderBy(asc(table.sortOrder), desc(table.createdAt));
 
-    while (true) {
-        const { data, error } = await supabase
-            .from(tableName)
-            .select('data')
-            .order('sort_order', { ascending: true })
-            .order('created_at', { ascending: false })
-            .range(offset, offset + pageSize - 1);
+    return rows
+        .map((row) => row.data)
+        .filter((data) => data !== undefined && data !== null) as T[];
+}
 
-        if (error) {
-            throw new Error(error.message);
+async function replaceRowsInDatabase<T extends { id: number | string }>(
+    database: Database,
+    tableName: string,
+    items: T[],
+    removeMissing = true
+): Promise<void> {
+    const table = getStorageTable(tableName);
+    const nowIso = new Date().toISOString();
+    const rows = items.map((item, index) => toStorageRow(item, index, nowIso));
+
+    await database.transaction(async (transaction) => {
+        const chunkSize = 200;
+        for (let index = 0; index < rows.length; index += chunkSize) {
+            const chunk = rows.slice(index, index + chunkSize);
+            await transaction
+                .insert(table)
+                .values(chunk)
+                .onConflictDoUpdate({
+                    target: table.id,
+                    set: {
+                        label: sql`excluded.label`,
+                        ownerEmail: sql`excluded.owner_email`,
+                        status: sql`excluded.status`,
+                        sortOrder: sql`excluded.sort_order`,
+                        data: sql`excluded.data`,
+                        createdAt: sql`excluded.created_at`,
+                        updatedAt: sql`excluded.updated_at`,
+                    },
+                });
         }
 
-        const batch = (data ?? []) as Array<{ data: T }>;
-        for (const row of batch) {
-            if (row?.data !== undefined && row?.data !== null) {
-                results.push(row.data);
+        if (removeMissing) {
+            if (rows.length > 0) {
+                await transaction
+                    .delete(table)
+                    .where(notInArray(table.id, rows.map((row) => row.id)));
+            } else {
+                await transaction.delete(table);
             }
         }
 
-        if (batch.length < pageSize) {
-            break;
-        }
-        offset += pageSize;
-    }
-
-    return results;
-}
-
-async function replaceRowsInSupabase<T extends { id: number | string }>(
-    supabase: SupabaseClient,
-    tableName: string,
-    items: T[]
-): Promise<void> {
-    const nowIso = new Date().toISOString();
-    const rows = items.map((item, idx) => toSupabaseRow(item, idx, nowIso));
-
-    // Fetch current IDs to delete any items removed from the collection.
-    const existingIds: string[] = [];
-    let offset = 0;
-    const pageSize = 1000;
-    while (true) {
-        const { data, error } = await supabase
-            .from(tableName)
-            .select('id')
-            .range(offset, offset + pageSize - 1);
-
-        if (error) {
-            throw new Error(error.message);
-        }
-
-        const batch = (data ?? []) as Array<{ id: string }>;
-        for (const row of batch) {
-            existingIds.push(String(row.id));
-        }
-        if (batch.length < pageSize) break;
-        offset += pageSize;
-    }
-
-    const chunkSize = 200;
-    for (let i = 0; i < rows.length; i += chunkSize) {
-        const chunk = rows.slice(i, i + chunkSize);
-        const { error } = await supabase.from(tableName).upsert(chunk, { onConflict: 'id' });
-        if (error) {
-            throw new Error(error.message);
-        }
-    }
-
-    const nextIds = new Set(rows.map((r) => r.id));
-    const removedIds = existingIds.filter((id) => !nextIds.has(id));
-    for (let i = 0; i < removedIds.length; i += chunkSize) {
-        const chunk = removedIds.slice(i, i + chunkSize);
-        const { error } = await supabase.from(tableName).delete().in('id', chunk);
-        if (error) {
-            throw new Error(error.message);
-        }
-    }
+        const updatedAt = new Date().toISOString();
+        await transaction
+            .insert(platformSettings)
+            .values({
+                key: `seed_table:${tableName}`,
+                value: true,
+                updatedBy: 'system-auto-seed',
+                updatedAt,
+            })
+            .onConflictDoUpdate({
+                target: platformSettings.key,
+                set: { value: true, updatedBy: 'system-auto-seed', updatedAt },
+            });
+    });
+    seededTablesCache.add(tableName);
 }
 
 export class JsonRepository<T extends { id: number | string }> {
@@ -257,30 +247,19 @@ export class JsonRepository<T extends { id: number | string }> {
     }
 
     async readAll(): Promise<T[]> {
-        const supabase = getSupabaseAdminClient();
-        if (!supabase) {
+        const database = getDatabase();
+        if (!database) {
             return this.readLocalFile();
         }
 
         try {
-            const rows = await fetchAllRowsFromSupabase<T>(supabase, this.tableName);
-            if (rows.length > 0) {
-                return rows;
-            }
+            const rows = await fetchAllRowsFromDatabase<T>(database, this.tableName);
+            if (rows.length > 0) return rows;
+            if (await isTableSeeded(database, this.tableName)) return [];
 
-            // One-time auto-seed from local JSON starter data when Supabase table is empty
-            const alreadySeeded = await isTableSeeded(supabase, this.tableName);
-            if (!alreadySeeded) {
-                const localItems = await this.readLocalFile();
-                if (localItems.length > 0) {
-                    await replaceRowsInSupabase(supabase, this.tableName, localItems);
-                    await markTableSeeded(supabase, this.tableName);
-                    return localItems;
-                }
-                await markTableSeeded(supabase, this.tableName);
-            }
-
-            return [];
+            const localItems = await this.readLocalFile();
+            await replaceRowsInDatabase(database, this.tableName, localItems);
+            return localItems;
         } catch (error) {
             warnOnce(this.tableName, 'Falling back to local JSON read', error);
             return this.readLocalFile();
@@ -293,11 +272,10 @@ export class JsonRepository<T extends { id: number | string }> {
         const next = previous
             .catch(() => undefined)
             .then(async () => {
-                const supabase = getSupabaseAdminClient();
-                if (supabase) {
+                const database = getDatabase();
+                if (database) {
                     try {
-                        await replaceRowsInSupabase(supabase, this.tableName, items);
-                        await markTableSeeded(supabase, this.tableName).catch(() => undefined);
+                        await replaceRowsInDatabase(database, this.tableName, items);
                         await this.writeLocalFile(items, true);
                         return;
                     } catch (error) {
@@ -316,18 +294,23 @@ export class JsonRepository<T extends { id: number | string }> {
         return items.find((item) => String(item.id) === id);
     }
 
-    /**
-     * Pushes all local JSON records for this collection into Supabase.
-     * Used by the admin Supabase sync endpoint.
-     */
-    async syncLocalFileToSupabase(): Promise<{ table: string; count: number }> {
-        const supabase = getSupabaseAdminClient();
-        if (!supabase) {
-            throw new Error('Supabase server client is not configured (missing URL or SUPABASE_SECRET_KEY).');
+    async syncLocalFileToDatabase(): Promise<{ table: string; count: number }> {
+        const database = getDatabase();
+        if (!database) {
+            throw new Error('DATABASE_URL is not configured for Drizzle.');
         }
         const localItems = await this.readLocalFile();
-        await replaceRowsInSupabase(supabase, this.tableName, localItems);
-        await markTableSeeded(supabase, this.tableName);
-        return { table: this.tableName, count: localItems.length };
+        await replaceRowsInDatabase(database, this.tableName, localItems);
+        return { table: `qutor_data_${this.tableName}`, count: localItems.length };
+    }
+
+    async importLocalFileToDatabase(): Promise<{ table: string; count: number }> {
+        const database = getDatabase();
+        if (!database) {
+            throw new Error('DATABASE_URL is not configured for Drizzle.');
+        }
+        const localItems = await this.readLocalFile();
+        await replaceRowsInDatabase(database, this.tableName, localItems, false);
+        return { table: `qutor_data_${this.tableName}`, count: localItems.length };
     }
 }

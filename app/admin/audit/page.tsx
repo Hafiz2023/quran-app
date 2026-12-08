@@ -9,7 +9,7 @@ import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
 interface SupabaseHealthState {
     connected: boolean;
     tablesReady: boolean;
-    storageMode: "supabase" | "json-fallback";
+    storageMode: "postgres" | "json-fallback";
     message: string;
     counts?: Record<string, number>;
 }
@@ -70,7 +70,7 @@ export default function AdminAuditPage() {
         }
     };
 
-    const handleSyncToSupabase = async () => {
+    const handleSyncToDatabase = async () => {
         setError(null);
         setFeedback(null);
         setSyncing(true);
@@ -80,13 +80,13 @@ export default function AdminAuditPage() {
             });
             const json = await res.json().catch(() => null);
             if (!res.ok) {
-                setError(json?.error ?? "Failed to sync data to Supabase.");
+                setError(json?.error ?? "Failed to sync data to PostgreSQL.");
                 return;
             }
-            setFeedback(`Synced ${json.synced?.length ?? 0} collection(s) to Supabase.`);
+            setFeedback(`Synced ${json.synced?.length ?? 0} collection(s) to PostgreSQL.`);
             await loadLogs();
         } catch {
-            setError("Network error while syncing to Supabase.");
+            setError("Network error while syncing to PostgreSQL.");
         } finally {
             setSyncing(false);
         }
@@ -129,27 +129,27 @@ export default function AdminAuditPage() {
                     <div className="space-y-1">
                         <div className="flex items-center gap-2 font-bold text-sm">
                             <Database size={16} className={supabaseHealth.tablesReady ? "text-emerald-600" : "text-amber-500"} />
-                            Supabase Backend Storage:
+                            PostgreSQL Backend Storage:
                             <span
                                 className={`inline-flex items-center rounded-full px-2.5 py-0.5 text-xs font-semibold ${
-                                    supabaseHealth.storageMode === "supabase"
+                                    supabaseHealth.storageMode === "postgres"
                                         ? "bg-emerald-100 text-emerald-800 dark:bg-emerald-950 dark:text-emerald-300"
                                         : "bg-amber-100 text-amber-800 dark:bg-amber-950 dark:text-amber-300"
                                 }`}
                             >
-                                {supabaseHealth.storageMode === "supabase" ? "Active (Supabase)" : "JSON Fallback"}
+                                {supabaseHealth.storageMode === "postgres" ? "Active (Drizzle)" : "JSON Fallback"}
                             </span>
                         </div>
                         <p className="text-xs text-slate-500">{supabaseHealth.message}</p>
                     </div>
                     <button
                         type="button"
-                        onClick={handleSyncToSupabase}
+                        onClick={handleSyncToDatabase}
                         disabled={syncing || !supabaseHealth.tablesReady}
                         className="inline-flex items-center gap-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-800 hover:bg-slate-100 dark:hover:bg-slate-700 disabled:opacity-50 px-4 py-2 text-xs font-bold"
                     >
                         <RefreshCw size={14} className={syncing ? "animate-spin" : ""} />
-                        {syncing ? "Syncing..." : "Sync Local Data to Supabase"}
+                        {syncing ? "Syncing..." : "Sync Local Data to PostgreSQL"}
                     </button>
                 </div>
             )}

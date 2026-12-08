@@ -14,3 +14,4 @@ export * from './settingsService';
 export * from './analyticsService';
 export * from './financeService';
 export * from './leadService';
+export * from './examinationService';

@@ -5,7 +5,7 @@ The application provides three isolated role-based portals (**Student**, **Tutor
 
 - **Student Portal (`/dashboard`)**: Profile management, verified tutor search, Smart Auto-Assign booking, double-booking guard, policy-aware cancel/reschedule, Weekly/Monthly/Yearly plans, JazzCash/EasyPaisa/Bank Transfer/Online Card checkout, printable receipts, PDF Book Store, and notifications.
 - **Tutor Portal (`/dashboard`)**: Qualification & availability management, assigned students, class attendance & completion (`Completed`, `Student Absent`, `Tutor Absent`), daily/weekly/monthly teaching hours, automatic salary calculation (verified completed classes only), deductions & dispute submission, and leave/unavailability requests triggering Smart Replacement.
-- **Admin Master Portal (`/admin`)**: Master KPIs, 10 interactive database charts with date filters, Excel (CSV) & PDF report exports, booking & replacement management (`/admin/bookings`), plan & credit monitoring (`/admin/plans`), payment verification & refunds (`/admin/payments`), tutor payroll/deductions/disputes/discipline (`/admin/salaries`), PDF Book Store administration (`/admin/library`), audit/error logs & backup/recovery (`/admin/audit`), and gateway/policy settings (`/admin/settings`).
+- **Admin Master Portal (`/admin`)**: Master KPIs, 10 interactive database charts with date filters, Excel (CSV) & PDF report exports, booking & replacement management (`/admin/bookings`), exam scheduling and CRUD (`/admin/exams`), plan & credit monitoring (`/admin/plans`), payment verification & refunds (`/admin/payments`), tutor payroll/deductions/disputes/discipline (`/admin/salaries`), PDF Book Store administration (`/admin/library`), audit/error logs & backup/recovery (`/admin/audit`), and gateway/policy settings (`/admin/settings`).
 
 ## 2. Environment Configuration (`.env.local`)
 Copy `.env.example` to `.env.local` and configure:
@@ -14,10 +14,11 @@ Copy `.env.example` to `.env.local` and configure:
 NEXT_PUBLIC_APP_URL=http://localhost:3000
 AUTH_SECRET=<64-char-random-hex-secret>
 
-# Supabase backend persistence
+# Supabase Auth and PostgreSQL persistence
 NEXT_PUBLIC_SUPABASE_URL=
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=
 SUPABASE_SECRET_KEY=
+DATABASE_URL=
 
 # Optional PostgreSQL connection string for SQL migrations
 DATABASE_URL=
@@ -41,9 +42,13 @@ Open `http://localhost:3000`.
 - **Admin**: `admin@qutor.com` / `Admin@1234`
 
 ## 4. Database Setup & Migrations (Supabase / PostgreSQL)
-1. Run `db/supabase_setup.sql` once in your **Supabase Dashboard -> SQL Editor -> New Query -> Run** to create all 23 backend tables with RLS and UTC triggers.
-2. Add your `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `SUPABASE_SECRET_KEY` (from Supabase Project Settings -> API Keys) to `.env.local`.
-3. Verify connectivity at `GET /api/health/supabase` or in `/admin/audit`, where you can also trigger **Sync Local Data to Supabase** (`POST /api/admin/supabase-sync`).
+1. Add `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY` (from Supabase Project Settings -> API Keys) to `.env.local` for Supabase Auth.
+2. Configure `DATABASE_URL` with the Supabase PostgreSQL connection string (prefer the pooler URL) to enable Drizzle ORM persistence.
+3. Apply the versioned Drizzle migrations with `npm run db:migrate`. This creates the `platform_settings` table and namespaced `qutor_data_*` collection tables without colliding with the older normalized schema.
+4. Run `npm run db:seed` to import local JSON records into the matching `qutor_data_*` tables without deleting existing database rows. JSON files remain as seed/backup data.
+5. Start the app and verify connectivity at `GET /api/health/supabase` or in `/admin/audit`. The Admin Audit page also has **Sync Local Data to PostgreSQL** for deliberate replacement syncs.
+
+For manual Supabase SQL Editor setup instead, run `db/supabase_setup.sql` rather than `npm run db:migrate`; do not apply both initial schema paths to the same database.
 
 Versioned relational SQL migrations also live in `db/migrations/`:
 1. `0001_extensions_and_utc.sql` — Extensions & UTC timestamp trigger.

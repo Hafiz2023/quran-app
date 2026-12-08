@@ -104,6 +104,7 @@ export const BACKUP_DATA_FILES = [
     'error_logs.json',
     'idempotency.json',
     'email_dlq.json',
+    'exams.json',
 ] as const;
 
 export async function createFullBackupSnapshot(): Promise<{
