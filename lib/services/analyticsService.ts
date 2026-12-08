@@ -74,7 +74,7 @@ function parseTimestamp(isoOrDate?: string): number {
 export async function getAdminMasterAnalytics(
     range: AnalyticsRange = 'all'
 ): Promise<AdminMasterAnalytics> {
-    const [students, tutors, bookings, payments, subscriptions, plans, books, salaryOverview, replacements] =
+    const [students, tutors, bookings, payments, subscriptions, plans, books, replacements] =
         await Promise.all([
             listStudents(),
             listTutors(),
@@ -83,9 +83,9 @@ export async function getAdminMasterAnalytics(
             listAllSubscriptions(),
             listPlans(true),
             listBooks({ includeInactive: true }),
-            getSalaryOverview(),
             listReplacementHistory(),
         ]);
+    const salaryOverview = await getSalaryOverview();
 
     const cutoff = getCutoffTimestamp(range);
     const now = Date.now();

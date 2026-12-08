@@ -92,6 +92,7 @@ function SignupContent() {
         try {
             const res = await fetchWithTimeout("/api/auth/signup", {
                 method: "POST",
+                timeoutMs: 45000,
                 headers: {
                     "Content-Type": "application/json",
                     "Idempotency-Key": idempotencyKey,
@@ -124,7 +125,7 @@ function SignupContent() {
                 leadSerial ? `/dashboard?welcome=1&lead=${encodeURIComponent(leadSerial)}` : "/dashboard?welcome=1"
             );
         } catch {
-            setErrorMessage("Request timed out while creating your account.");
+            setErrorMessage("Account creation is taking longer than expected. You can try signing in if your account was created.");
         } finally {
             setLoading(false);
         }
@@ -233,7 +234,7 @@ function SignupContent() {
                             </div>
 
                             {errorMessage && (
-                                <div className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
+                                <div role="alert" className="mb-4 rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">
                                     {errorMessage}
                                 </div>
                             )}

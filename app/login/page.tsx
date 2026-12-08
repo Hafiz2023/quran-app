@@ -19,6 +19,9 @@ function LoginContent() {
         if (searchParams.get("registered") === "true") {
             setSuccessMessage("Account created successfully! Please sign in.");
         }
+        if (searchParams.get("reason") === "session") {
+            setError("Your session could not be verified. Please sign in again.");
+        }
     }, [searchParams]);
 
     const fillDemo = (email: string, password: string) => {
@@ -34,6 +37,7 @@ function LoginContent() {
         try {
             const res = await fetchWithTimeout("/api/auth/login", {
                 method: "POST",
+                timeoutMs: 30000,
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify(formData),
             });
@@ -122,7 +126,7 @@ function LoginContent() {
                             </button>
                             <button
                                 type="button"
-                                onClick={() => fillDemo("admin@qutor.com", "Admin")}
+                                onClick={() => fillDemo("admin@qutor.com", "Admin@1234")}
                                 className="rounded-xl border border-slate-200 bg-white px-3 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-100 transition-colors cursor-pointer"
                             >
                                 Admin
@@ -137,7 +141,7 @@ function LoginContent() {
                     )}
 
                     {error && (
-                        <div className="bg-rose-50 text-rose-700 p-4 rounded-xl text-sm font-medium border border-rose-200">
+                        <div role="alert" className="bg-rose-50 text-rose-700 p-4 rounded-xl text-sm font-medium border border-rose-200">
                             {error}
                         </div>
                     )}

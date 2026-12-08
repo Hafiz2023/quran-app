@@ -29,18 +29,18 @@ export function InteractiveBarChart({
     );
 
     return (
-        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
-            <div className="flex items-start justify-between gap-2">
-                <div>
+        <div className="bg-card text-card-foreground min-w-0 rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
+            <div className="flex min-w-0 flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                <div className="min-w-0 sm:flex-1">
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                         {title}
                     </h3>
                     {subtitle && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+                        <p className="hidden text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:block">{subtitle}</p>
                     )}
                 </div>
                 {secondaryLabel && (
-                    <div className="flex items-center gap-3 text-[11px] font-semibold shrink-0">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[11px] font-semibold sm:shrink-0">
                         <span className="inline-flex items-center gap-1 text-emerald-700 dark:text-emerald-400">
                             <span className="w-2.5 h-2.5 rounded-xs bg-emerald-600 inline-block" />
                             {primaryLabel}
@@ -58,7 +58,7 @@ export function InteractiveBarChart({
                     No data for selected range.
                 </div>
             ) : (
-                <div className="relative">
+                <div className="relative min-w-0">
                     {hoveredIndex !== null && data[hoveredIndex] && (
                         <div className="mb-2 rounded-lg bg-emerald-950 text-white px-3 py-1.5 text-xs flex items-center justify-between shadow-sm">
                             <span className="font-semibold">{data[hoveredIndex].label}</span>
@@ -84,7 +84,7 @@ export function InteractiveBarChart({
                         </div>
                     )}
 
-                    <div className="h-44 flex items-end gap-2 pt-4 border-b border-slate-100 dark:border-slate-800 pb-2">
+                    <div className="h-44 min-w-0 flex items-end gap-2 pt-4 border-b border-slate-100 dark:border-slate-800 pb-2">
                         {data.map((d, i) => {
                             const h1 = Math.max(4, Math.round((d.value / maxVal) * 100));
                             const h2 =
@@ -117,7 +117,7 @@ export function InteractiveBarChart({
                         })}
                     </div>
 
-                    <div className="flex items-center gap-2 pt-2">
+                    <div className="flex min-w-0 items-center gap-2 pt-2">
                         {data.map((d, i) => (
                             <div
                                 key={d.label + i}
@@ -172,14 +172,14 @@ export function InteractiveLineChart({
             : "";
 
     return (
-        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-3">
-            <div className="flex items-start justify-between">
-                <div>
+        <div className="bg-card text-card-foreground min-w-0 rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-3">
+            <div className="flex min-w-0 items-start justify-between gap-2">
+                <div className="min-w-0">
                     <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                         {title}
                     </h3>
                     {subtitle && (
-                        <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+                        <p className="hidden text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:block">{subtitle}</p>
                     )}
                 </div>
                 {activeIdx !== null && points[activeIdx] && (
@@ -196,8 +196,8 @@ export function InteractiveLineChart({
                     No data available.
                 </div>
             ) : (
-                <div>
-                    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40 overflow-visible">
+                <div className="min-w-0">
+                    <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-40 overflow-hidden">
                         <defs>
                             <linearGradient id={`area-${title.replace(/\W+/g, "")}`} x1="0" y1="0" x2="0" y2="1">
                                 <stop offset="0%" stopColor={strokeColor} stopOpacity="0.25" />
@@ -277,17 +277,17 @@ export function InteractiveDonutChart({
     });
 
     return (
-        <div className="bg-card text-card-foreground rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
-            <div>
+        <div className="bg-card text-card-foreground min-w-0 rounded-2xl border border-border p-4 sm:p-5 shadow-xs qutor-card-hover space-y-4">
+            <div className="min-w-0">
                 <h3 className="text-sm sm:text-base font-bold text-slate-900 dark:text-slate-100">
                     {title}
                 </h3>
                 {subtitle && (
-                    <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">{subtitle}</p>
+                    <p className="hidden text-xs text-slate-500 dark:text-slate-400 mt-0.5 sm:block">{subtitle}</p>
                 )}
             </div>
 
-            <div className="flex flex-col sm:flex-row items-center gap-6">
+            <div className="flex min-w-0 flex-col sm:flex-row items-center gap-6">
                 <div className="relative w-36 h-36 shrink-0">
                     <svg viewBox="0 0 36 36" className="w-full h-full -rotate-90">
                         <circle
@@ -327,7 +327,7 @@ export function InteractiveDonutChart({
                     </div>
                 </div>
 
-                <div className="flex-1 w-full space-y-2">
+                <div className="min-w-0 flex-1 w-full space-y-2">
                     {segments.map((seg, i) => (
                         <div
                             key={seg.label + i}

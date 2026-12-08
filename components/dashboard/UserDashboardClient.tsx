@@ -116,9 +116,9 @@ function UserDashboardContent() {
 
     const loadDashboard = useCallback(async () => {
         try {
-            const res = await fetchWithTimeout("/api/dashboard");
+            const res = await fetchWithTimeout("/api/dashboard", { timeoutMs: 30000 });
             if (res.status === 401) {
-                window.location.assign("/login");
+                window.location.assign("/login?reason=session");
                 return;
             }
             const json = await res.json();
@@ -159,8 +159,18 @@ function UserDashboardContent() {
         return (
             <div className="min-h-screen bg-background flex items-center justify-center p-6 font-sans">
                 <div className="bg-card rounded-2xl border border-border p-8 max-w-md w-full text-center space-y-4 shadow-sm">
-                    <p className="text-rose-600 dark:text-rose-400 font-semibold">{errorMessage ?? "Unable to load dashboard."}</p>
-                    <Link href="/login" className="inline-block bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold transition-colors">
+                    <p role="alert" className="text-rose-600 dark:text-rose-400 font-semibold">{errorMessage ?? "Unable to load dashboard."}</p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            setLoading(true);
+                            void loadDashboard();
+                        }}
+                        className="inline-block bg-emerald-600 hover:bg-emerald-700 text-white px-6 py-2.5 rounded-xl font-semibold transition-colors"
+                    >
+                        Try again
+                    </button>
+                    <Link href="/login" className="inline-block border border-slate-300 px-6 py-2.5 rounded-xl font-semibold transition-colors hover:bg-slate-50 dark:border-slate-700 dark:hover:bg-slate-800">
                         Return to Login
                     </Link>
                 </div>

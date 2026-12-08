@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useSyncExternalStore } from "react";
 
 type Theme = "light" | "dark";
 
@@ -16,35 +16,61 @@ const ThemeContext = createContext<ThemeContextValue>({
     setTheme: () => undefined,
 });
 
-export function ThemeProvider({ children }: { children: React.ReactNode }) {
-    const [theme, setThemeState] = useState<Theme>(() => {
-        if (typeof window === "undefined") return "light";
-        try {
-            const saved = window.localStorage.getItem("qutor_theme");
-            if (saved === "dark" || saved === "light") return saved;
-            if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
-        } catch {
-            // ignore storage access issues
-        }
+const THEME_CHANGE_EVENT = "qutor-theme-change";
+let themeOverride: Theme | null = null;
+
+function readThemeSnapshot(): Theme {
+    if (typeof window === "undefined") return "light";
+    if (themeOverride) return themeOverride;
+
+    try {
+        const saved = window.localStorage.getItem("qutor_theme");
+        if (saved === "dark" || saved === "light") return saved;
+        if (window.matchMedia("(prefers-color-scheme: dark)").matches) return "dark";
+    } catch {
         return "light";
-    });
+    }
+    return "light";
+}
+
+function subscribeToThemeChanges(listener: () => void): () => void {
+    const handleStorage = () => {
+        themeOverride = null;
+        listener();
+    };
+    window.addEventListener("storage", handleStorage);
+    window.addEventListener(THEME_CHANGE_EVENT, listener);
+    return () => {
+        window.removeEventListener("storage", handleStorage);
+        window.removeEventListener(THEME_CHANGE_EVENT, listener);
+    };
+}
+
+function readServerTheme(): Theme {
+    return "light";
+}
+
+export function ThemeProvider({ children }: { children: React.ReactNode }) {
+    const theme = useSyncExternalStore(subscribeToThemeChanges, readThemeSnapshot, readServerTheme);
 
     useEffect(() => {
-        const root = document.documentElement;
-        if (theme === "dark") {
-            root.classList.add("dark");
-        } else {
-            root.classList.remove("dark");
-        }
-        try {
-            window.localStorage.setItem("qutor_theme", theme);
-        } catch {
-            // ignore storage access issues
-        }
+        document.documentElement.classList.toggle("dark", theme === "dark");
     }, [theme]);
 
-    const setTheme = (next: Theme) => setThemeState(next);
-    const toggleTheme = () => setThemeState((prev) => (prev === "dark" ? "light" : "dark"));
+    const setTheme = useCallback((next: Theme) => {
+        themeOverride = next;
+        try {
+            window.localStorage.setItem("qutor_theme", next);
+        } catch {
+            themeOverride = next;
+        }
+        window.dispatchEvent(new Event(THEME_CHANGE_EVENT));
+    }, []);
+
+    const toggleTheme = useCallback(
+        () => setTheme(theme === "dark" ? "light" : "dark"),
+        [setTheme, theme]
+    );
 
     return (
         <ThemeContext.Provider value={{ theme, toggleTheme, setTheme }}>

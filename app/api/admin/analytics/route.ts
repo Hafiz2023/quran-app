@@ -19,10 +19,8 @@ export async function GET(request: Request) {
             ? (rawRange as AnalyticsRange)
             : 'all';
 
-        const [overview, master] = await Promise.all([
-            getAdminFinanceOverview(),
-            getAdminMasterAnalytics(range),
-        ]);
+        const overview = await getAdminFinanceOverview();
+        const master = await getAdminMasterAnalytics(range);
 
         return NextResponse.json({
             ...overview,

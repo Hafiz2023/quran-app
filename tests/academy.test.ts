@@ -37,6 +37,7 @@ import {
     updateFeeVoucher,
 } from '../lib/services/feeVoucherService';
 import { findStudentByEmail } from '../lib/services/studentService';
+import { authenticateUser, registerUser } from '../lib/services/authService';
 import {
     validateCreateExamInput,
     validateUpdateExamInput,
@@ -50,6 +51,7 @@ import {
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const FILES_TO_BACKUP = [
+    'users.json',
     'bookings.json',
     'leads.json',
     'students.json',
@@ -93,6 +95,19 @@ after(async () => {
 });
 
 describe('Online Quran Academy Core System', () => {
+    it('authenticates the seeded student, tutor, and admin accounts', async () => {
+        const accounts = [
+            { email: 'student@qutor.com', password: 'Student@1234', role: 'student' },
+            { email: 'ahmed@qutor.com', password: 'Tutor@1234', role: 'tutor' },
+            { email: 'admin@qutor.com', password: 'Admin@1234', role: 'admin' },
+        ] as const;
+
+        for (const account of accounts) {
+            const user = await authenticateUser(account);
+            assert.equal(user.role, account.role);
+        }
+    });
+
     it('creates, lists, updates, and deletes an exam', async () => {
         const created = await createExam({
             title: 'Service CRUD Test',
@@ -422,5 +437,39 @@ describe('Online Quran Academy Core System', () => {
         assert.equal(paid.pendingFee, 0);
         assert.equal(paid.submittedFee, 100);
         assert.equal(paid.status, 'Paid');
+    });
+
+    it('saves new student and tutor accounts before permitting login', async () => {
+        const studentEmail = `signup.student.${Date.now()}@qutor.com`;
+        const studentPassword = 'NewStudent@1234';
+        const student = await registerUser({
+            firstName: 'New',
+            lastName: 'Student',
+            email: studentEmail,
+            password: studentPassword,
+            role: 'student',
+            roleConfirmed: true,
+            course: 'Tajweed',
+            preferredTimeSlot: 'Mon & Wed · 04:00 PM UTC',
+        }, undefined, { sendConfirmationEmail: false });
+
+        assert.equal(student.sessionUser.email, studentEmail);
+        assert.equal((await authenticateUser({ email: studentEmail, password: studentPassword })).role, 'student');
+        assert.equal((await findStudentByEmail(studentEmail))?.email, studentEmail);
+
+        const tutorEmail = `signup.tutor.${Date.now()}@qutor.com`;
+        const tutorPassword = 'NewTutor@1234';
+        const tutor = await registerUser({
+            firstName: 'New',
+            lastName: 'Tutor',
+            email: tutorEmail,
+            password: tutorPassword,
+            role: 'tutor',
+            roleConfirmed: true,
+            country: 'Global',
+        }, undefined, { sendConfirmationEmail: false, sendTutorInvite: false });
+
+        assert.equal(tutor.sessionUser.email, tutorEmail);
+        assert.equal((await authenticateUser({ email: tutorEmail, password: tutorPassword })).role, 'tutor');
     });
 });

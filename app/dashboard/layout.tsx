@@ -14,7 +14,7 @@ export default async function DashboardLayout({
 }) {
     const session = await getServerSession();
     if (!session) {
-        redirect("/login");
+        redirect("/login?reason=session");
     }
     if (session.role === "admin") {
         redirect("/admin");

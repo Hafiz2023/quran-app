@@ -1,5 +1,5 @@
 import { hashPassword, verifyPassword, type SessionPayload, type UserRole } from '@/lib/auth/session';
-import { ConflictError, UnauthorizedError } from '@/lib/errors';
+import { ConflictError, ServiceUnavailableError, UnauthorizedError } from '@/lib/errors';
 import { JsonRepository } from '@/lib/repositories/jsonRepository';
 import type { LoginInput, SignupInput } from '@/lib/validators/authValidator';
 import { createLead, type LeadRecord } from './leadService';
@@ -92,7 +92,8 @@ export async function authenticateUser(input: LoginInput): Promise<Omit<SessionP
 
 export async function registerUser(
     input: SignupInput,
-    idempotencyKey?: string
+    idempotencyKey?: string,
+    options: { sendConfirmationEmail?: boolean; sendTutorInvite?: boolean } = {}
 ): Promise<{
     sessionUser: Omit<SessionPayload, 'exp'>;
     lead: LeadRecord;
@@ -115,6 +116,10 @@ export async function registerUser(
     };
 
     await userRepo.writeAll([newUser, ...users]);
+    const savedUser = await userRepo.findById(userId);
+    if (!savedUser || savedUser.email !== normalizedEmail || savedUser.role !== input.role) {
+        throw new ServiceUnavailableError('We could not confirm that your account was saved. Please try again.');
+    }
 
     let selectedTutorName: string | undefined;
     if (input.role === 'student') {
@@ -138,6 +143,9 @@ export async function registerUser(
                 feeStatus: 'Unpaid',
             });
         }
+        if (!(await findStudentByEmail(normalizedEmail))) {
+            throw new ServiceUnavailableError('We could not confirm that your student profile was saved. Please try again.');
+        }
     } else {
         const existingTutor = await findTutorByEmail(normalizedEmail);
         if (!existingTutor) {
@@ -147,8 +155,11 @@ export async function registerUser(
                 country: input.country || 'Global',
                 specialization: 'General',
                 status: 'Pending Approval',
-                sendInvite: true,
+                sendInvite: options.sendTutorInvite ?? true,
             });
+        }
+        if (!(await findTutorByEmail(normalizedEmail))) {
+            throw new ServiceUnavailableError('We could not confirm that your tutor profile was saved. Please try again.');
         }
     }
 
@@ -165,7 +176,12 @@ export async function registerUser(
             durationMinutes: 60,
             source: 'signup',
         },
-        { idempotencyKey }
+        {
+            idempotencyKey,
+            ...(options.sendConfirmationEmail === undefined
+                ? {}
+                : { sendConfirmationEmail: options.sendConfirmationEmail }),
+        }
     );
 
     return {
