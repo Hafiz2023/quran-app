@@ -63,6 +63,8 @@ export interface BookingRecord {
     lessonNotes?: string;
     creditConsumed?: boolean;
     creditPreserved?: boolean;
+    callPlatform?: 'Zoom' | 'Google Meet' | 'Microsoft Teams' | 'Qutor Classroom' | 'Phone / WhatsApp';
+    callLink?: string;
     createdAt: string;
     updatedAt?: string;
 }
@@ -604,6 +606,64 @@ export async function rescheduleBookingByActor(input: {
         entityType: 'booking',
         entityId: current.bookingRef,
         details: { newDate: input.newDate, newTime: input.newTime, tutorName: targetTutorName },
+    });
+
+    return updated;
+}
+
+export async function updateBookingCallDetails(input: {
+    bookingId: number;
+    callPlatform: BookingRecord['callPlatform'];
+    callLink?: string;
+    actorEmail: string;
+}): Promise<BookingRecord> {
+    const bookings = await bookingRepo.readAll();
+    const idx = bookings.findIndex((b) => Number(b.id) === Number(input.bookingId));
+    if (idx === -1) {
+        throw new NotFoundError('Booking not found.');
+    }
+
+    const nowIso = new Date().toISOString();
+    const updated: BookingRecord = {
+        ...bookings[idx],
+        callPlatform: input.callPlatform,
+        ...(input.callLink ? { callLink: input.callLink } : { callLink: undefined }),
+        updatedAt: nowIso,
+    };
+    bookings[idx] = updated;
+    await bookingRepo.writeAll(bookings);
+
+    await createNotification({
+        recipientEmail: updated.email,
+        recipientRole: 'student',
+        title: 'Class Joining Details Added',
+        message: `Joining details for ${updated.bookingRef} are available: ${input.callPlatform}${input.callLink ? ` - ${input.callLink}` : ''}.`,
+        category: 'booking',
+        actionUrl: '/dashboard',
+    });
+
+    if (updated.tutorId) {
+        const tutors = await listTutors();
+        const tutor = tutors.find((item) => String(item.id) === String(updated.tutorId));
+        if (tutor) {
+            await createNotification({
+                recipientEmail: tutor.email,
+                recipientRole: 'tutor',
+                title: 'Class Joining Details Added',
+                message: `Joining details for ${updated.bookingRef} with ${updated.studentName} are available: ${input.callPlatform}${input.callLink ? ` - ${input.callLink}` : ''}.`,
+                category: 'booking',
+                actionUrl: '/dashboard',
+            });
+        }
+    }
+
+    await logAuditEvent({
+        actorEmail: input.actorEmail,
+        actorRole: 'admin',
+        action: 'booking_joining_details_updated',
+        entityType: 'booking',
+        entityId: updated.bookingRef,
+        details: { callPlatform: input.callPlatform, callLink: input.callLink },
     });
 
     return updated;

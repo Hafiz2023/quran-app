@@ -29,7 +29,11 @@ import {
     canUserAccessBook,
     ensureSeedBooks,
 } from '../lib/services/bookService';
-import { validatePdfUpload } from '../lib/services/uploadService';
+import {
+    readProtectedPdfFile,
+    STORAGE_BOOKS_DIR,
+    validatePdfUpload,
+} from '../lib/services/uploadService';
 import { listTutors } from '../lib/services/tutorService';
 import {
     buildFeeVoucherPreview,
@@ -421,6 +425,29 @@ describe('Online Quran Academy Core System', () => {
             userRole: 'student',
         });
         assert.equal(paidCheckSubscribed.allowed, true);
+    });
+
+    it('reads PDFs from nested library folders and blocks paths outside protected storage', async () => {
+        const testFolder = `test-folder-${process.pid}-${Date.now()}`;
+        const folderPath = path.join(STORAGE_BOOKS_DIR, testFolder);
+        const storageFile = path.join(testFolder, 'para.pdf');
+        const pdf = Buffer.from('%PDF-1.4\n');
+
+        await fs.mkdir(folderPath, { recursive: true });
+        try {
+            await fs.writeFile(path.join(folderPath, 'para.pdf'), pdf);
+            assert.deepEqual(await readProtectedPdfFile(storageFile), pdf);
+            assert.deepEqual(
+                await readProtectedPdfFile(`${testFolder}\\para.pdf`),
+                pdf
+            );
+            await assert.rejects(
+                () => readProtectedPdfFile(path.join('..', 'outside.pdf')),
+                /Invalid PDF storage path/
+            );
+        } finally {
+            await fs.rm(folderPath, { recursive: true, force: true });
+        }
     });
 
     it('syncs plan, normalized course, and tutor serial/auto assignment when creating a booking', async () => {

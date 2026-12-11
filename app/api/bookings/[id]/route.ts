@@ -5,8 +5,10 @@ import {
     cancelBookingByActor,
     markBookingAttendance,
     rescheduleBookingByActor,
+    updateBookingCallDetails,
 } from '@/lib/services/communicationService';
 import { replaceTutorForBooking } from '@/lib/services/replacementService';
+import { getClassJoinHref } from '@/lib/utils/classJoinLink';
 import {
     optionalEnumValue,
     optionalFiniteNumber,
@@ -29,11 +31,36 @@ export async function PATCH(
         const payload = await parseJsonBody<Record<string, unknown>>(request);
         const action = optionalEnumValue(
             payload.action,
-            ['cancel', 'reschedule', 'attendance', 'replace'] as const,
+            ['cancel', 'reschedule', 'attendance', 'replace', 'join'] as const,
             'action'
         );
         if (!action) {
-            throw new ValidationError('Action must be cancel, reschedule, attendance, or replace.');
+            throw new ValidationError('Action must be cancel, reschedule, attendance, replace, or join.');
+        }
+
+        if (action === 'join') {
+            if (session.role !== 'admin') {
+                throw new ForbiddenError('Only admins can set class joining details.');
+            }
+            const callPlatform = optionalEnumValue(
+                payload.callPlatform,
+                ['Zoom', 'Google Meet', 'Microsoft Teams', 'Qutor Classroom', 'Phone / WhatsApp'] as const,
+                'callPlatform'
+            );
+            if (!callPlatform) {
+                throw new ValidationError('A valid call platform is required.');
+            }
+            const callLink = optionalTrimmedString(payload.callLink, 'callLink', 500);
+            if (callLink && !getClassJoinHref(callPlatform, callLink)) {
+                throw new ValidationError('Enter an http(s) meeting URL or a valid phone number.');
+            }
+            const booking = await updateBookingCallDetails({
+                bookingId,
+                callPlatform,
+                callLink,
+                actorEmail: session.email,
+            });
+            return NextResponse.json({ success: true, booking });
         }
 
         if (action === 'cancel') {

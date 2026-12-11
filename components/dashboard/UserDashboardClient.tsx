@@ -77,6 +77,8 @@ export interface DashboardPayload {
         time: string;
         durationMinutes: number;
         tutorName?: string;
+        callPlatform?: "Zoom" | "Google Meet" | "Microsoft Teams" | "Qutor Classroom" | "Phone / WhatsApp";
+        callLink?: string;
         lessonNotes?: string;
         status: string;
         createdAt: string;

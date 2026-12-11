@@ -40,12 +40,18 @@ export interface LibraryBookView {
     accessReason?: string;
 }
 
-export function PdfLibraryClient({ compact = false }: { compact?: boolean }) {
+export function PdfLibraryClient({
+    compact = false,
+    initialCategory = "All",
+}: {
+    compact?: boolean;
+    initialCategory?: string;
+}) {
     const [books, setBooks] = useState<LibraryBookView[]>([]);
     const [favorites, setFavorites] = useState<string[]>([]);
     const [recentIds, setRecentIds] = useState<string[]>([]);
     const [loading, setLoading] = useState(true);
-    const [category, setCategory] = useState<string>("All");
+    const [category, setCategory] = useState<string>(initialCategory);
     const [search, setSearch] = useState("");
     const [viewMode, setViewMode] = useState<"all" | "favorites" | "recent">("all");
     const [previewBook, setPreviewBook] = useState<LibraryBookView | null>(null);

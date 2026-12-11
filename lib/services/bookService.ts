@@ -10,6 +10,7 @@ import { getActiveSubscriptionForStudent } from './subscriptionService';
 import {
     STORAGE_BOOKS_DIR,
     STORAGE_COVERS_DIR,
+    readProtectedPdfFile,
     storeCoverImageFile,
     storeProtectedPdfFile,
     validatePdfUpload,
@@ -65,9 +66,11 @@ export function buildValidPdfBuffer(input: {
     language: string;
     description: string;
     excerptLines: string[];
+    heading?: string;
+    footer?: string;
 }): Buffer {
     const lines = [
-        `QUTOR ISLAMIC DIGITAL LIBRARY`,
+        input.heading ?? `QUTOR ISLAMIC DIGITAL LIBRARY`,
         `Title: ${input.title}`,
         `Author: ${input.author}`,
         `Category: ${input.category} | Language: ${input.language}`,
@@ -76,7 +79,7 @@ export function buildValidPdfBuffer(input: {
         ``,
         ...input.excerptLines,
         ``,
-        `Published for authorized students of Qutor Online Quran Academy.`,
+        input.footer ?? `Published for authorized students of Qutor Online Quran Academy.`,
     ];
 
     const textOps = lines
@@ -569,23 +572,7 @@ export async function readBookPdfFile(input: {
         throw new ForbiddenError('Downloads are restricted for this copyrighted book. Online reading is enabled.');
     }
 
-    const filePath = path.join(STORAGE_BOOKS_DIR, path.basename(book.storageFile));
-    let buffer: Buffer;
-    try {
-        buffer = await fs.readFile(filePath);
-    } catch {
-        // Fallback regenerate if sample file was removed
-        buffer = buildValidPdfBuffer({
-            title: book.title,
-            author: book.author,
-            category: book.category,
-            language: book.language,
-            description: book.description,
-            excerptLines: ['Authorized PDF document from Qutor Islamic Library.'],
-        });
-        await fs.mkdir(STORAGE_BOOKS_DIR, { recursive: true });
-        await fs.writeFile(filePath, buffer);
-    }
+    const buffer = await readProtectedPdfFile(book.storageFile);
 
     // Increment counters + record recent opened
     const books = await ensureSeedBooks();

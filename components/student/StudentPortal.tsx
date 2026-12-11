@@ -17,6 +17,7 @@ import {
     Search,
     Sparkles,
     User,
+    Video,
     X,
 } from "lucide-react";
 import {
@@ -29,6 +30,7 @@ import {
 } from "@/lib/constants/academy";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
 import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
+import { getClassJoinHref } from "@/lib/utils/classJoinLink";
 import { StatusChip } from "@/components/admin/StatusChip";
 import { PdfLibraryClient } from "@/components/library/PdfLibraryClient";
 import type { DashboardPayload } from "@/components/dashboard/UserDashboardClient";
@@ -818,6 +820,21 @@ export function StudentPortal({
                                                     <td className="py-4 px-4 font-medium">{b.course}</td>
                                                     <td className="py-4 px-4 text-xs whitespace-nowrap">
                                                         {b.date} · {b.time} ({b.durationMinutes}m)
+                                                        {b.callPlatform && (
+                                                            <div className="mt-1 flex items-center gap-1.5 text-emerald-700 dark:text-emerald-400">
+                                                                <span>{b.callPlatform}</span>
+                                                                {getClassJoinHref(b.callPlatform, b.callLink) && (
+                                                                    <a
+                                                                        href={getClassJoinHref(b.callPlatform, b.callLink)}
+                                                                        target={b.callLink?.startsWith("http") ? "_blank" : undefined}
+                                                                        rel={b.callLink?.startsWith("http") ? "noreferrer" : undefined}
+                                                                        className="inline-flex items-center gap-1 font-bold hover:underline"
+                                                                    >
+                                                                        <Video size={13} /> Join
+                                                                    </a>
+                                                                )}
+                                                            </div>
+                                                        )}
                                                     </td>
                                                     <td className="py-4 px-4 text-xs text-slate-500 max-w-xs truncate">
                                                         {b.lessonNotes || "—"}

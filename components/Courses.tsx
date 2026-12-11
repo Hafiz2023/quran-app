@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Book, BookOpen, Compass, Globe, GraduationCap, Languages, Mic } from "lucide-react";
+import { ArrowDownToLine, ArrowRight, Book, BookOpen, Compass, Globe, GraduationCap, Languages, Mic } from "lucide-react";
 import Link from "next/link";
 import { COURSE_CATALOG } from "@/lib/constants/academy";
 
@@ -50,12 +50,21 @@ export default function Courses() {
                             <p className="text-slate-600 dark:text-slate-400 text-sm leading-relaxed mb-6 flex-1">
                                 {course.shortDescription}
                             </p>
-                            <Link
-                                href={course.href}
-                                className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[44px] text-sm font-semibold transition-colors shadow-xs w-full sm:w-auto"
-                            >
-                                View Syllabus <ArrowRight size={15} />
-                            </Link>
+                            <div className="flex flex-col gap-2">
+                                <Link
+                                    href={course.href}
+                                    className="inline-flex items-center justify-center gap-2 rounded-full bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-2.5 min-h-[44px] text-sm font-semibold transition-colors shadow-xs w-full"
+                                >
+                                    View Syllabus <ArrowRight size={15} />
+                                </Link>
+                                <a
+                                    href={`/api/courses/${course.id}/syllabus`}
+                                    download={`${course.slug}-syllabus.pdf`}
+                                    className="inline-flex items-center justify-center gap-2 rounded-full border border-emerald-200 dark:border-slate-700 bg-white dark:bg-slate-900 text-emerald-700 dark:text-emerald-300 px-5 py-2.5 min-h-[44px] text-sm font-semibold transition-colors hover:bg-emerald-50 dark:hover:bg-slate-800 w-full"
+                                >
+                                    Download PDF <ArrowDownToLine size={15} />
+                                </a>
+                            </div>
                         </div>
                     ))}
                 </div>

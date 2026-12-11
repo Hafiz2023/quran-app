@@ -5,6 +5,21 @@ import { ValidationError } from '@/lib/errors';
 export const STORAGE_BOOKS_DIR = path.join(process.cwd(), 'storage', 'books');
 export const STORAGE_COVERS_DIR = path.join(process.cwd(), 'storage', 'covers');
 
+function getProtectedPdfPath(storageFileName: string): string {
+    const normalizedStorageFileName = storageFileName.replace(/[\\/]+/g, path.sep);
+    const fullPath = path.resolve(STORAGE_BOOKS_DIR, normalizedStorageFileName);
+    const relativePath = path.relative(STORAGE_BOOKS_DIR, fullPath);
+    if (
+        !relativePath ||
+        relativePath === '..' ||
+        relativePath.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(relativePath)
+    ) {
+        throw new ValidationError('Invalid PDF storage path.');
+    }
+    return fullPath;
+}
+
 /**
  * Validates uploaded PDF binary signature (%PDF-), extension, and size limit.
  */
@@ -35,8 +50,7 @@ export async function storeProtectedPdfFile(
 }
 
 export async function readProtectedPdfFile(storageFileName: string): Promise<Buffer> {
-    const fullPath = path.join(STORAGE_BOOKS_DIR, path.basename(storageFileName));
-    return fs.readFile(fullPath);
+    return fs.readFile(getProtectedPdfPath(storageFileName));
 }
 
 export async function storeCoverImageFile(

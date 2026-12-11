@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useState } from "react";
-import { CalendarCheck, CheckCircle2, RefreshCw, UserX } from "lucide-react";
+import { CalendarCheck, CheckCircle2, ExternalLink, Printer, RefreshCw, UserX, Video } from "lucide-react";
 import { SortableHeader } from "@/components/admin/SortableHeader";
 import { StatusChip } from "@/components/admin/StatusChip";
 import { TableSearchBar } from "@/components/admin/TableSearchBar";
@@ -35,6 +35,9 @@ export default function AdminBookingsPage() {
     const [feedback, setFeedback] = useState<string | null>(null);
     const [error, setError] = useState<string | null>(null);
     const [busyId, setBusyId] = useState<number | null>(null);
+    const [joiningBooking, setJoiningBooking] = useState<BookingRecord | null>(null);
+    const [callPlatform, setCallPlatform] = useState<NonNullable<BookingRecord["callPlatform"]>>("Zoom");
+    const [callLink, setCallLink] = useState("");
 
     const loadAll = useCallback(async () => {
         setLoading(true);
@@ -171,8 +174,49 @@ export default function AdminBookingsPage() {
         }
     };
 
+    const openJoiningDetails = (booking: BookingRecord) => {
+        setJoiningBooking(booking);
+        setCallPlatform(booking.callPlatform ?? "Zoom");
+        setCallLink(booking.callLink ?? "");
+    };
+
+    const handleSaveJoiningDetails = async () => {
+        if (!joiningBooking) return;
+        setBusyId(joiningBooking.id);
+        setError(null);
+        setFeedback(null);
+        try {
+            const res = await fetchWithTimeout(`/api/bookings/${joiningBooking.id}`, {
+                method: "PATCH",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    action: "join",
+                    callPlatform,
+                    callLink: callLink.trim(),
+                }),
+            });
+            const json = await res.json().catch(() => null);
+            if (!res.ok) {
+                setError(json?.error ?? "Failed to save class joining details.");
+                return;
+            }
+            setFeedback(`Joining details saved for ${joiningBooking.bookingRef}.`);
+            setJoiningBooking(null);
+            await loadAll();
+        } catch (requestError) {
+            setError(
+                requestError instanceof Error
+                    ? requestError.message
+                    : "Failed to save class joining details."
+            );
+        } finally {
+            setBusyId(null);
+        }
+    };
+
     return (
-        <div className="space-y-6">
+        <>
+        <div className="space-y-6 no-print">
             <div className="flex flex-wrap justify-between items-center gap-4">
                 <div>
                     <h1 className="text-2xl font-bold flex items-center gap-2">
@@ -182,13 +226,22 @@ export default function AdminBookingsPage() {
                         Verify class completion, prevent double booking, and trigger automatic tutor replacement.
                     </p>
                 </div>
-                <button
-                    type="button"
-                    onClick={() => void loadAll()}
-                    className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold cursor-pointer"
-                >
-                    <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
-                </button>
+                <div className="flex items-center gap-2 no-print">
+                    <button
+                        type="button"
+                        onClick={() => window.print()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold cursor-pointer"
+                    >
+                        <Printer size={14} /> Export PDF
+                    </button>
+                    <button
+                        type="button"
+                        onClick={() => void loadAll()}
+                        className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 px-4 py-2 text-xs font-bold cursor-pointer"
+                    >
+                        <RefreshCw size={14} className={loading ? "animate-spin" : ""} /> Refresh
+                    </button>
+                </div>
             </div>
 
             {error && <div className="rounded-xl border border-rose-200 bg-rose-50 px-4 py-3 text-sm text-rose-700">{error}</div>}
@@ -283,6 +336,22 @@ export default function AdminBookingsPage() {
                                             {b.originalTutorName && (
                                                 <div className="text-amber-600">Replaced: {b.originalTutorName}</div>
                                             )}
+                                            {b.callPlatform && (
+                                                <div className="mt-1 text-sky-700 dark:text-sky-400">
+                                                    <span className="font-semibold">{b.callPlatform}</span>
+                                                    {b.callLink && (
+                                                        <a
+                                                            href={b.callLink}
+                                                            target="_blank"
+                                                            rel="noreferrer"
+                                                            className="ml-1 inline-flex items-center hover:underline"
+                                                            title="Open class call"
+                                                        >
+                                                            <ExternalLink size={12} />
+                                                        </a>
+                                                    )}
+                                                </div>
+                                            )}
                                         </td>
                                         <td className="py-5 px-4 text-xs whitespace-nowrap text-slate-600 dark:text-slate-300">
                                             {formatAbbreviatedDate(b.date)} · {b.time}
@@ -295,6 +364,16 @@ export default function AdminBookingsPage() {
                                         </td>
                                         <td className="py-5 pl-4 pr-6 text-right whitespace-nowrap">
                                             <div className="inline-flex items-center gap-1 justify-end">
+                                                <button
+                                                    type="button"
+                                                    disabled={busyId === b.id}
+                                                    onClick={() => openJoiningDetails(b)}
+                                                    title="Set Call Joining Details"
+                                                    aria-label={`Set call joining details for ${b.bookingRef}`}
+                                                    className="p-2 rounded-lg text-sky-600 dark:text-sky-400 hover:bg-sky-50 dark:hover:bg-sky-950/50 transition-colors cursor-pointer disabled:opacity-50"
+                                                >
+                                                    <Video size={17} />
+                                                </button>
                                                 <button
                                                     type="button"
                                                     disabled={busyId === b.id}
@@ -384,6 +463,94 @@ export default function AdminBookingsPage() {
                     </table>
                 </div>
             </div>
+            {joiningBooking && (
+                <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/50 p-4 no-print">
+                    <div className="w-full max-w-md rounded-2xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-900 p-6 shadow-xl">
+                        <div className="flex items-center gap-2">
+                            <Video className="text-sky-600" size={20} />
+                            <h2 className="text-lg font-bold text-slate-900 dark:text-white">Class Joining Details</h2>
+                        </div>
+                        <p className="mt-1 text-xs text-slate-500">
+                            {joiningBooking.studentName} · {joiningBooking.course} · {joiningBooking.bookingRef}
+                        </p>
+                        <div className="mt-5 space-y-4">
+                            <label className="block">
+                                <span className="mb-1 block text-xs font-bold uppercase text-slate-500">Call Platform</span>
+                                <select
+                                    value={callPlatform}
+                                    onChange={(event) =>
+                                        setCallPlatform(event.target.value as NonNullable<BookingRecord["callPlatform"]>)
+                                    }
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm"
+                                >
+                                    <option>Zoom</option>
+                                    <option>Google Meet</option>
+                                    <option>Microsoft Teams</option>
+                                    <option>Qutor Classroom</option>
+                                    <option>Phone / WhatsApp</option>
+                                </select>
+                            </label>
+                            <label className="block">
+                                <span className="mb-1 block text-xs font-bold uppercase text-slate-500">Join Link / Number</span>
+                                <input
+                                    value={callLink}
+                                    onChange={(event) => setCallLink(event.target.value)}
+                                    placeholder="https://meet... or phone number"
+                                    className="w-full rounded-xl border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-3 py-2.5 text-sm"
+                                />
+                            </label>
+                        </div>
+                        <div className="mt-6 flex justify-end gap-2">
+                            <button
+                                type="button"
+                                onClick={() => setJoiningBooking(null)}
+                                className="rounded-xl border border-slate-200 dark:border-slate-700 px-4 py-2 text-xs font-bold"
+                            >
+                                Cancel
+                            </button>
+                            <button
+                                type="button"
+                                disabled={busyId === joiningBooking.id}
+                                onClick={() => void handleSaveJoiningDetails()}
+                                className="rounded-xl bg-emerald-600 px-4 py-2 text-xs font-bold text-white disabled:opacity-50"
+                            >
+                                Save Joining Details
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            )}
         </div>
+        <section className="print-only call-schedule-report">
+            <div className="print-header">
+                <h1>Student &amp; Tutor Call Joining Schedule</h1>
+                <p>Qutor Academy · {visibleBookings.length} class assignments</p>
+            </div>
+            <table className="print-table">
+                <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Student</th>
+                        <th>Tutor</th>
+                        <th>Date &amp; Time</th>
+                        <th>Call Method</th>
+                        <th>Status</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {visibleBookings.map((booking) => (
+                        <tr key={booking.id}>
+                            <td>{booking.bookingRef}</td>
+                            <td>{booking.studentName}<br /><small>{booking.course}</small></td>
+                            <td>{booking.tutorName || "Unassigned"}</td>
+                            <td>{formatAbbreviatedDate(booking.date)} · {booking.time}<br /><small>{booking.durationMinutes} minutes</small></td>
+                            <td>{booking.callPlatform || "Not assigned"}<br /><small>{booking.callLink || "No link / number"}</small></td>
+                            <td>{booking.status}</td>
+                        </tr>
+                    ))}
+                </tbody>
+            </table>
+        </section>
+        </>
     );
 }

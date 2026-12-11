@@ -261,6 +261,10 @@ body {
   margin: 10mm 12mm;
 }
 
+.print-only {
+  display: none;
+}
+
 @media print {
   * {
     -webkit-print-color-adjust: exact !important;
@@ -285,6 +289,47 @@ body {
     border-radius: 10px !important;
     break-inside: avoid;
     page-break-inside: avoid;
+  }
+  .print-only {
+    display: block !important;
+  }
+  .call-schedule-report {
+    font-family: Arial, sans-serif;
+    color: #0f172a;
+  }
+  .print-header {
+    border-bottom: 2px solid #059669;
+    margin-bottom: 12px;
+    padding-bottom: 8px;
+  }
+  .print-header h1 {
+    margin: 0;
+    font-size: 18px;
+  }
+  .print-header p {
+    margin: 4px 0 0;
+    font-size: 10px;
+    color: #64748b;
+  }
+  .print-table {
+    width: 100%;
+    border-collapse: collapse;
+    table-layout: fixed;
+    font-size: 8.5px;
+  }
+  .print-table th,
+  .print-table td {
+    border: 1px solid #cbd5e1;
+    padding: 5px;
+    vertical-align: top;
+    text-align: left;
+    overflow-wrap: anywhere;
+  }
+  .print-table th {
+    background: #ecfdf5;
+  }
+  .print-table small {
+    color: #64748b;
   }
 }
 
