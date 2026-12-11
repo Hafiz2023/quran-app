@@ -28,7 +28,7 @@ export async function GET(
         return new NextResponse(new Uint8Array(buffer), {
             status: 200,
             headers: {
-                'Content-Type': 'application/pdf',
+                'Content-Type': mode === 'download' ? 'application/octet-stream' : 'application/pdf',
                 'Content-Disposition': disposition,
                 'X-Content-Type-Options': 'nosniff',
                 'Cache-Control': 'private, no-store',

@@ -31,12 +31,12 @@ export function SortableHeader({
             <span>{label}</span>
             {active ? (
                 direction === 'asc' ? (
-                    <ArrowUp size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <ArrowUp size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
                 ) : (
-                    <ArrowDown size={14} className="text-emerald-600 dark:text-emerald-400 shrink-0" />
+                    <ArrowDown size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
                 )
             ) : (
-                <ArrowUpDown size={14} className="text-emerald-600/60 dark:text-emerald-400/60 shrink-0" />
+                <ArrowUpDown size={14} className="text-blue-600 dark:text-blue-400 shrink-0" />
             )}
         </button>
     );

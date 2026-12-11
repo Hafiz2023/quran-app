@@ -8,7 +8,7 @@
 - **Relational Integrity**: Core student, tutor, lead, fee, and session payout entities use normalized SQL tables with foreign keys, `CHECK` constraints for enums/statuses, and `BIGINT` minor units (`*_cents`) for exact monetary accounting.
 - **No `SELECT *` or `COUNT(col)`**: Queries select explicit column lists and use `COUNT(*)` with `FILTER (WHERE ...)` for fee paid/unpaid breakdowns.
 - **Timezones & Durations**: All timestamps are `TIMESTAMPTZ` normalized to UTC via `enforce_utc_timestamps()`, and class/payout durations use native PostgreSQL `INTERVAL`.
-- **Cursor Pagination**: List endpoints paginate using composite keyset cursors (`created_at DESC, id DESC`) rather than `OFFSET`/`LIMIT`.
+- **Cursor Pagination (current limitation)**: List endpoints return bounded pages using composite keyset cursors (`created_at DESC, id DESC`), but the current JSON-compatible repository loads each full collection before filtering and paginating in application memory. This does not bound database reads or memory use; move filtering, ordering, and keyset pagination into SQL before collections become large.
 - **Archiving & Views**: Records use `archived_at TIMESTAMPTZ`, paired with partial indexes (`WHERE archived_at IS NULL`, `WHERE fee_status = 'Unpaid'`) and `WITH (security_invoker = true)` views (`active_students_v`, `active_tutors_v`, `admin_fee_summary_v`, `admin_tutor_salary_v`).
 - **Isolated Authorization + Defense-in-Depth RLS**: Application services enforce explicit role/ownership checks (`lib/auth/authorize.ts`) and repository queries always pass explicit tenant `WHERE` filters; PostgreSQL RLS (`app_auth.current_user_id()`, `app_auth.current_role()`) acts as a secondary boundary.
 

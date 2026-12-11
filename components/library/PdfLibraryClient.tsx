@@ -15,6 +15,7 @@ import {
 } from "lucide-react";
 import { BOOK_CATEGORIES } from "@/lib/constants/academy";
 import { fetchWithTimeout } from "@/lib/http/fetchWithTimeout";
+import { downloadFile } from "@/lib/utils/downloadFile";
 import { formatAbbreviatedDate } from "@/lib/utils/formatDate";
 
 export interface LibraryBookView {
@@ -136,6 +137,15 @@ export function PdfLibraryClient({
         setErrorMessage(null);
         setPreviewBook(book);
         setRecentIds((prev) => [book.id, ...prev.filter((id) => id !== book.id)].slice(0, 12));
+    };
+
+    const handleDownload = async (book: LibraryBookView) => {
+        setErrorMessage(null);
+        try {
+            await downloadFile(`/api/books/${book.id}/file?mode=download`, book.fileName);
+        } catch (error) {
+            setErrorMessage(error instanceof Error ? error.message : "Unable to download this book.");
+        }
     };
 
     return (
@@ -348,12 +358,13 @@ export function PdfLibraryClient({
                                                     <BookOpen size={14} /> Read Online
                                                 </button>
                                                 {book.allowDownload ? (
-                                                    <a
-                                                        href={`/api/books/${book.id}/file?mode=download`}
+                                                    <button
+                                                        type="button"
+                                                        onClick={() => void handleDownload(book)}
                                                         className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50 dark:bg-emerald-950/60 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-100 px-3 py-2 text-xs font-bold transition-colors"
                                                     >
                                                         <Download size={14} /> PDF
-                                                    </a>
+                                                    </button>
                                                 ) : (
                                                     <span
                                                         title="Download restricted — online reading enabled"
@@ -400,12 +411,13 @@ export function PdfLibraryClient({
                             </div>
                             <div className="flex items-center gap-2 shrink-0">
                                 {previewBook.allowDownload && (
-                                    <a
-                                        href={`/api/books/${previewBook.id}/file?mode=download`}
+                                    <button
+                                        type="button"
+                                        onClick={() => void handleDownload(previewBook)}
                                         className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white px-3.5 py-2 text-xs font-bold"
                                     >
                                         <Download size={14} /> Download PDF
-                                    </a>
+                                    </button>
                                 )}
                                 <button
                                     type="button"

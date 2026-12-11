@@ -25,7 +25,7 @@ export async function GET(
 
     return new NextResponse(new Uint8Array(pdf), {
         headers: {
-            "Content-Type": "application/pdf",
+            "Content-Type": "application/octet-stream",
             "Content-Disposition": `attachment; filename="${id}-syllabus.pdf"`,
             "Cache-Control": "public, max-age=3600",
         },

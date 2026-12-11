@@ -261,8 +261,8 @@ export class JsonRepository<T extends { id: number | string }> {
             await replaceRowsInDatabase(database, this.tableName, localItems);
             return localItems;
         } catch (error) {
-            warnOnce(this.tableName, 'Falling back to local JSON read', error);
-            return this.readLocalFile();
+            warnOnce(this.tableName, 'PostgreSQL read failed', error);
+            throw error;
         }
     }
 
@@ -279,7 +279,8 @@ export class JsonRepository<T extends { id: number | string }> {
                         await this.writeLocalFile(items, true);
                         return;
                     } catch (error) {
-                        warnOnce(this.tableName, 'Falling back to local JSON write', error);
+                        warnOnce(this.tableName, 'PostgreSQL write failed', error);
+                        throw error;
                     }
                 }
                 await this.writeLocalFile(items, false);

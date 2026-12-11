@@ -43,6 +43,7 @@ import {
 import { findStudentByEmail } from '../lib/services/studentService';
 import { authenticateUser, registerUser } from '../lib/services/authService';
 import { signSessionToken, verifySessionToken } from '../lib/auth/session';
+import { runWithIdempotency } from '../lib/resilience/idempotency';
 import {
     validateCreateExamInput,
     validateUpdateExamInput,
@@ -100,6 +101,30 @@ after(async () => {
 });
 
 describe('Online Quran Academy Core System', () => {
+    it('coalesces concurrent requests with the same idempotency key', async () => {
+        let callCount = 0;
+        let releaseHandler: (() => void) | undefined;
+        const handlerGate = new Promise<void>((resolve) => {
+            releaseHandler = resolve;
+        });
+        const key = `concurrent-${process.pid}-${Date.now()}`;
+        const handler = async () => {
+            callCount += 1;
+            await handlerGate;
+            return { statusCode: 201, body: { created: true } };
+        };
+
+        const first = runWithIdempotency(key, 'concurrent-test', { value: 1 }, handler);
+        const second = runWithIdempotency(key, 'concurrent-test', { value: 1 }, handler);
+        releaseHandler?.();
+
+        const [firstResult, secondResult] = await Promise.all([first, second]);
+        assert.equal(callCount, 1);
+        assert.equal(firstResult.replayed, false);
+        assert.equal(secondResult.replayed, true);
+        assert.deepEqual(firstResult.body, secondResult.body);
+    });
+
     it('authenticates the seeded student, tutor, and admin accounts', async () => {
         const accounts = [
             { email: 'student@qutor.com', password: 'Student@1234', role: 'student' },

@@ -28,7 +28,8 @@ function decodeCursor(cursor: string | null | undefined): CursorPayload | null {
 }
 
 /**
- * Keyset/cursor pagination ordered by (createdAt DESC, id DESC) without OFFSET/LIMIT.
+ * Keyset pagination over an in-memory collection ordered by (createdAt DESC, id DESC).
+ * This bounds the returned page, but callers still load and sort the full collection.
  */
 export function paginateByCursor<T extends { id: string | number; createdAt?: string }>(
     records: T[],
